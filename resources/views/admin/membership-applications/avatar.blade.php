@@ -1,0 +1,1 @@
+@if($person->photo_path)<img class="ma-avatar {{ $large ?? false ? 'ma-avatar-large' : '' }}" src="{{ asset($person->photo_path) }}" alt="{{ $person->displayName() }}">@else<span class="ma-avatar ma-avatar-fallback {{ $large ?? false ? 'ma-avatar-large' : '' }}" aria-hidden="true">{{ mb_substr($person->displayName(),0,1) }}</span>@endif

@@ -1,0 +1,1 @@
+<div class="md-actions"><a class="md-button md-small md-green-text" href="{{ request()->fullUrlWithQuery(['format'=>'csv']) }}"><i class="fa-solid fa-file-excel"></i>{{ ui('Export CSV') }}</a><button type="button" class="md-button md-small" data-design-print><i class="fa-solid fa-print"></i>{{ ui('Print / PDF') }}</button></div>

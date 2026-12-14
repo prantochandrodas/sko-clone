@@ -1,0 +1,74 @@
+@extends('layouts.admin')
+@section('title', ui('Add committee type'))
+
+@section('content')
+    <div class="design-page website-editor-page" data-no-translate>
+        @include('admin.design.hero', [
+            'title' => 'Committee types',
+            'section' => 'Organization',
+            'subtitle' => 'Add committee type',
+            'icon' => 'fa-sitemap',
+        ])
+
+        <div class="website-editor-heading">
+            <div>
+                <span class="website-type-badge">
+                    <i class="fa-solid fa-sitemap"></i> {{ ui('Committee types') }}
+                </span>
+                <p>{{ ui('Fields marked with an asterisk are required') }}</p>
+            </div>
+            @can('committee-types.view')
+                <a class="design-button light" href="{{ route('admin.committee-types.index') }}">
+                    <i class="fa-solid fa-arrow-left"></i> {{ ui('Back to list') }}
+                </a>
+            @endcan
+        </div>
+
+        <form class="website-editor" method="POST" action="{{ route('admin.committee-types.store') }}">
+            @csrf
+
+            @if ($errors->any())
+                <div class="website-errors" role="alert">
+                    <strong><i class="fa-solid fa-circle-exclamation"></i>
+                        {{ ui('Please check the highlighted fields') }}</strong>
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @include('admin.committee-types._form')
+
+            <div class="website-form-actions">
+                <p><i class="fa-solid fa-circle-info"></i> {{ ui('Review both languages before saving') }}</p>
+                <div>
+                    @can('committee-types.view')
+                        <a class="design-button light" href="{{ route('admin.committee-types.index') }}">{{ ui('Cancel') }}</a>
+                    @endcan
+                    <button type="submit" class="design-button green">
+                        <i class="fa-solid fa-check"></i> {{ ui('Create content') }}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    @include('admin.design.assets')
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('assets/admin/membership-design.css') }}">
+        <link rel="stylesheet" href="{{ asset('assets/admin/website-form.css') }}">
+    @endpush
+    @push('scripts')
+        <script>
+            jQuery(function($) {
+                $('.js-select2').select2({
+                    width: '100%',
+                    minimumResultsForSearch: 8,
+                    language: document.documentElement.lang === 'bn' ? 'bn' : 'en'
+                });
+            });
+        </script>
+    @endpush
+@endsection

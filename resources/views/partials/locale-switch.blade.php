@@ -1,0 +1,1 @@
+<form method="POST" action="{{ route('locale.update') }}" class="locale-switch">@csrf<label><span class="visually-hidden">{{ ui('Language') }}</span><select name="locale" aria-label="{{ ui('Language') }}"><option value="bn" @selected(app()->getLocale()==='bn')>বাংলা</option><option value="en" @selected(app()->getLocale()==='en')>English</option></select></label></form>

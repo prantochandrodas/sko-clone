@@ -1,0 +1,16 @@
+:root { font-family: system-ui, sans-serif; color: #172554; background: #f8fafc; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+a { color: #1d4ed8; text-underline-offset: .2em; }
+.site-header, .site-footer { padding: 1.25rem clamp(1rem, 5vw, 4rem); background: #fff; }
+.site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #e2e8f0; }
+.site-brand { font-weight: 700; font-size: 1.5rem; text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+[aria-current="page"] { font-weight: 700; }
+.site-content { width: min(100%, 72rem); margin: auto; padding: 4rem 1.5rem; flex: 1; }
+.site-footer { border-top: 1px solid #e2e8f0; }
+.button { display: inline-block; padding: .75rem 1rem; background: #1d4ed8; color: #fff; border-radius: .5rem; text-decoration: none; }
+.skip-link { position: absolute; left: 1rem; top: -5rem; padding: .75rem; background: #fff; }
+.skip-link:focus { top: 1rem; }
+.site-logo { max-width: 70px; max-height: 45px; object-fit: contain; vertical-align: middle; margin-right: 10px; }
+.locale-switch{display:inline-flex;gap:5px}.locale-switch select,.locale-switch button{background:#fff;border:1px solid #cad7eb;border-radius:6px;padding:5px;color:#23458a}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}

@@ -1,0 +1,54 @@
+.create-steps { list-style: none; padding: 14px 20px; margin: 12px 0 22px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; background: #fff; border: 1px solid #e3edff; border-radius: 16px; box-shadow: 0 3px 6px #1760d21a; }
+.create-steps li { display: flex; align-items: center; gap: 12px; position: relative; padding: 8px; font-weight: 700; color: #162044; }
+.create-steps li > span { width: 45px; height: 45px; border: 3px solid #e2e7f0; border-radius: 50%; background: #adb8cc; color: #fff; display: grid; place-items: center; font: 700 24px system-ui, sans-serif; flex-shrink: 0; }
+.create-steps li small { display: block; font-size: 12px; margin-top: 3px; }
+.create-steps li.is-current { background: linear-gradient(100deg, #f5faff, #d6e5ff); border-radius: 12px 30px 30px 12px; color: #001ccb; }
+.create-steps li.is-current > span { background: linear-gradient(#006bff, #0018e3); border-color: #0291ff; }
+.create-steps li.is-complete > span { background: #079638; border-color: #d1f3dd; }
+.create-step { min-width: 0; border: 0; padding: 0; margin: 0; }
+.create-columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr); gap: 18px; }
+.create-panel { padding: 18px 20px 20px; }
+.create-panel h2 { font-size: 19px; padding: 10px 17px; margin: -18px -20px 17px; background: linear-gradient(100deg, #e9f3ff, #d0e1ff); border-radius: 13px 13px 0 0; white-space: normal; }
+.create-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 25px; }
+.create-fields label { display: block; font-size: 15px; font-weight: 600; color: #101830; min-width: 0; }
+.create-fields em, .create-instructions em { color: #ed182d; font-style: normal; }
+.create-fields :is(input:not([type="checkbox"]), select, textarea) { display: block; width: 100%; min-height: 40px; padding: 8px 12px; margin-top: 5px; border: 1px solid #bac6ed; border-radius: 8px; background: #fff; color: #162044; font-size: 14px; font-weight: 500; }
+.create-fields textarea { resize: vertical; }
+.create-fields input::placeholder, .create-fields textarea::placeholder { color: #8b96b4; font-weight: 400; }
+.create-fields small { display: block; font-size: 11px; color: #6e7893; margin-top: 4px; font-weight: 400; }
+.full-width { grid-column: 1 / -1; }
+.create-field-row { display: grid; grid-template-columns: 1fr 1.2fr .85fr; gap: 18px; }
+.create-side { display: grid; gap: 18px; align-content: start; }
+.single-column { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.create-photo { display: flex; gap: 18px; align-items: center; }
+.photo-preview { width: 135px; height: 150px; border-radius: 15px; background: linear-gradient(140deg, #e4e8ef, #bdccef); color: #526b9f; display: grid; place-items: center; flex-shrink: 0; overflow: hidden; }
+.photo-preview > i { font-size: 85px; }
+.photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.create-photo ul { list-style: none; padding: 0; margin: 0 0 12px; font-size: 12px; font-weight: 600; }
+.create-photo li { margin-bottom: 6px; }
+.create-photo li::before, .create-instructions li::before { content: '✓'; display: inline-block; color: #009c27; font-weight: 800; margin-right: 9px; }
+.photo-upload { font-size: 12px; cursor: pointer; width: 100%; padding: 5px 8px; }
+.create-photo:focus-within .photo-upload { outline: 3px solid #729fff; outline-offset: 2px; }
+.create-error { font-size: 12px; color: #bf1234; margin: 5px 0 0; }
+.password-control { display: block; position: relative; }
+.password-control input { padding-right: 42px !important; }
+.password-control button { position: absolute; right: 5px; top: 5px; width: 33px; height: 31px; border: 0; background: transparent; color: #001ddd; }
+.create-fields .create-checkbox, .create-checkbox { display: flex; align-items: center; gap: 9px; font-weight: 500; font-size: 13px; }
+.create-checkbox input { width: 18px; height: 18px; accent-color: #003cff; }
+.create-bottom { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 22px; align-items: center; margin-top: 20px; }
+.create-instructions ul { list-style: none; padding: 0; margin: 0; font-size: 13px; line-height: 1.8; }
+.create-navigation { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
+.create-navigation .users-button { min-height: 49px; font-size: 16px; padding: 10px 20px; text-decoration: none; }
+.create-navigation .primary { flex: 1; }
+.users-button[hidden], .create-step[hidden], .photo-preview [hidden] { display: none; }
+.users-button[href] { text-decoration: none; }
+.permission-options { border: 1px solid #e1e9fb; border-radius: 9px; margin-top: 25px; padding: 15px; display: flex; flex-wrap: wrap; gap: 18px; }
+.permission-options legend { font-size: 15px; width: auto; float: none; padding: 0 6px; }
+.create-review { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 25px; }
+.create-review > div { display: grid; grid-template-columns: minmax(100px, .7fr) minmax(0, 1fr); border-bottom: 1px solid #e4ebfb; padding: 12px 0; gap: 12px; }
+.create-review dt { color: #62708c; font-weight: 500; }
+.create-review dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.create-preview-note { border: 1px solid #c8d9ff; border-radius: 9px; padding: 12px; background: #edf5ff; color: #174387; font-size: 13px; margin: 15px 0 0; }
+@media (max-width: 1300px) { .create-steps { padding: 10px; gap: 5px; } .create-steps li { gap: 7px; font-size: 14px; } .create-steps li small { font-size: 10px; } .create-fields { gap: 16px; } .create-photo { gap: 10px; } .photo-preview { width: 100px; height: 120px; } .create-panel { padding: 14px; } .create-panel h2 { margin: -14px -14px 15px; font-size: 16px; padding: 10px 14px; } }
+@media (max-width: 1050px) { .create-columns { grid-template-columns: minmax(0, 1fr); } .create-side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .create-photo { flex-direction: column; align-items: stretch; } .photo-preview { width: 130px; align-self: center; } .create-bottom { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .create-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .create-steps li > span { width: 33px; height: 33px; font-size: 18px; } .create-fields, .create-field-row, .create-side, .create-review { grid-template-columns: minmax(0, 1fr); } .create-navigation .users-button { flex: 1; padding: 9px 12px; font-size: 14px; } .create-photo { flex-direction: row; align-items: center; } .create-photo ul { font-size: 11px; } }

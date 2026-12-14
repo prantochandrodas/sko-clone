@@ -1,0 +1,84 @@
+(() => {
+    const form = document.getElementById('createUserForm');
+    if (!form) { return; }
+    const pickers = [...form.querySelectorAll('[data-picker]')];
+    const rows = picker => [...picker.querySelectorAll('[data-item]')];
+    const inputs = picker => rows(picker).map(row => row.querySelector('input'));
+    const selected = () => Object.fromEntries(pickers.map(picker => [picker.dataset.field, inputs(picker).filter(input => input.checked).map(input => input.value)]));
+    const refresh = picker => {
+        const search = picker.querySelector('[data-picker-search]').value.trim().toLocaleLowerCase();
+        rows(picker).forEach(row => { row.hidden = !row.textContent.toLocaleLowerCase().includes(search); });
+        picker.querySelector('[data-selection-count]').textContent = inputs(picker).filter(input => input.checked).length;
+        const shown = rows(picker).filter(row => !row.hidden).map(row => row.querySelector('input'));
+        const count = shown.filter(input => input.checked).length;
+        const all = picker.querySelector('[data-select-all]');
+        all.checked = shown.length > 0 && count === shown.length;
+        all.indeterminate = count > 0 && count < shown.length;
+        all.disabled = shown.length === 0 || form.querySelector('[name=access_scope]:checked')?.value === 'all';
+    };
+    const scope = () => {
+        const superadmin = !!form.querySelector('[data-role][value=superadmin]:checked');
+        const notice = document.getElementById('superadminAccessNotice');
+        if (notice) { notice.hidden = !superadmin; }
+        const limited = form.querySelector('[name=access_scope][value=selected]');
+        if (limited) { limited.disabled = superadmin; }
+        if (superadmin) { form.querySelector('[name=access_scope][value=all]').checked = true; }
+        const assignments = document.getElementById('scopeAssignments');
+        if (!assignments) { return; }
+        const all = form.querySelector('[name=access_scope]:checked').value === 'all';
+        assignments.hidden = all;
+        assignments.querySelectorAll('input,select,button').forEach(input => { input.disabled = all; });
+        pickers.forEach(refresh);
+    };
+    let pending;
+    const loadUnits = async () => {
+        const picker = form.querySelector('[data-picker=units]');
+        if (!picker || form.querySelector('[name=access_scope]:checked')?.value === 'all') { return; }
+        pending?.abort();
+        const request = pending = new AbortController();
+        picker.setAttribute('aria-busy', 'true'); document.getElementById('saveUser').disabled = true;
+        try {
+            const response = await fetch(form.dataset.unitUrl, {method:'POST', signal:request.signal, headers:{'Content-Type':'application/json', Accept:'application/json', 'X-CSRF-TOKEN':form.elements._token.value}, body:JSON.stringify(selected())});
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({}));
+                throw new Error(Object.values(error.errors ?? {}).flat()[0] || window.ui('Unable to load units'));
+            }
+            picker.querySelector('[data-options]').innerHTML = await response.text(); refresh(picker);
+        } catch (error) {
+            if (error.name !== 'AbortError') { window.appNotify.error(error.message); }
+        } finally {
+            if (!request.signal.aborted) { picker.removeAttribute('aria-busy'); document.getElementById('saveUser').disabled = false; }
+        }
+    };
+    form.addEventListener('input', event => { if (event.target.matches('[data-picker-search]')) { refresh(event.target.closest('[data-picker]')); } });
+    form.addEventListener('click', event => { if (event.target.closest('[data-load-units]')) { loadUnits(); } });
+    form.addEventListener('change', event => {
+        if (event.target.matches('[name=access_scope],[data-role]')) { scope(); return; }
+        const picker = event.target.closest('[data-picker]');
+        if (!picker) { return; }
+        if (!event.target.matches('[data-select-all],[data-selection-mode]') && !event.target.closest('[data-item]')) { return; }
+        const mode = picker.querySelector('[data-selection-mode]');
+        if (event.target.matches('[data-select-all]')) {
+            mode.value = 'multiple'; rows(picker).filter(row => !row.hidden).forEach(row => { row.querySelector('input').checked = event.target.checked; });
+        } else if (mode.value === 'single') {
+            const keep = event.target.closest('[data-item]') ? event.target : inputs(picker).find(input => input.checked);
+            inputs(picker).forEach(input => { if (input !== keep) { input.checked = false; } });
+        }
+        refresh(picker);
+        if (picker.dataset.picker !== 'units') { loadUnits(); }
+    });
+    form.addEventListener('submit', () => {
+        form.querySelectorAll('[data-assignment-payload]').forEach(input => input.remove());
+        for (const [field, identifiers] of Object.entries(selected())) {
+            const input = document.createElement('input'); input.type = 'hidden'; input.name = field; input.value = JSON.stringify(identifiers); input.setAttribute('data-assignment-payload', ''); form.append(input);
+        }
+        pickers.forEach(picker => inputs(picker).forEach(input => { input.disabled = true; }));
+    });
+    let photoUrl;
+    form.elements.photo.addEventListener('change', event => {
+        if (!event.target.files[0]) { return; }
+        if (photoUrl) { URL.revokeObjectURL(photoUrl); }
+        const image = document.getElementById('photoPreview'); image.src = photoUrl = URL.createObjectURL(event.target.files[0]); image.hidden = false;
+    });
+    scope();
+})();

@@ -1,0 +1,1 @@
+<span class="design-status status-{{ $status }}"><i class="fa-solid {{ ['active'=>'fa-circle-check','pending'=>'fa-hourglass-half','suspended'=>'fa-circle-pause','inactive'=>'fa-circle-xmark','archived'=>'fa-box-archive'][$status] ?? 'fa-circle' }}"></i> {{ ui(ucfirst($status)) }}</span>

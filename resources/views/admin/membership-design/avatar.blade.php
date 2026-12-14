@@ -1,0 +1,1 @@
+<span class="md-avatar {{ $large ?? false ? 'md-avatar-large' : '' }} md-avatar-{{ $person['id'] % 5 }}" aria-hidden="true">{{ mb_strtoupper(mb_substr(str_replace(['Prof. Dr. ','Md. ','Dr. ','Principal ','Maulana '],'',$person['name_en']),0,1)) }}</span>

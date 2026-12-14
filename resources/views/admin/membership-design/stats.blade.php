@@ -1,0 +1,1 @@
+<section class="md-stats" aria-label="{{ ui('Summary') }}">@foreach($cards as [$label,$number,$icon,$color])<article class="md-stat md-stat-{{ $color }}"><i class="fa-solid {{ $icon }}"></i><div><small>{{ ui($label) }}</small><strong>{{ system_number($number) }}</strong></div></article>@endforeach</section>

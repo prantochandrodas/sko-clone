@@ -1,0 +1,57 @@
+.website-editor-page { max-width: 1500px; margin: 0 auto; }
+.website-editor-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 18px 0; }
+.website-type-badge { display: inline-flex; align-items: center; gap: 8px; background: #eaf1ff; border: 1px solid #d5e1fc; border-radius: 7px; color: #244d9c; padding: 7px 11px; font-size: 13px; font-weight: 600; }
+.website-editor-heading p { color: #71809b; font-size: 12px; margin: 8px 0 0; }
+.website-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; align-items: start; }
+.website-editor-main, .website-editor-aside { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.website-form-card { background: #fff; border: 1px solid #dfe7f3; border-radius: 13px; overflow: hidden; box-shadow: 0 4px 16px #16366a06; min-width: 0; }
+.website-form-card > header { display: flex; gap: 12px; align-items: center; padding: 18px 21px; border-bottom: 1px solid #edf1f8; background: #fcfdff; }
+.website-section-icon { display: grid; place-items: center; width: 36px; height: 36px; background: #ecf3ff; color: #3866b2; border-radius: 9px; flex-shrink: 0; }
+.website-form-card h2 { margin: 0; color: #243f6a; font-size: 15px; font-weight: 700; }
+.website-form-card header p { margin: 4px 0 0; color: #7c8ba2; font-size: 12px; line-height: 1.5; }
+.website-card-body { padding: 21px; display: flex; flex-direction: column; gap: 17px; }
+.website-language-grid, .website-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.website-language-column { padding: 22px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.website-language-column + .website-language-column { border-left: 1px solid #edf1f8; background: #fcfdff; }
+.website-language-heading { display: flex; gap: 9px; align-items: center; }
+.website-language-heading > span { font: 700 11px Arial, sans-serif; border-radius: 6px; padding: 6px 8px; color: #3866b2; background: #eaf1ff; }
+.website-language-heading h3 { color: #486182; font-size: 13px; margin: 0; }
+.website-editor .md-field { display: flex; flex-direction: column; gap: 7px; margin: 0; font-size: 12px; font-weight: 600; color: #435b7c; min-width: 0; }
+.website-editor .md-field em { display: inline; color: #db4b63; font-style: normal; }
+.website-editor .md-field input:not([type=radio]), .website-editor .md-field textarea, .website-editor .md-field select { box-sizing: border-box; width: 100%; border: 1px solid #d5dfef; border-radius: 8px; padding: 11px 12px; background: #fff; color: #233a60; font: inherit; font-weight: 400; min-width: 0; transition: border-color .15s, box-shadow .15s; }
+.website-editor .md-field textarea { resize: vertical; min-height: 96px; line-height: 1.75; }
+.website-editor .md-field input:focus, .website-editor .md-field textarea:focus { outline: none; border-color: #739bf0; box-shadow: 0 0 0 3px #4b83ed15; }
+.website-editor .md-field [aria-invalid=true] { border-color: #d85c73; }
+.website-editor .md-field small, .website-field-help { color: #8b97aa; font-size: 11px; font-weight: 400; line-height: 1.6; margin: 0; }
+.website-editor .md-field .md-error { color: #c23d57; }
+.website-editor .select2-container { min-width: 0; max-width: 100%; font-size: 12px; font-weight: 400; }
+.website-editor .select2-selection--single { min-height: 41px; border-color: #d5dfef; border-radius: 8px; }
+.website-editor .select2-selection--single .select2-selection__rendered { line-height: 39px; padding-left: 12px; color: #233a60; }
+.website-editor .select2-selection--single .select2-selection__arrow { height: 39px; }
+.website-media-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 22px; padding: 21px; align-items: center; }
+.website-image-preview { display: grid; place-items: center; min-height: 145px; border: 1px dashed #cdd9ed; background: #f6f9fd; border-radius: 10px; padding: 12px; }
+.website-image-preview img { display: block; max-width: 100%; max-height: 180px; object-fit: contain; border-radius: 6px; }
+.website-image-preview [data-image-placeholder] { display: flex; flex-direction: column; align-items: center; gap: 10px; color: #9aabc3; font-size: 12px; }
+.website-image-preview [data-image-placeholder] i { font-size: 30px; }
+.website-save-button { justify-content: center; width: 100%; margin-top: 4px; }
+.website-editor .icon-picker-panel { max-width: none; }
+.website-editor .icon-picker { gap: 10px; }
+.website-icon-card { min-width: 0; }
+.website-icon-card > .md-field > span { padding-left: 2px; }
+.website-form-actions { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 19px 0 8px; margin-top: 14px; border-top: 1px solid #dfe7f3; }
+.website-form-actions p { color: #7e8da4; font-size: 12px; margin: 0; }
+.website-form-actions p i { margin-right: 5px; }
+.website-form-actions > div { display: flex; gap: 10px; }
+.website-errors { border: 1px solid #efc9d1; background: #fff5f7; border-radius: 10px; padding: 15px 20px; color: #b2324d; font-size: 12px; margin-bottom: 20px; }
+.website-errors ul { margin: 8px 0 0; padding-left: 20px; }
+.website-editor [hidden] { display: none !important; }
+@media (max-width: 1150px) { .website-editor-layout { grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; } .website-language-grid { gap: 0; } .website-language-column { padding: 17px; } }
+@media (max-width: 950px) { .website-editor-layout { grid-template-columns: minmax(0, 1fr); } .website-editor-aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+@media (max-width: 600px) { .website-language-grid, .website-field-grid, .website-editor-aside, .website-media-layout { grid-template-columns: minmax(0, 1fr); } .website-language-column + .website-language-column { border-left: 0; border-top: 1px solid #edf1f8; } .website-form-card > header, .website-card-body, .website-media-layout { padding: 16px; } .website-editor-heading, .website-form-actions { flex-wrap: wrap; } .website-editor-heading .design-button { padding: 8px; } .website-form-actions > div { width: 100%; justify-content: flex-end; } }
+
+.website-section-switcher:empty { display: none; }
+.website-section-switcher { margin-bottom: 18px; }
+.website-section-switcher > .md-field { max-width: 420px; padding: 16px 20px; background: #fff; border: 1px solid #dfe7f3; border-radius: 10px; }
+.website-field-label { display: block; line-height: 1.5; }
+
+.website-editor select.select2-hidden-accessible { height: 1px !important; min-height: 0 !important; max-height: 1px !important; padding: 0 !important; border: 0 !important; }

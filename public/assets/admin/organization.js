@@ -1,0 +1,16 @@
+document.addEventListener('DOMContentLoaded',()=>{
+ document.querySelector('[data-activation-organization]')?.addEventListener('change',event=>event.target.form.requestSubmit());
+ const wizard=document.querySelector('.design-wizard');if(wizard){
+ let current=0;const panels=[...wizard.querySelectorAll('[data-panel]')],tabs=[...wizard.querySelectorAll('[data-step]')];
+ const show=index=>{current=Math.max(0,Math.min(index,panels.length-1));panels.forEach((panel,i)=>panel.hidden=i!==current);tabs.forEach((tab,i)=>{tab.classList.toggle('active',i===current);tab.setAttribute('aria-current',i===current?'step':'false');});wizard.querySelector('[data-previous]').hidden=current===0;wizard.querySelector('[data-next]').hidden=current===panels.length-1;const review=wizard.querySelector('.design-review');review.replaceChildren();wizard.querySelectorAll('input:not([type=hidden]):not([type=file]):not([type=checkbox]),textarea,select').forEach(input=>{if(!input.value){return;}const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=input.closest('label')?.firstChild.textContent.trim()||input.name;dd.textContent=input.tagName==='SELECT'?input.selectedOptions[0]?.textContent:input.value;review.append(dt,dd);});};
+ tabs.forEach(tab=>tab.addEventListener('click',()=>show(Number(tab.dataset.step))));wizard.querySelector('[data-next]').addEventListener('click',()=>show(current+1));wizard.querySelector('[data-previous]').addEventListener('click',()=>show(current-1));
+ wizard.addEventListener('invalid',event=>{const panel=event.target.closest('[data-panel]');if(panel){show(Number(panel.dataset.panel));}},true);show(0);
+ const upload=wizard.querySelector('[data-logo-input]');let previousUrl;upload?.addEventListener('change',()=>{const file=upload.files[0];if(!file){return;}if(previousUrl){URL.revokeObjectURL(previousUrl);}previousUrl=URL.createObjectURL(file);const preview=wizard.querySelector('#organizationLogoPreview');preview.src=previousUrl;preview.hidden=false;preview.parentElement.querySelector('i')?.remove();});
+ }
+ const organization=document.querySelector('[data-unit-organization]'),level=document.querySelector('[data-unit-level]'),parent=document.querySelector('[data-unit-parent]');
+ const filterParents=()=>{const rank={central:0,division:1,district:2,metropolitan:2,upazila:3,thana:3,unit:4};[...parent.options].forEach(option=>{if(!option.value){return;}option.hidden=option.dataset.organization!==organization.value||rank[option.dataset.level]>=rank[level.value];option.disabled=option.hidden;});if(parent.selectedOptions[0]?.disabled){parent.value='';}};
+ const area=document.querySelector('[data-unit-area]');
+ const filterAreas=()=>{const expected=level.value==='thana'?'upazila':level.value;[...area.options].forEach(option=>{if(!option.value){return;}option.hidden=expected==='central'||(expected!=='unit'&&option.dataset.type!==expected);option.disabled=option.hidden;});if(area.selectedOptions[0]?.disabled){area.value='';}};
+ if(area&&level){level.addEventListener('change',filterAreas);filterAreas();}
+ if(organization&&level&&parent){organization.addEventListener('change',filterParents);level.addEventListener('change',filterParents);filterParents();}
+});
