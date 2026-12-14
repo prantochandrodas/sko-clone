@@ -234,6 +234,8 @@
                                 <th>{{ ui('Membership type') }}</th>
                                 <th>{{ ui('Validity period') }}</th>
                                 <th>{{ ui('Status') }}</th>
+                                <th>{{ ui('Payment status') }}</th>
+                                <th>{{ ui('Payment') }}</th>
                                 <th>{{ ui('Actions') }}</th>
                             </tr>
                         </thead>
@@ -254,6 +256,46 @@
                                         @endif
                                     </td>
                                     <td>@include('admin.membership-design.badge', ['state' => $application->application_status])</td>
+                                    @php($payment = $payments->get($application->organization_id))
+                                    <td>
+                                        @if($payment)
+                                            @include('admin.membership-design.badge', ['state' => $payment->payment_status])
+                                        @else
+                                            <span class="md-muted">&mdash;</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @php($canPay = ! $payment || $payment->payment_status !== 'verified' && (blank($payment->transaction_id) || in_array($payment->payment_status, ['rejected', 'correction'], true)))
+                                        @can('membership-payments.view')
+                                            @if($canPay)
+                                                <button type="button" class="md-button md-small md-success" data-payment-open="payment-dialog-{{ $application->id }}"><i class="fa-solid fa-bangladeshi-taka-sign" aria-hidden="true"></i>{{ ui('Pay') }}</button>
+                                                <dialog class="md-payment-dialog" id="payment-dialog-{{ $application->id }}">
+                                                    <form method="POST" action="{{ route('admin.member.payments.store', $member->id) }}">
+                                                        @csrf
+                                                        <input type="hidden" name="organization_id" value="{{ $application->organization_id }}">
+                                                        <h3>{{ ui('Payment') }} &middot; {{ $application->organization?->displayName() }}</h3>
+                                                        <label class="md-field">{{ ui('Payment method') }}
+                                                            <select name="payment_method" required>
+                                                                @foreach(\App\Models\MembershipPayment::METHODS as $method)
+                                                                    <option value="{{ $method }}">{{ $method }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        </label>
+                                                        <label class="md-field">{{ ui('Transaction ID') }}<input name="transaction_id" maxlength="100" required></label>
+                                                        <label class="md-field">{{ ui('Date') }}<input type="date" name="date" max="{{ now()->toDateString() }}" value="{{ now()->toDateString() }}"></label>
+                                                        <div class="md-actions">
+                                                            <button type="button" class="md-button" data-payment-close>{{ ui('Cancel') }}</button>
+                                                            <button class="md-button md-primary">{{ ui('Submit payment') }}</button>
+                                                        </div>
+                                                    </form>
+                                                </dialog>
+                                            @else
+                                                <span class="md-muted">&mdash;</span>
+                                            @endif
+                                        @else
+                                            <span class="md-muted">&mdash;</span>
+                                        @endcan
+                                    </td>
                                     <td>
                                         @can('membership-applications.review')
                                             <a class="md-icon-button" href="{{ route('admin.membership-applications.show', ['person' => $member->id, 'organization_id' => $application->organization_id]) }}" title="{{ ui('Review') }}">
@@ -265,11 +307,22 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="6" class="md-empty">{{ ui('No records found') }}</td></tr>
+                                <tr><td colspan="8" class="md-empty">{{ ui('No records found') }}</td></tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
+                @if($errors->any())
+                    <small class="md-error">{{ $errors->first() }}</small>
+                @endif
+                <script>
+                    document.querySelectorAll('[data-payment-open]').forEach(function (button) {
+                        button.addEventListener('click', function () { document.getElementById(button.dataset.paymentOpen)?.showModal(); });
+                    });
+                    document.querySelectorAll('[data-payment-close]').forEach(function (button) {
+                        button.addEventListener('click', function () { button.closest('dialog')?.close(); });
+                    });
+                </script>
             </section>
         @endif
 
