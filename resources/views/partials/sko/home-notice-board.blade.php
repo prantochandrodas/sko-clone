@@ -163,6 +163,7 @@
             }
 
             .has-banner .home-notice {
+                margin-top: 0px !important;
                 min-height: 0;
                 margin: 8px;
             }
@@ -176,6 +177,35 @@
             .home-hero.has-banner .hero-photo img {
                 height: 100% !important;
                 object-fit: cover;
+            }
+
+            /* Laptop and desktop: same hero height and same text size/position (no vw scaling) */
+            .home-hero.has-banner .hero-section {
+                height: 520px !important;
+            }
+
+            .home-hero.has-banner .hero-content {
+                height: 100%;
+                min-height: 0;
+                padding-top: 28px;
+                padding-bottom: 52px;
+            }
+
+            .home-hero.has-banner .hero-copy {
+                width: 100%;
+                max-width: 560px;
+            }
+
+            .home-hero.has-banner .hero-copy h1 {
+                font-size: 44px;
+            }
+
+            .home-hero.has-banner .hero-copy .hero-lead {
+                font-size: 22px;
+            }
+
+            .home-hero.has-banner .hero-benefits {
+                font-size: 15px;
             }
         }
     </style>

@@ -12,6 +12,7 @@ use App\Models\Designation;
 use App\Models\GeographicArea;
 use App\Models\Member;
 use App\Models\MembershipApplication;
+use App\Models\MembershipPayment;
 use App\Models\Organization;
 use App\Models\Profession;
 use App\Models\User;
@@ -120,6 +121,44 @@ class MemberController extends Controller
             'geographicAreas' => in_array($screen, ['person-create', 'person-edit'], true)
                 ? GeographicArea::query()->where('status', 'active')->orderBy('sort_order')->orderBy('name_en')->get()->groupBy('type')
                 : collect(),
+        ]);
+    }
+
+    public function directory(Request $request): View|StreamedResponse
+    {
+        $query = $this->memberQuery($request);
+
+        if ($request->query('format') === 'csv') {
+            $members = (clone $query)->latest('id')->get();
+
+            return response()->streamDownload(function () use ($members): void {
+                $stream = fopen('php://output', 'w');
+                fputcsv($stream, ['member_code', 'name_bn', 'name_en', 'email', 'phone', 'organization', 'status'], escape: '');
+                foreach ($members as $member) {
+                    fputcsv($stream, [$member->member_code, $member->name_bn, $member->name_en, $member->email, $member->phone, $member->organizationNames(), $member->status], escape: '');
+                }
+                fclose($stream);
+            }, 'member-directory.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }
+
+        $totals = Member::query()
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active")
+            ->selectRaw("SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending")
+            ->selectRaw("SUM(CASE WHEN gender = 'male' THEN 1 ELSE 0 END) as male")
+            ->selectRaw("SUM(CASE WHEN gender = 'female' THEN 1 ELSE 0 END) as female")
+            ->toBase()
+            ->first();
+
+        $members = $query->latest('id')->paginate(pagination_per_page())->withQueryString();
+
+        return view('admin.members.directory', [
+            'members' => $members,
+            'totals' => $totals,
+            'screens' => self::SCREENS,
+            'selected' => ['id' => $members->first()?->id ?? Member::query()->value('id') ?? 0],
+            'statuses' => Member::STATUSES,
+            ...$this->memberOptions(),
         ]);
     }
 
@@ -339,6 +378,7 @@ class MemberController extends Controller
         return view('admin.members.person-profile', [
             'member' => $member,
             'applications' => $applications,
+            'payments' => MembershipPayment::query()->where('member_id', $member->id)->get()->keyBy('organization_id'),
             'activityEvents' => $activityEvents,
         ]);
     }

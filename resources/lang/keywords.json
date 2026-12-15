@@ -9955,7 +9955,7 @@
         "bn": "ওয়েবসাইট ব্যানার",
         "en": "Website banner"
     },
-        "Publication link": {
+    "Publication link": {
         "bn": "প্রকাশনা লিংক",
         "en": "Publication link"
     },
@@ -9990,5 +9990,29 @@
     "প্রকাশনার লিংক সম্পাদনা এবং সংশ্লিষ্ট প্রশাসনিক কার্যক্রম পরিচালনার অনুমতি": {
         "bn": "প্রকাশনার লিংক সম্পাদনা এবং সংশ্লিষ্ট প্রশাসনিক কার্যক্রম পরিচালনার অনুমতি",
         "en": "Allows the user to edit the publication link and manage related administration."
+    },
+    "Pay": {
+        "bn": "পেমেন্ট করুন",
+        "en": "Pay"
+    },
+    "Submit payment": {
+        "bn": "পেমেন্ট জমা দিন",
+        "en": "Submit payment"
+    },
+    "This payment is already verified": {
+        "bn": "এই পেমেন্ট ইতিমধ্যে যাচাই করা হয়েছে",
+        "en": "This payment is already verified"
+    },
+    "This payment is already waiting for verification": {
+        "bn": "এই পেমেন্ট ইতিমধ্যে যাচাইয়ের অপেক্ষায় আছে",
+        "en": "This payment is already waiting for verification"
+    },
+    "This transaction ID has already been used": {
+        "bn": "এই লেনদেন আইডি ইতিমধ্যে ব্যবহার করা হয়েছে",
+        "en": "This transaction ID has already been used"
+    },
+    "Payment submitted for verification": {
+        "bn": "পেমেন্ট যাচাইয়ের জন্য জমা দেওয়া হয়েছে",
+        "en": "Payment submitted for verification"
     }
 }

@@ -81,6 +81,52 @@ class MembershipPaymentController extends Controller
         ]);
     }
 
+    public function store(Request $request, int $person): RedirectResponse
+    {
+        $member = Member::query()->findOrFail($person);
+        $data = $request->validate([
+            'organization_id' => ['required', 'integer'],
+            'payment_method' => ['required', Rule::in(MembershipPayment::METHODS)],
+            'transaction_id' => ['required', 'string', 'max:100'],
+            'date' => ['nullable', 'date', 'before_or_equal:today'],
+        ]);
+
+        $isMemberOfOrganization = $member->organizations()->where('organizations.id', $data['organization_id'])->exists()
+            || (int) $member->organization_id === (int) $data['organization_id'];
+        abort_unless($isMemberOfOrganization, 404);
+
+        $payment = MembershipPayment::query()->firstOrNew([
+            'member_id' => $member->id,
+            'organization_id' => $data['organization_id'],
+        ]);
+
+        if ($payment->payment_status === 'verified') {
+            return back()->withErrors(['transaction_id' => ui('This payment is already verified')]);
+        }
+        if ($payment->exists && filled($payment->transaction_id) && $payment->payment_status === 'pending') {
+            return back()->withErrors(['transaction_id' => ui('This payment is already waiting for verification')]);
+        }
+        if (MembershipPayment::query()->where('transaction_id', $data['transaction_id'])->where('id', '!=', $payment->id ?? 0)->exists()) {
+            return back()->withErrors(['transaction_id' => ui('This transaction ID has already been used')])->withInput();
+        }
+
+        if (! $payment->exists) {
+            $payment->member_type = $member->organizations()->where('organizations.id', $data['organization_id'])->first()?->pivot?->member_type ?? $member->member_type;
+            $payment->created_by = $request->user()->id;
+        }
+        $payment->forceFill([
+            'payment_method' => $data['payment_method'],
+            'transaction_id' => $data['transaction_id'],
+            'date' => $data['date'] ?? now()->toDateString(),
+            'payment_status' => 'pending',
+            'remarks' => null,
+            'reviewed_by' => null,
+            'reviewed_at' => null,
+        ])->save();
+
+        return back()->with('success', ui('Payment submitted for verification'));
+    }
+
     public function decide(Request $request, int $payment): RedirectResponse
     {
         $data = $request->validate([
