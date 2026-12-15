@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class MembershipPayment extends Model
 {
@@ -49,6 +50,28 @@ class MembershipPayment extends Model
         }
 
         return blank($this->transaction_id) || in_array($this->payment_status, ['rejected', 'correction'], true);
+    }
+
+    /** The membership fee saved in System Settings. */
+    public static function defaultFee(): float
+    {
+        return (float) (SystemSetting::current()->membership_fee ?? 0);
+    }
+
+    /** Amount the member has to pay: the saved amount, or the fee from System Settings if there is none. */
+    public function payableAmount(): float
+    {
+        return $this->amount > 0 ? (float) $this->amount : self::defaultFee();
+    }
+
+    /** A new unique transaction id, for example TXN-20261215-K3F9A2XD. */
+    public static function generateTransactionId(): string
+    {
+        do {
+            $id = 'TXN-'.now()->format('Ymd').'-'.strtoupper(Str::random(8));
+        } while (self::query()->where('transaction_id', $id)->exists());
+
+        return $id;
     }
 
     public function applicationCode(): string
