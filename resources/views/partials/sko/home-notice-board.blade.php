@@ -207,6 +207,19 @@
             .home-hero.has-banner .hero-benefits {
                 font-size: 15px;
             }
+
+            /*
+             * Align the hero text with the logo in the header.
+             * The header container is centred on the whole screen (max 1500px), but the hero sits in the
+             * left column only, so on wide screens its text drifted away from the logo.
+             * --hero-text-left is measured from the logo by the script below; the calc() is the fallback.
+             */
+            .home-hero.has-banner .hero-content {
+                max-width: none;
+                margin-left: 0;
+                margin-right: 0;
+                padding-left: var(--hero-text-left, calc(max(1rem, (100vw - 1500px) / 2) + 1.5rem)) !important;
+            }
         }
     </style>
 @endpush
@@ -248,3 +261,27 @@
         </div>
     </div>
 </aside>
+
+<script>
+    (function () {
+        var hero = document.querySelector('.home-hero.has-banner');
+        var brand = document.querySelector('.navbar-brand');
+        if (!hero || !brand) {
+            return;
+        }
+
+        function alignHeroText() {
+            if (window.innerWidth < 992) {
+                hero.style.removeProperty('--hero-text-left');
+                return;
+            }
+            var section = hero.querySelector('.hero-section');
+            var left = brand.getBoundingClientRect().left - (section ? section.getBoundingClientRect().left : 0);
+            hero.style.setProperty('--hero-text-left', Math.max(0, Math.round(left)) + 'px');
+        }
+
+        alignHeroText();
+        window.addEventListener('load', alignHeroText);
+        window.addEventListener('resize', alignHeroText);
+    })();
+</script>
