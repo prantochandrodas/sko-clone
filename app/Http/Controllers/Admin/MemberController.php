@@ -353,7 +353,33 @@ class MemberController extends Controller
             return $this->exportMemberCsv($member);
         }
 
-        // 3) Related data
+        // 3) Related data (the same data is used by the print page and the PDF)
+        $profile = $this->profileData($member);
+
+        // Documents tab: which file is shown in the preview (default: NID, then photo)
+        $documents = $profile['documents'];
+        $selectedDocKey = $request->query('document');
+        if (! isset($documents[$selectedDocKey]) || ! $documents[$selectedDocKey]['path']) {
+            $selectedDocKey = $member->nid_softcopy_path ? 'nid' : ($member->photo_path ? 'photo' : null);
+        }
+
+        // 4) Send everything to the view
+        return view('admin.members.person-profile', [
+            'member' => $member,
+            'tab' => $request->query('tab') ?: 'overview',
+            ...$profile,
+            'selectedDocKey' => $selectedDocKey,
+            'selectedDocPath' => $selectedDocKey ? $documents[$selectedDocKey]['path'] : null,
+        ]);
+    }
+
+    /**
+     * Everything the person profile page shows, so the page, the print view and the PDF stay the same.
+     *
+     * @return array<string, mixed>
+     */
+    private function profileData(Member $member): array
+    {
         // One application per organization the member applied to
         $applications = MembershipApplication::with([
             'organization' => fn (Relation $query) => $query->withoutGlobalScope('user-access'),
@@ -374,17 +400,7 @@ class MemberController extends Controller
             $validityText = $from.' – '.$to;
         }
 
-        // Documents tab: which file is shown in the preview (default: NID, then photo)
-        $documents = $this->profileDocuments($member);
-        $selectedDocKey = $request->query('document');
-        if (! isset($documents[$selectedDocKey]) || ! $documents[$selectedDocKey]['path']) {
-            $selectedDocKey = $member->nid_softcopy_path ? 'nid' : ($member->photo_path ? 'photo' : null);
-        }
-
-        // 4) Send everything to the view
-        return view('admin.members.person-profile', [
-            'member' => $member,
-            'tab' => $request->query('tab') ?: 'overview',
+        return [
             'applications' => $applications,
             'payments' => $payments,
             'availableOrganizations' => Organization::query()->where('status', 'active')->whereNotIn('id', $applications->pluck('organization_id'))->orderBy('name_en')->get(),
@@ -397,10 +413,8 @@ class MemberController extends Controller
             'presentAddress' => $this->presentAddress($member),
             'permanentAddress' => $this->permanentAddress($member),
             'personalFacts' => $this->personalFacts($member),
-            'documents' => $documents,
-            'selectedDocKey' => $selectedDocKey,
-            'selectedDocPath' => $selectedDocKey ? $documents[$selectedDocKey]['path'] : null,
-        ]);
+            'documents' => $this->profileDocuments($member),
+        ];
     }
 
     /** Relations loaded with the member. Locations ignore the "user-access" scope so every address is shown. */
@@ -582,9 +596,9 @@ class MemberController extends Controller
 
     public function printMember(Member $member): View
     {
-        $member->load(['profession', 'designation', 'organization', 'organizations', 'division', 'district', 'upazila', 'metropolitan']);
+        $member->load($this->profileRelations());
 
-        return view('admin.members.print', ['members' => collect([$member]), 'single' => true]);
+        return view('admin.members.print', ['members' => collect([$member]), 'single' => true, 'profile' => $this->profileData($member)]);
     }
 
     public function listPdf(Request $request, MemberPdf $pdf): Response
@@ -594,14 +608,14 @@ class MemberController extends Controller
 
     public function memberPdf(Member $member, MemberPdf $pdf): Response
     {
-        $member->load(['profession', 'designation', 'organization', 'organizations', 'division', 'district', 'upazila', 'metropolitan']);
+        $member->load($this->profileRelations());
 
         return $this->pdfResponse($pdf, collect([$member]), true, $member->member_code.'.pdf');
     }
 
     private function pdfResponse(MemberPdf $pdf, Collection $members, bool $single, string $filename): Response
     {
-        return response($pdf->render(view('admin.members.print', ['members' => $members, 'single' => $single, 'pdf' => true, 'filterSummary' => $single ? [] : $this->printFilters()])->render()), 200, [
+        return response($pdf->render(view('admin.members.print', ['members' => $members, 'single' => $single, 'pdf' => true, 'filterSummary' => $single ? [] : $this->printFilters(), 'profile' => $single ? $this->profileData($members->first()) : null])->render()), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="'.$filename.'"',
             'Cache-Control' => 'private, no-store',

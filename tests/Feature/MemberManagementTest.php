@@ -93,6 +93,7 @@ class MemberManagementTest extends TestCase
         });
         $this->get(route('admin.members.pdf', $filters))->assertOk()->assertHeader('Content-Type', 'application/pdf')->assertSee('%PDF-1.4');
         $this->get(route('admin.members.show.print', $included))->assertOk()->assertSee($included->member_code);
+        $this->get(route('admin.members.show.print', $included))->assertSee(ui('Organization memberships'))->assertSee(ui('Activity history'))->assertSee(ui('Committee & responsibilities'))->assertSee(ui('Professional information'));
         $this->get(route('admin.members.index', ['to_date' => now()->toDateString()]))->assertOk()->assertViewHas('members', fn ($rows) => $rows->total() === 2);
     }
 

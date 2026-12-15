@@ -10046,5 +10046,13 @@
     "Paid payments": {
         "bn": "পরিশোধিত পেমেন্ট",
         "en": "Paid payments"
+    },
+    "Activity": {
+        "bn": "কার্যক্রম",
+        "en": "Activity"
+    },
+    "Registered member": {
+        "bn": "নিবন্ধিত সদস্য",
+        "en": "Registered member"
     }
 }
