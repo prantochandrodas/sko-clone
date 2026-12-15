@@ -286,45 +286,188 @@ class MemberController extends Controller
         ]);
     }
 
-    public function personProfile(Request $request, int $person): View|StreamedResponse
+    /**
+     * Person profile page: /admin/member/{id}
+     *
+     * Steps (same idea as a simple "all_doctors" method):
+     *   1. check permission
+     *   2. find the member
+     *   3. load the related data (applications, payments, history)
+     *   4. send everything to the view
+     */
+    public function personProfile(Request $request, $id): View|StreamedResponse
     {
+        // 1) Permission
         abort_unless($request->user()?->can('persons.view') || $request->user()?->can('members.view'), 403);
 
-        $filters = $request->validate([
+        // The query string may only contain these values: ?tab=...&document=...&format=csv
+        $request->validate([
             'tab' => ['nullable', Rule::in(['overview', 'personal', 'memberships', 'education', 'committee', 'documents', 'history'])],
             'document' => ['nullable', Rule::in(['photo', 'nid'])],
             'format' => ['nullable', Rule::in(['csv'])],
         ]);
 
+        // 2) The member (404 page if the id does not exist)
+        $member = Member::with($this->profileRelations())->findOrFail($id);
+
+        // "Export CSV" button
+        if ($request->query('format') === 'csv') {
+            return $this->exportMemberCsv($member);
+        }
+
+        // 3) Related data
+        // One application per organization the member applied to
+        $applications = MembershipApplication::with([
+            'organization' => fn (Relation $query) => $query->withoutGlobalScope('user-access'),
+            'reviewer',
+        ])->where('member_id', $member->id)->orderBy('id')->get();
+
+        // Payments, keyed by organization id so the view can do $payments->get($organizationId)
+        $payments = MembershipPayment::where('member_id', $member->id)->get()->keyBy('organization_id');
+
+        // Values for the top card
+        $primaryApplication = $applications->firstWhere('application_status', 'approved') ?? $applications->first();
+        $primaryMemberType = $primaryApplication?->member_type ?? $member->member_type;
+
+        $validityText = ui('Not provided');
+        if ($primaryApplication?->starts_at || $primaryApplication?->expires_at) {
+            $from = $primaryApplication->starts_at ? system_date($primaryApplication->starts_at) : '—';
+            $to = $primaryApplication->expires_at ? system_date($primaryApplication->expires_at) : '—';
+            $validityText = $from.' – '.$to;
+        }
+
+        // Documents tab: which file is shown in the preview (default: NID, then photo)
+        $documents = $this->profileDocuments($member);
+        $selectedDocKey = $request->query('document');
+        if (! isset($documents[$selectedDocKey]) || ! $documents[$selectedDocKey]['path']) {
+            $selectedDocKey = $member->nid_softcopy_path ? 'nid' : ($member->photo_path ? 'photo' : null);
+        }
+
+        // 4) Send everything to the view
+        return view('admin.members.person-profile', [
+            'member' => $member,
+            'tab' => $request->query('tab') ?: 'overview',
+            'applications' => $applications,
+            'payments' => $payments,
+            'activityEvents' => $this->activityEvents($member, $applications),
+            'primaryMemberType' => $primaryMemberType,
+            'validityText' => $validityText,
+            'approvedCount' => $applications->where('application_status', 'approved')->count(),
+            'documentCount' => ($member->photo_path ? 1 : 0) + ($member->nid_softcopy_path ? 1 : 0),
+            'presentAddress' => $this->presentAddress($member),
+            'permanentAddress' => $this->permanentAddress($member),
+            'personalFacts' => $this->personalFacts($member),
+            'documents' => $documents,
+            'selectedDocKey' => $selectedDocKey,
+            'selectedDocPath' => $selectedDocKey ? $documents[$selectedDocKey]['path'] : null,
+        ]);
+    }
+
+    /** Relations loaded with the member. Locations ignore the "user-access" scope so every address is shown. */
+    private function profileRelations(): array
+    {
         $relations = ['profession', 'designation', 'organizations'];
-        foreach (['organization', 'division', 'district', 'upazila', 'metropolitan', 'permanentDivision', 'permanentDistrict', 'permanentUpazila', 'permanentMetropolitan'] as $relation) {
-            $relations[$relation] = function (Relation $query): void {
-                $query->getQuery()->withoutGlobalScope('user-access');
-            };
+
+        foreach (['organization', 'division', 'district', 'upazila', 'metropolitan', 'permanentDivision', 'permanentDistrict', 'permanentUpazila', 'permanentMetropolitan'] as $name) {
+            $relations[$name] = fn (Relation $query) => $query->getQuery()->withoutGlobalScope('user-access');
         }
 
-        $member = Member::query()->with($relations)->findOrFail($person);
+        return $relations;
+    }
 
-        $applications = MembershipApplication::query()
-            ->where('member_id', $member->id)
-            ->with([
-                'organization' => fn (Relation $query) => $query->withoutGlobalScope('user-access'),
-                'reviewer',
-            ])
-            ->orderBy('id')
-            ->get();
-        if (($filters['format'] ?? null) === 'csv') {
-            return response()->streamDownload(function () use ($member): void {
-                $stream = fopen('php://output', 'w');
-                fputcsv($stream, ['member_code', 'name_bn', 'name_en', 'email', 'phone', 'organization', 'status'], escape: '');
-                fputcsv($stream, [$member->member_code, $member->name_bn, $member->name_en, $member->email, $member->phone, $member->organizationNames(), $member->status], escape: '');
-                fclose($stream);
-            }, $member->member_code.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
-        }
+    /** Download one member as a CSV file. */
+    private function exportMemberCsv(Member $member): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($member): void {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, ['member_code', 'name_bn', 'name_en', 'email', 'phone', 'organization', 'status'], escape: '');
+            fputcsv($file, [$member->member_code, $member->name_bn, $member->name_en, $member->email, $member->phone, $member->organizationNames(), $member->status], escape: '');
+            fclose($file);
+        }, $member->member_code.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
 
-        $activityEvents = collect();
+    /** "Village, Post office, Upazila, ..." or the full address text if the member typed one. */
+    private function presentAddress(Member $member): ?string
+    {
+        $parts = array_filter([
+            $member->present_village,
+            $member->present_post_office,
+            $member->upazila?->displayName(),
+            $member->metropolitan?->displayName(),
+            $member->district?->displayName(),
+            $member->division?->displayName(),
+        ]);
+
+        return $member->address ?: ($parts ? implode(', ', $parts) : null);
+    }
+
+    private function permanentAddress(Member $member): ?string
+    {
+        $parts = array_filter([
+            $member->permanent_village,
+            $member->permanent_post_office,
+            $member->permanentUpazila?->displayName(),
+            $member->permanentMetropolitan?->displayName(),
+            $member->permanentDistrict?->displayName(),
+            $member->permanentDivision?->displayName(),
+        ]);
+
+        return $member->permanent_address ?: ($parts ? implode(', ', $parts) : null);
+    }
+
+    /** Label => value list shown in the "Personal information" box. */
+    private function personalFacts(Member $member): array
+    {
+        return [
+            'Member code' => $member->member_code,
+            'Name (Bangla)' => $member->name_bn,
+            'Name (English)' => $member->name_en,
+            'Father name' => $member->father_name,
+            'Mother name' => $member->mother_name,
+            'Birth date' => $member->birth_date ? system_date($member->birth_date) : null,
+            'Gender' => $member->gender ? ui(ucfirst($member->gender)) : null,
+            'Blood group' => $member->blood_group,
+            'National ID' => $member->nid,
+            'Phone' => $member->phone,
+            'WhatsApp number' => $member->whatsapp,
+            'Email' => $member->email,
+            'Division' => $member->division?->displayName(),
+            'District' => $member->district?->displayName(),
+            'Upazila' => $member->upazila?->displayName(),
+            'Metropolitan' => $member->metropolitan?->displayName(),
+            'Present address' => $this->presentAddress($member),
+            'Permanent address' => $this->permanentAddress($member),
+            'Registration date' => $member->created_at ? system_datetime($member->created_at) : null,
+        ];
+    }
+
+    /** The two uploaded files of a member (NID softcopy and profile photo). */
+    private function profileDocuments(Member $member): array
+    {
+        $nidIsPdf = $member->nid_softcopy_path
+            && strtolower(pathinfo($member->nid_softcopy_path, PATHINFO_EXTENSION)) === 'pdf';
+
+        return [
+            'nid' => [
+                'label' => 'NID softcopy',
+                'path' => $member->nid_softcopy_path,
+                'icon' => $nidIsPdf ? 'fa-file-pdf' : 'fa-file-image',
+            ],
+            'photo' => [
+                'label' => 'Profile photo',
+                'path' => $member->photo_path,
+                'icon' => 'fa-file-image',
+            ],
+        ];
+    }
+
+    /** Everything that happened to this member, oldest first (used by the "Activity history" timeline). */
+    private function activityEvents(Member $member, Collection $applications): Collection
+    {
+        $events = collect();
+
         if ($member->created_at) {
-            $activityEvents->push([
+            $events->push([
                 'title' => ui('Member registered'),
                 'subtitle' => $member->member_code,
                 'remarks' => null,
@@ -332,8 +475,9 @@ class MemberController extends Controller
                 'icon' => 'fa-user-plus',
             ]);
         }
+
         if ($member->declaration_accepted_at) {
-            $activityEvents->push([
+            $events->push([
                 'title' => ui('Declaration accepted'),
                 'subtitle' => $member->displayName(),
                 'remarks' => null,
@@ -341,31 +485,38 @@ class MemberController extends Controller
                 'icon' => 'fa-file-signature',
             ]);
         }
+
         foreach ($applications as $application) {
-            $orgName = $application->organization?->displayName() ?? ui('Organization');
+            $organizationName = $application->organization?->displayName() ?? ui('Organization');
+
             if ($application->created_at) {
-                $activityEvents->push([
-                    'title' => ui('Application submitted').' ('.$orgName.')',
+                $events->push([
+                    'title' => ui('Application submitted').' ('.$organizationName.')',
                     'subtitle' => $application->code(),
                     'remarks' => null,
                     'at' => $application->created_at,
                     'icon' => 'fa-file-lines',
                 ]);
             }
+
             $history = is_array($application->review_history) ? $application->review_history : [];
+
             if ($history !== []) {
-                foreach ($history as $event) {
-                    $activityEvents->push([
-                        'title' => ui(ucfirst(str_replace('-', ' ', (string) ($event['status'] ?? 'pending')))).' ('.$orgName.')',
-                        'subtitle' => (string) ($event['reviewer'] ?? ui('Central administration')),
-                        'remarks' => $event['remarks'] ?? null,
-                        'at' => $event['at'] ?? $application->reviewed_at ?? $application->updated_at,
-                        'icon' => ($event['status'] ?? '') === 'rejected' ? 'fa-circle-xmark' : 'fa-user-check',
+                // One event for every review step saved on the application
+                foreach ($history as $step) {
+                    $status = (string) ($step['status'] ?? 'pending');
+                    $events->push([
+                        'title' => ui(ucfirst(str_replace('-', ' ', $status))).' ('.$organizationName.')',
+                        'subtitle' => (string) ($step['reviewer'] ?? ui('Central administration')),
+                        'remarks' => $step['remarks'] ?? null,
+                        'at' => $step['at'] ?? $application->reviewed_at ?? $application->updated_at,
+                        'icon' => $status === 'rejected' ? 'fa-circle-xmark' : 'fa-user-check',
                     ]);
                 }
             } elseif ($application->reviewed_at) {
-                $activityEvents->push([
-                    'title' => ui(ucfirst(str_replace('-', ' ', $application->application_status))).' ('.$orgName.')',
+                // Old applications without a saved history: show the last review only
+                $events->push([
+                    'title' => ui(ucfirst(str_replace('-', ' ', $application->application_status))).' ('.$organizationName.')',
                     'subtitle' => $application->reviewer?->name ?? ui('Central administration'),
                     'remarks' => $application->review_note,
                     'at' => $application->reviewed_at,
@@ -373,14 +524,8 @@ class MemberController extends Controller
                 ]);
             }
         }
-        $activityEvents = $activityEvents->sortBy('at')->values();
 
-        return view('admin.members.person-profile', [
-            'member' => $member,
-            'applications' => $applications,
-            'payments' => MembershipPayment::query()->where('member_id', $member->id)->get()->keyBy('organization_id'),
-            'activityEvents' => $activityEvents,
-        ]);
+        return $events->sortBy('at')->values();
     }
 
     public function detail(Member $member): View
