@@ -1,5 +1,14 @@
 <section class="md-panel">
-    <h2><i class="fa-solid fa-users" aria-hidden="true"></i>{{ ui('Organization memberships') }}</h2>
+    <div class="md-panel-heading">
+        <h2><i class="fa-solid fa-users" aria-hidden="true"></i>{{ ui('Organization memberships') }}</h2>
+        @can('persons.edit')
+            @if ($availableOrganizations->isNotEmpty())
+                <button type="button" class="md-button md-primary md-small" data-payment-open="organization-dialog">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>{{ ui('Add organization membership') }}
+                </button>
+            @endif
+        @endcan
+    </div>
     <div class="md-table-wrap">
         <table class="md-table">
             <thead>
@@ -73,6 +82,12 @@
         <small class="md-error">{{ $errors->first() }}</small>
     @endif
 </section>
+
+@can('persons.edit')
+    @if ($availableOrganizations->isNotEmpty())
+        @include('admin.members.profile.organization-dialog')
+    @endif
+@endcan
 
 {{-- Opens / closes the "Pay" popup. Runs once, at the bottom of the page. --}}
 @push('scripts')

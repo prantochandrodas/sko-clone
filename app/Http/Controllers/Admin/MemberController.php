@@ -270,6 +270,34 @@ class MemberController extends Controller
             ->with('success', ui('Member saved successfully').' '.$member->member_code);
     }
 
+    /**
+     * "Add organization" button on the person profile (Organization memberships panel).
+     * Creates one more application for the member; it is not approved or paid yet.
+     */
+    public function addOrganization(Request $request, int $person): RedirectResponse
+    {
+        $member = Member::query()->findOrFail($person);
+        $data = $request->validate([
+            'organization_id' => ['required', 'integer', Rule::in(Organization::query()->where('status', 'active')->pluck('id')->all())],
+            'member_type' => ['required', Rule::in(app(MembershipTypes::class)->all()->pluck('code')->all())],
+        ]);
+
+        $alreadyMember = MembershipApplication::query()->where('member_id', $member->id)->where('organization_id', $data['organization_id'])->exists();
+        if ($alreadyMember) {
+            return back()->withErrors(['organization_id' => ui('This member already belongs to this organization')]);
+        }
+
+        DB::transaction(function () use ($member, $data): void {
+            $member->organizations()->attach($data['organization_id'], [
+                'member_type' => $data['member_type'],
+                'application_status' => MembershipApplication::initialStatus(),
+            ]);
+            $member->syncApplicationStatus();
+        });
+
+        return back()->with('success', ui('Organization membership added'));
+    }
+
     public function index(Request $request): View
     {
 
@@ -349,6 +377,8 @@ class MemberController extends Controller
             'tab' => $request->query('tab') ?: 'overview',
             'applications' => $applications,
             'payments' => $payments,
+            'availableOrganizations' => Organization::query()->where('status', 'active')->whereNotIn('id', $applications->pluck('organization_id'))->orderBy('name_en')->get(),
+            'membershipTypes' => app(MembershipTypes::class)->all(),
             'activityEvents' => $this->activityEvents($member, $applications),
             'primaryMemberType' => $primaryMemberType,
             'validityText' => $validityText,

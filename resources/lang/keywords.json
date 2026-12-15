@@ -10026,5 +10026,17 @@
     "The transaction ID is generated automatically and the payment is approved at once": {
         "bn": "লেনদেন আইডি স্বয়ংক্রিয়ভাবে তৈরি হবে এবং পেমেন্ট সঙ্গে সঙ্গে অনুমোদিত হবে",
         "en": "The transaction ID is generated automatically and the payment is approved at once"
+    },
+    "Add organization membership": {
+        "bn": "সংগঠনের সদস্যপদ যোগ করুন",
+        "en": "Add organization membership"
+    },
+    "This member already belongs to this organization": {
+        "bn": "এই সদস্য ইতিমধ্যে এই সংগঠনের সদস্য",
+        "en": "This member already belongs to this organization"
+    },
+    "Organization membership added": {
+        "bn": "সংগঠনের সদস্যপদ যোগ করা হয়েছে",
+        "en": "Organization membership added"
     }
 }
