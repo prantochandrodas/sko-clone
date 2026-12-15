@@ -163,6 +163,7 @@
             }
 
             .has-banner .home-notice {
+                margin-top: 0px !important;
                 min-height: 0;
                 margin: 8px;
             }
