@@ -12,7 +12,7 @@
             'subtitle' => 'শিক্ষক-কর্মচারীর ঐক্য, অধিকার ও কল্যাণ',
             'icon' => 'fa-user',
         ])
-        @include('admin.membership-design.person-profile')
+        @include('admin.members.profile.index')
     </div>
 @endsection
 @push('scripts')

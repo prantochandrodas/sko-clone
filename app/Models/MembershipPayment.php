@@ -35,6 +35,22 @@ class MembershipPayment extends Model
         return $this->belongsTo(User::class, 'reviewed_by');
     }
 
+    /**
+     * Can the member still pay (or pay again)?
+     * - verified payment      -> no, it is finished
+     * - no transaction yet    -> yes
+     * - rejected/correction   -> yes, the member has to pay again
+     * - pending + transaction -> no, it is waiting for the admin to check it
+     */
+    public function needsPayment(): bool
+    {
+        if ($this->payment_status === 'verified') {
+            return false;
+        }
+
+        return blank($this->transaction_id) || in_array($this->payment_status, ['rejected', 'correction'], true);
+    }
+
     public function applicationCode(): string
     {
         return 'APP-' . $this->member_id . '-' . ($this->organization_id ?? 0);
