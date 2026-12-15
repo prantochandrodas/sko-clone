@@ -295,6 +295,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::post('/member', [MemberController::class, 'store'])->middleware('can:persons.create')->name('member.store');
     Route::get('/member/{person}', [MemberController::class, 'personProfile'])->whereNumber('person')->name('member.show');
     Route::get('/members', [MemberController::class, 'index'])->middleware('can:members.view')->name('members.index');
+    Route::post('/member/{person}/organizations', [MemberController::class, 'addOrganization'])->whereNumber('person')->middleware('can:persons.edit')->name('member.organizations.store');
     Route::post('/member/{person}/payments', [MembershipPaymentController::class, 'store'])->whereNumber('person')->middleware(['can:membership-payments.view', 'can:membership-applications.decide'])->name('member.payments.store');
     Route::get('/members/print', [MemberController::class, 'printList'])->middleware('can:members.print')->name('members.print');
     Route::get('/members/pdf', [MemberController::class, 'listPdf'])->middleware('can:members.pdf')->name('members.pdf');

@@ -6,13 +6,11 @@ use App\Helpers\MembershipTypes;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PreviewMembershipDesignRequest;
 use App\Models\Member;
-use App\Models\MembershipApplication;
 use App\Models\MembershipPayment;
 use App\Models\Organization;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -125,68 +123,18 @@ class MembershipPaymentController extends Controller
             $payment->created_by = $request->user()->id;
         }
 
-        DB::transaction(function () use ($payment, $amount, $data, $request, $member): void {
-            $payment->forceFill([
-                'amount' => $amount,
-                'payment_method' => $data['payment_method'],
-                'transaction_id' => MembershipPayment::generateTransactionId(),
-                'date' => $data['date'] ?? now()->toDateString(),
-                'payment_status' => 'verified',
-                'remarks' => ui('Paid from member profile (approved automatically)'),
-                'reviewed_by' => $request->user()->id,
-                'reviewed_at' => now(),
-            ])->save();
-
-            $this->activateMembershipPeriod($request, $member, (int) $payment->organization_id);
-        });
+        $payment->forceFill([
+            'amount' => $amount,
+            'payment_method' => $data['payment_method'],
+            'transaction_id' => MembershipPayment::generateTransactionId(),
+            'date' => $data['date'] ?? now()->toDateString(),
+            'payment_status' => 'verified',
+            'remarks' => ui('Paid from member profile (approved automatically)'),
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => now(),
+        ])->save();
 
         return back()->with('success', ui('Payment received and approved'));
-    }
-
-    /**
-     * After a verified payment the membership of this organization starts today and
-     * runs for the "Default membership duration (months)" saved in System Settings.
-     */
-    private function activateMembershipPeriod(Request $request, Member $member, int $organizationId): void
-    {
-        $application = MembershipApplication::query()
-            ->where('member_id', $member->id)
-            ->where('organization_id', $organizationId)
-            ->lockForUpdate()
-            ->first();
-        if ($application === null) {
-            return;
-        }
-
-        $months = max(1, (int) system_setting('membership_duration', 12));
-        $startsAt = now()->startOfDay();
-        $remarks = ui('Paid from member profile (approved automatically)');
-
-        $history = $application->review_history ?? [];
-        $history[] = [
-            'from' => $application->application_status,
-            'status' => 'approved',
-            'reviewer_id' => $request->user()->id,
-            'reviewer' => $request->user()->name,
-            'remarks' => $remarks,
-            'at' => now()->toIso8601String(),
-        ];
-
-        DB::table('member_organization')
-            ->where('member_id', $member->id)
-            ->where('organization_id', $organizationId)
-            ->update([
-                'application_status' => 'approved',
-                'starts_at' => $startsAt->toDateString(),
-                'expires_at' => $startsAt->copy()->addMonthsNoOverflow($months)->toDateString(),
-                'review_note' => $remarks,
-                'reviewed_by' => $request->user()->id,
-                'reviewed_at' => now(),
-                'review_history' => json_encode($history, JSON_THROW_ON_ERROR),
-                'updated_at' => now(),
-            ]);
-
-        $member->syncApplicationStatus();
     }
 
     public function decide(Request $request, int $payment): RedirectResponse
