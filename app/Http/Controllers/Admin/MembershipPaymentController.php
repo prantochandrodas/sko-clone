@@ -64,7 +64,7 @@ class MembershipPaymentController extends Controller
         $statsCards = [
             ['Total payments', (int) $counts->sum(), 'fa-coins', 'blue'],
             ['Pending verification', (int) $counts->get('pending', 0), 'fa-hourglass-half', 'orange'],
-            ['Verified', (int) $counts->get('verified', 0), 'fa-circle-check', 'green'],
+            ['Paid', (int) $counts->get('verified', 0), 'fa-circle-check', 'green'],
             ['Rejected', (int) $counts->get('rejected', 0), 'fa-circle-xmark', 'red'],
             ['Correction required', (int) $counts->get('correction', 0), 'fa-arrows-rotate', 'purple'],
             ['Total paid', (float) $this->payments()->where('payment_status', 'verified')->sum('amount'), 'fa-bangladeshi-taka-sign', 'blue'],
