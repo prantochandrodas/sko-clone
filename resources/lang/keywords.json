@@ -10014,5 +10014,17 @@
     "Payment submitted for verification": {
         "bn": "পেমেন্ট যাচাইয়ের জন্য জমা দেওয়া হয়েছে",
         "en": "Payment submitted for verification"
+    },
+    "Paid from member profile (approved automatically)": {
+        "bn": "সদস্যের প্রোফাইল থেকে পরিশোধ (স্বয়ংক্রিয়ভাবে অনুমোদিত)",
+        "en": "Paid from member profile (approved automatically)"
+    },
+    "Payment received and approved": {
+        "bn": "পেমেন্ট গ্রহণ ও অনুমোদন করা হয়েছে",
+        "en": "Payment received and approved"
+    },
+    "The transaction ID is generated automatically and the payment is approved at once": {
+        "bn": "লেনদেন আইডি স্বয়ংক্রিয়ভাবে তৈরি হবে এবং পেমেন্ট সঙ্গে সঙ্গে অনুমোদিত হবে",
+        "en": "The transaction ID is generated automatically and the payment is approved at once"
     }
 }
