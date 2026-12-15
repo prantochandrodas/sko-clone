@@ -26,7 +26,7 @@
                 <a class="{{ request('status') === 'pending' ? 'active' : '' }}"
                     href="{{ route('admin.membership-payments.index', ['status' => 'pending']) }}">{{ ui('Pending queue') }}</a>
                 <a class="{{ request('status') === 'verified' ? 'active' : '' }}"
-                    href="{{ route('admin.membership-payments.index', ['status' => 'verified']) }}">{{ ui('Verified payments') }}</a>
+                    href="{{ route('admin.membership-payments.index', ['status' => 'verified']) }}">{{ ui('Paid payments') }}</a>
             </div>
             @include('admin.membership-design.exports')
         </div>
@@ -55,7 +55,7 @@
             <label>{{ ui('Status') }}<select name="status">
                     <option value="">{{ ui('All statuses') }}</option>
                     @foreach ($statuses as $state)
-                        <option value="{{ $state }}" @selected(request('status') === $state)>{{ ui(ucfirst($state)) }}
+                        <option value="{{ $state }}" @selected(request('status') === $state)>{{ ui($state === 'verified' ? 'Paid' : ucfirst($state)) }}
                         </option>
                     @endforeach
                 </select></label>
@@ -108,6 +108,7 @@
                                     <td>{{ $payment->transaction_id ?? '—' }}</td>
                                     <td>@include('admin.membership-design.badge', [
                                         'state' => $payment->payment_status,
+                                        'kind' => 'payment',
                                     ])</td>
                                     <td>
                                         <a class="md-icon-button"
@@ -171,6 +172,7 @@
                                 <dt>{{ ui('Payment status') }}</dt>
                                 <dd>@include('admin.membership-design.badge', [
                                     'state' => $selected->payment_status,
+                                    'kind' => 'payment',
                                 ])</dd>
                             </div>
                             @if ($selected->reviewed_at)

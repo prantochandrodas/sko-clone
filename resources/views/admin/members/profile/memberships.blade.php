@@ -51,7 +51,7 @@
                         <td>@include('admin.membership-design.badge', ['state' => $application->application_status])</td>
                         <td>
                             @if ($payment)
-                                @include('admin.membership-design.badge', ['state' => $payment->payment_status])
+                                @include('admin.membership-design.badge', ['state' => $payment->payment_status, 'kind' => 'payment'])
                             @else
                                 <span class="md-muted">&mdash;</span>
                             @endif

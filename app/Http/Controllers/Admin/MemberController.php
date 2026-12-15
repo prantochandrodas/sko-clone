@@ -287,12 +287,22 @@ class MemberController extends Controller
             return back()->withErrors(['organization_id' => ui('This member already belongs to this organization')]);
         }
 
-        DB::transaction(function () use ($member, $data): void {
+        DB::transaction(function () use ($member, $data, $request): void {
             $member->organizations()->attach($data['organization_id'], [
                 'member_type' => $data['member_type'],
                 'application_status' => MembershipApplication::initialStatus(),
             ]);
             $member->syncApplicationStatus();
+
+            // The membership fee of System Settings is waiting to be paid for this organization
+            MembershipPayment::query()->firstOrCreate(
+                ['member_id' => $member->id, 'organization_id' => (int) $data['organization_id']],
+                [
+                    'member_type' => $data['member_type'],
+                    'amount' => MembershipPayment::defaultFee(),
+                    'created_by' => $request->user()->id,
+                ],
+            );
         });
 
         return back()->with('success', ui('Organization membership added'));
