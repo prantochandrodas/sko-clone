@@ -5,8 +5,8 @@
         @foreach (['basic' => 'Basic information', 'identity' => 'Identity & contact', 'address' => 'Address', 'education' => 'Education', 'profession' => 'Profession'] as $anchor => $label)
             <a href="#person-{{ $anchor }}">{{ ui($label) }}</a>
         @endforeach
-        <a href="{{ $persistedEdit ? '#member-memberships' : route('admin.memberships.show', $selected['id']) }}">
-            {{ ui('Organization memberships') }}</a><a
+        {{-- <a href="{{ $persistedEdit ? '#member-memberships' : route('admin.memberships.show', $selected['id']) }}">
+            {{ ui('Organization memberships') }}</a> --}}<a
             href="{{ route($persistedEdit ? 'admin.members.show' : 'admin.member.show', $selected['id']) }}">{{ ui('Profile overview') }}</a>
     </nav>
 @endif
@@ -285,7 +285,7 @@
         </div>
     </section>
     @if (!$editing || $persistedEdit)
-        @include('admin.members.membership-form')
+        {{-- @include('admin.members.membership-form') --}}
         <section class="md-panel" id="person-account">
             <h2><i class="fa-solid fa-lock"></i>{{ ui('Login account') }}</h2>
             <p class="md-muted">
@@ -308,6 +308,7 @@
             </div>
         </section>
     @else
+        {{--
         <section class="md-panel">
             <h2><i class="fa-solid fa-users"></i>{{ ui('Organization & membership') }}
                 <small>({{ ui('Optional') }})</small></h2>
@@ -340,6 +341,7 @@
                 </label>
             </div>
         </section>
+        --}}
     @endif
     <div class="md-form-footer"><a class="md-button"
             href="{{ route($editing && !$persistedEdit ? 'admin.member.index' : 'admin.members.index') }}">{{ ui('Back to list') }}</a><button

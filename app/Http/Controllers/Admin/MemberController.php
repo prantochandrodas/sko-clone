@@ -205,11 +205,15 @@ class MemberController extends Controller
                 }
             }
             DB::transaction(function () use ($request, $member, $uploads, $creating): void {
+                // Membership section form-e na thakle existing membership change korbo na
+                $updateMemberships = $request->has('memberships_present');
                 $memberships = collect($request->validated('memberships', []))->values();
                 $primary = $memberships->first();
                 $member->fill($request->safe()->only(Member::FORM_FIELDS));
-                $member->organization_id = $primary['organization_id'] ?? null;
-                $member->member_type = $primary['member_type'] ?? null;
+                if ($updateMemberships) {
+                    $member->organization_id = $primary['organization_id'] ?? null;
+                    $member->member_type = $primary['member_type'] ?? null;
+                }
                 if ($creating) {
                     $member->created_by = $request->user()->id;
                 }
@@ -248,11 +252,13 @@ class MemberController extends Controller
                     $member->user_id = $user->id;
                     $member->save();
                 }
-                $existingOrganizationIds = $member->organizations()->pluck('organizations.id')->all();
-                $member->organizations()->sync($memberships->mapWithKeys(fn (array $row): array => [$row['organization_id'] => [
-                    'member_type' => $row['member_type'] ?? null,
-                    ...($creating || ! in_array((int) $row['organization_id'], $existingOrganizationIds, true) ? ['application_status' => MembershipApplication::initialStatus()] : []),
-                ]])->all());
+                if ($updateMemberships) {
+                    $existingOrganizationIds = $member->organizations()->pluck('organizations.id')->all();
+                    $member->organizations()->sync($memberships->mapWithKeys(fn (array $row): array => [$row['organization_id'] => [
+                        'member_type' => $row['member_type'] ?? null,
+                        ...($creating || ! in_array((int) $row['organization_id'], $existingOrganizationIds, true) ? ['application_status' => MembershipApplication::initialStatus()] : []),
+                    ]])->all());
+                }
             });
         } catch (\Throwable $exception) {
             foreach ($uploads as $path) {
