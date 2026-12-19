@@ -1,0 +1,180 @@
+From 8200e3e28ee01e82115593e667e9267552c5d165 Mon Sep 17 00:00:00 2001
+From: Dev <dev@example.com>
+Date: Sat, 19 Dec 2026 07:42:39 +0000
+Subject: [PATCH] Make member details page dynamic and link list eye icon to it
+
+- /admin/memberships/{person}/details now shows real member data
+  (same data as the person profile) instead of the static design sample
+- Eye icon in the membership list opens the details page
+- Comment out the Member Details & History sidebar menu (it always
+  opened person 1)
+---
+ .../Controllers/Admin/MemberController.php    | 25 +++++++++++++++----
+ .../members/membership-details.blade.php      | 23 +++++++++++++++++
+ .../admin/members/memberships-table.blade.php |  6 +----
+ .../admin/members/profile/toolbar.blade.php   |  4 +--
+ .../views/partials/admin/sidebar.blade.php    |  4 +--
+ routes/web.php                                |  3 ++-
+ 6 files changed, 50 insertions(+), 15 deletions(-)
+ create mode 100644 resources/views/admin/members/membership-details.blade.php
+
+diff --git a/app/Http/Controllers/Admin/MemberController.php b/app/Http/Controllers/Admin/MemberController.php
+index 2451178..f16366e 100644
+--- a/app/Http/Controllers/Admin/MemberController.php
++++ b/app/Http/Controllers/Admin/MemberController.php
+@@ -575,9 +575,24 @@ public function index(Request $request): View
+      */
+     public function personProfile(Request $request, $id): View|StreamedResponse
+     {
+-        // 1) Permission
++        // Permission
+         abort_unless($request->user()?->can('persons.view') || $request->user()?->can('members.view'), 403);
+ 
++        return $this->profilePage($request, $id, 'admin.members.person-profile');
++    }
++
++    /**
++     * Member Details & History: /admin/memberships/{person}/details
++     * Shows the same real member data as the person profile (permission memberships.view is checked in the route).
++     */
++    public function membershipDetails(Request $request, $id): View|StreamedResponse
++    {
++        return $this->profilePage($request, $id, 'admin.members.membership-details');
++    }
++
++    /** Loads the member and sends the profile data to the given view. */
++    private function profilePage(Request $request, $id, string $view): View|StreamedResponse
++    {
+         // The query string may only contain these values: ?tab=...&document=...&format=csv
+         $request->validate([
+             'tab' => ['nullable', Rule::in(['overview', 'personal', 'memberships', 'education', 'committee', 'documents', 'history'])],
+@@ -585,7 +600,7 @@ public function personProfile(Request $request, $id): View|StreamedResponse
+             'format' => ['nullable', Rule::in(['csv'])],
+         ]);
+ 
+-        // 2) The member (404 page if the id does not exist)
++        // 1) The member (404 page if the id does not exist)
+         $member = Member::with($this->profileRelations())->findOrFail($id);
+ 
+         // "Export CSV" button
+@@ -593,7 +608,7 @@ public function personProfile(Request $request, $id): View|StreamedResponse
+             return $this->exportMemberCsv($member);
+         }
+ 
+-        // 3) Related data (the same data is used by the print page and the PDF)
++        // 2) Related data (the same data is used by the print page and the PDF)
+         $profile = $this->profileData($member);
+ 
+         // Documents tab: which file is shown in the preview (default: NID, then photo)
+@@ -603,8 +618,8 @@ public function personProfile(Request $request, $id): View|StreamedResponse
+             $selectedDocKey = $member->nid_softcopy_path ? 'nid' : ($member->photo_path ? 'photo' : null);
+         }
+ 
+-        // 4) Send everything to the view
+-        return view('admin.members.person-profile', [
++        // 3) Send everything to the view
++        return view($view, [
+             'member' => $member,
+             'tab' => $request->query('tab') ?: 'overview',
+             ...$profile,
+diff --git a/resources/views/admin/members/membership-details.blade.php b/resources/views/admin/members/membership-details.blade.php
+new file mode 100644
+index 0000000..58bd1db
+--- /dev/null
++++ b/resources/views/admin/members/membership-details.blade.php
+@@ -0,0 +1,23 @@
++@extends('layouts.admin')
++@section('title', ui('Member Details & History').' | '.$member->member_code)
++@push('styles')
++    <link rel="stylesheet" href="{{ asset('assets/admin/organization.css') }}">
++    <link rel="stylesheet" href="{{ asset('assets/admin/membership-design.css') }}">
++@endpush
++@section('content')
++    <div class="md-page" data-no-translate data-design-reference="25">
++        @include('admin.design.hero', [
++            'title' => 'Member Details & History',
++            'section' => 'Members and personal information',
++            'subtitle' => 'শিক্ষক-কর্মচারীর ঐক্য, অধিকার ও কল্যাণ',
++            'icon' => 'fa-user-group',
++        ])
++        @include('admin.members.profile.index', [
++            'backUrl' => route('admin.memberships.index'),
++            'backLabel' => 'Back to membership list',
++        ])
++    </div>
++@endsection
++@push('scripts')
++    <script src="{{ asset('assets/admin/membership-design.js') }}"></script>
++@endpush
+diff --git a/resources/views/admin/members/memberships-table.blade.php b/resources/views/admin/members/memberships-table.blade.php
+index 45633b6..f8575bb 100644
+--- a/resources/views/admin/members/memberships-table.blade.php
++++ b/resources/views/admin/members/memberships-table.blade.php
+@@ -109,11 +109,7 @@
+                         </td>
+                         <td>
+                             <div class="md-row-actions">
+-                                @can('membership-applications.review')
+-                                    <a class="md-icon-button" href="{{ route('admin.membership-applications.show', ['person' => $member->id, 'organization_id' => $membership->organization_id]) }}" title="{{ ui('View') }}"><i class="fa-regular fa-eye"></i></a>
+-                                @else
+-                                    <a class="md-icon-button" href="{{ route('admin.member.show', $member->id) }}" title="{{ ui('View') }}"><i class="fa-regular fa-eye"></i></a>
+-                                @endcan
++                                <a class="md-icon-button" href="{{ route('admin.memberships.show', $member->id) }}" title="{{ ui('View') }}"><i class="fa-regular fa-eye"></i></a>
+                                 <a class="md-icon-button" href="{{ route('admin.member.show', ['person' => $member->id, 'tab' => 'documents']) }}#profile-content" title="{{ ui('Documents') }}"><i class="fa-regular fa-folder"></i></a>
+                             </div>
+                         </td>
+diff --git a/resources/views/admin/members/profile/toolbar.blade.php b/resources/views/admin/members/profile/toolbar.blade.php
+index de14dbb..4b963cf 100644
+--- a/resources/views/admin/members/profile/toolbar.blade.php
++++ b/resources/views/admin/members/profile/toolbar.blade.php
+@@ -1,7 +1,7 @@
+ <div class="md-toolbar">
+     <a class="md-button"
+-        href="{{ route(auth()->user()?->can('members.view') ? 'admin.members.index' : 'admin.member.index') }}">
+-        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ ui('Back to list') }}
++        href="{{ $backUrl ?? route(auth()->user()?->can('members.view') ? 'admin.members.index' : 'admin.member.index') }}">
++        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ ui($backLabel ?? 'Back to list') }}
+     </a>
+     <div class="md-actions">
+         <a class="md-button md-small md-green-text" href="{{ request()->fullUrlWithQuery(['format' => 'csv']) }}">
+diff --git a/resources/views/partials/admin/sidebar.blade.php b/resources/views/partials/admin/sidebar.blade.php
+index e51466e..3f100a9 100644
+--- a/resources/views/partials/admin/sidebar.blade.php
++++ b/resources/views/partials/admin/sidebar.blade.php
+@@ -135,7 +135,7 @@ class="fa-solid fa-chevron-down arrow"></i></button>
+                     // 'person-profile', // ব্যক্তির প্রোফাইলের বিস্তারিত
+                     // 'person-edit', // ব্যক্তির প্রোফাইল সম্পাদনা
+                     'memberships',
+-                    'member-details',
++                    // 'member-details', // সদস্যের তথ্য ও ইতিহাস (সদস্য নির্বাচন ছাড়া খোলা যায় না, তাই এখন বন্ধ)
+                     'documents',
+                     'verification',
+                 ]);
+@@ -158,7 +158,7 @@ class="fa-solid fa-chevron-down arrow"></i></button>
+                     @endcan
+                     @foreach ($menuScreens as $menuScreen)
+                         @can($menuScreen['permission'])
+-                            @php($isActiveScreen = request()->routeIs('admin.' . $menuScreen['route']) || ($menuScreen['route'] === 'memberships.index' && request()->routeIs('admin.membership-applications.show')))
++                            @php($isActiveScreen = request()->routeIs('admin.' . $menuScreen['route']) || ($menuScreen['route'] === 'memberships.index' && request()->routeIs(['admin.membership-applications.show', 'admin.memberships.show'])))
+                             <a class="{{ $isActiveScreen ? 'active' : '' }}"
+                                 href="{{ route('admin.' . $menuScreen['route'], str_contains($menuScreen['path'], '{person}') ? ['person' => 1] : []) }}"
+                                 @if ($isActiveScreen) aria-current="page" @endif>{{ ui($menuScreen['title']) }}</a>
+diff --git a/routes/web.php b/routes/web.php
+index d00f01c..551e30c 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -319,9 +319,10 @@
+     Route::get('/memberships', [MemberController::class, 'memberships'])->middleware('can:memberships.view')->name('memberships.index');
+     Route::get('/memberships/print', [MemberController::class, 'printMemberships'])->middleware(['can:memberships.view', 'can:members.print'])->name('memberships.print');
+     Route::get('/memberships/pdf', [MemberController::class, 'membershipsPdf'])->middleware(['can:memberships.view', 'can:members.pdf'])->name('memberships.pdf');
++    Route::get('/memberships/{person}/details', [MemberController::class, 'membershipDetails'])->whereNumber('person')->middleware('can:memberships.view')->name('memberships.show');
+ 
+     foreach (MemberController::SCREENS as $screen => $definition) {
+-        if (in_array($screen, ['directory', 'memberships', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
++        if (in_array($screen, ['directory', 'memberships', 'member-details', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
+             continue;
+         }
+         Route::get('/' . $definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:' . $definition['permission'])->name($definition['route']);
+-- 
+2.43.0
+

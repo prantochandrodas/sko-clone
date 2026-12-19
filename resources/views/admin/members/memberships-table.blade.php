@@ -109,11 +109,7 @@
                         </td>
                         <td>
                             <div class="md-row-actions">
-                                @can('membership-applications.review')
-                                    <a class="md-icon-button" href="{{ route('admin.membership-applications.show', ['person' => $member->id, 'organization_id' => $membership->organization_id]) }}" title="{{ ui('View') }}"><i class="fa-regular fa-eye"></i></a>
-                                @else
-                                    <a class="md-icon-button" href="{{ route('admin.member.show', $member->id) }}" title="{{ ui('View') }}"><i class="fa-regular fa-eye"></i></a>
-                                @endcan
+                                <a class="md-icon-button" href="{{ route('admin.memberships.show', $member->id) }}" title="{{ ui('View') }}"><i class="fa-regular fa-eye"></i></a>
                                 <a class="md-icon-button" href="{{ route('admin.member.show', ['person' => $member->id, 'tab' => 'documents']) }}#profile-content" title="{{ ui('Documents') }}"><i class="fa-regular fa-folder"></i></a>
                             </div>
                         </td>

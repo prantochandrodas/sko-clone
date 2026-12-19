@@ -319,9 +319,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::get('/memberships', [MemberController::class, 'memberships'])->middleware('can:memberships.view')->name('memberships.index');
     Route::get('/memberships/print', [MemberController::class, 'printMemberships'])->middleware(['can:memberships.view', 'can:members.print'])->name('memberships.print');
     Route::get('/memberships/pdf', [MemberController::class, 'membershipsPdf'])->middleware(['can:memberships.view', 'can:members.pdf'])->name('memberships.pdf');
+    Route::get('/memberships/{person}/details', [MemberController::class, 'membershipDetails'])->whereNumber('person')->middleware('can:memberships.view')->name('memberships.show');
 
     foreach (MemberController::SCREENS as $screen => $definition) {
-        if (in_array($screen, ['directory', 'memberships', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
+        if (in_array($screen, ['directory', 'memberships', 'member-details', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
             continue;
         }
         Route::get('/' . $definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:' . $definition['permission'])->name($definition['route']);
