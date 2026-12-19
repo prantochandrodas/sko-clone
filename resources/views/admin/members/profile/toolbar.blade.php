@@ -1,7 +1,7 @@
 <div class="md-toolbar">
     <a class="md-button"
-        href="{{ route(auth()->user()?->can('members.view') ? 'admin.members.index' : 'admin.member.index') }}">
-        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ ui('Back to list') }}
+        href="{{ $backUrl ?? route(auth()->user()?->can('members.view') ? 'admin.members.index' : 'admin.member.index') }}">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ ui($backLabel ?? 'Back to list') }}
     </a>
     <div class="md-actions">
         <a class="md-button md-small md-green-text" href="{{ request()->fullUrlWithQuery(['format' => 'csv']) }}">

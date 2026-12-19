@@ -575,9 +575,24 @@ class MemberController extends Controller
      */
     public function personProfile(Request $request, $id): View|StreamedResponse
     {
-        // 1) Permission
+        // Permission
         abort_unless($request->user()?->can('persons.view') || $request->user()?->can('members.view'), 403);
 
+        return $this->profilePage($request, $id, 'admin.members.person-profile');
+    }
+
+    /**
+     * Member Details & History: /admin/memberships/{person}/details
+     * Shows the same real member data as the person profile (permission memberships.view is checked in the route).
+     */
+    public function membershipDetails(Request $request, $id): View|StreamedResponse
+    {
+        return $this->profilePage($request, $id, 'admin.members.membership-details');
+    }
+
+    /** Loads the member and sends the profile data to the given view. */
+    private function profilePage(Request $request, $id, string $view): View|StreamedResponse
+    {
         // The query string may only contain these values: ?tab=...&document=...&format=csv
         $request->validate([
             'tab' => ['nullable', Rule::in(['overview', 'personal', 'memberships', 'education', 'committee', 'documents', 'history'])],
@@ -585,7 +600,7 @@ class MemberController extends Controller
             'format' => ['nullable', Rule::in(['csv'])],
         ]);
 
-        // 2) The member (404 page if the id does not exist)
+        // 1) The member (404 page if the id does not exist)
         $member = Member::with($this->profileRelations())->findOrFail($id);
 
         // "Export CSV" button
@@ -593,7 +608,7 @@ class MemberController extends Controller
             return $this->exportMemberCsv($member);
         }
 
-        // 3) Related data (the same data is used by the print page and the PDF)
+        // 2) Related data (the same data is used by the print page and the PDF)
         $profile = $this->profileData($member);
 
         // Documents tab: which file is shown in the preview (default: NID, then photo)
@@ -603,8 +618,8 @@ class MemberController extends Controller
             $selectedDocKey = $member->nid_softcopy_path ? 'nid' : ($member->photo_path ? 'photo' : null);
         }
 
-        // 4) Send everything to the view
-        return view('admin.members.person-profile', [
+        // 3) Send everything to the view
+        return view($view, [
             'member' => $member,
             'tab' => $request->query('tab') ?: 'overview',
             ...$profile,
