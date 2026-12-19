@@ -1,45 +1,31 @@
-From 1a64f12b6972d7ca872c4c779ad1d55c0196014e Mon Sep 17 00:00:00 2001
-From: Dev <dev@example.com>
-Date: Sat, 19 Dec 2026 09:42:59 +0000
-Subject: [PATCH] Member Document Management page with real data
+From 1d4d7ab8555f0f563869777bafe8d6d5f5cd497c Mon Sep 17 00:00:00 2001
+From: Claude <claude@example.com>
+Date: Sat, 19 Dec 2026 10:07:54 +0000
+Subject: [PATCH] Member Document Management page with real data (upload,
+ preview, verify, history) - inner page only
 
-- /admin/memberships/{person}/documents now uses real data (was a sample-data
-  screen): member card + 4 count boxes, upload form, document list, preview
-  (image/PDF), document information, activity log and instructions, laid out
-  like the Member Document Management design
-- Folder button in the Organization Membership List opens this page
-- New MemberDocumentManagementController: upload, edit, verify/reject/pending,
-  delete, download, download all as ZIP
-- New tables member_documents and member_document_logs (+ models)
-- New permissions member-documents.create / edit / verify / delete
-  (member-documents.view already existed)
-- Sidebar: the "Member Document Management" menu item is commented out
-- New translation keys, member-documents.css and feature tests
 ---
- .../Controllers/Admin/MemberController.php    |  36 ++
- .../MemberDocumentManagementController.php    | 158 +++++++++
- app/Models/MemberDocument.php                 |  75 +++++
+ .../Controllers/Admin/MemberController.php    |  34 +-
+ .../MemberDocumentManagementController.php    | 158 ++++++++
+ app/Models/MemberDocument.php                 |  75 ++++
  app/Models/MemberDocumentLog.php              |  28 ++
  ..._100000_create_member_documents_tables.php |  48 +++
  database/seeders/PermissionSeeder.php         |   2 +-
- public/assets/admin/member-documents.css      | 101 ++++++
- resources/lang/keywords.json                  | 176 ++++++++++
- .../views/admin/members/documents.blade.php   | 318 ++++++++++++++++++
+ public/assets/admin/member-documents.css      | 123 ++++--
+ resources/lang/keywords.json                  | 176 +++++++++
+ .../views/admin/members/documents.blade.php   | 354 +++++++++++++++---
  .../admin/members/memberships-table.blade.php |   4 +-
- .../views/partials/admin/sidebar.blade.php    |   2 +-
  routes/web.php                                |  12 +-
  .../Feature/MemberDocumentManagementTest.php  |  93 +++++
- 13 files changed, 1049 insertions(+), 4 deletions(-)
+ 12 files changed, 1018 insertions(+), 89 deletions(-)
  create mode 100644 app/Http/Controllers/Admin/MemberDocumentManagementController.php
  create mode 100644 app/Models/MemberDocument.php
  create mode 100644 app/Models/MemberDocumentLog.php
  create mode 100644 database/migrations/2026_12_19_100000_create_member_documents_tables.php
- create mode 100644 public/assets/admin/member-documents.css
- create mode 100644 resources/views/admin/members/documents.blade.php
  create mode 100644 tests/Feature/MemberDocumentManagementTest.php
 
 diff --git a/app/Http/Controllers/Admin/MemberController.php b/app/Http/Controllers/Admin/MemberController.php
-index b7407c9..eb245cd 100644
+index 6bd8c13..eb245cd 100644
 --- a/app/Http/Controllers/Admin/MemberController.php
 +++ b/app/Http/Controllers/Admin/MemberController.php
 @@ -11,6 +11,8 @@
@@ -51,17 +37,19 @@ index b7407c9..eb245cd 100644
  use App\Models\MembershipApplication;
  use App\Models\MembershipPayment;
  use App\Models\Organization;
-@@ -592,6 +594,40 @@ public function membershipDetails(Request $request, $id): View|StreamedResponse
+@@ -592,10 +594,38 @@ public function membershipDetails(Request $request, $id): View|StreamedResponse
          return $this->profilePage($request, $id, 'admin.members.membership-details', true);
      }
  
+-    /** Member Documents page (/admin/memberships/{id}/documents): every document of the member with a file preview. */
 +    /**
 +     * Member Document Management: /admin/memberships/{person}/documents
 +     * The member card comes from profilePage() (same data as Member Details & History);
 +     * the files, counts and history come from the tables member_documents and member_document_logs.
 +     */
-+    public function documents(Request $request, $id): View|StreamedResponse
-+    {
+     public function documents(Request $request, $id): View|StreamedResponse
+     {
+-        return $this->profilePage($request, $id, 'admin.members.documents', true);
 +        $page = $this->profilePage($request, $id, 'admin.members.documents', true);
 +        if (! $page instanceof View) {
 +            return $page;
@@ -87,11 +75,9 @@ index b7407c9..eb245cd 100644
 +            ],
 +            'docLogs' => MemberDocumentLog::with('user')->where('member_id', $id)->latest('id')->limit(10)->get(),
 +        ]);
-+    }
-+
+     }
+ 
      /** Loads the member and sends the profile data to the given view. */
-     private function profilePage(Request $request, $id, string $view, bool $withDetails = false): View|StreamedResponse
-     {
 diff --git a/app/Http/Controllers/Admin/MemberDocumentManagementController.php b/app/Http/Controllers/Admin/MemberDocumentManagementController.php
 new file mode 100644
 index 0000000..6aa4a05
@@ -439,11 +425,32 @@ index 958c7f1..0565e4f 100644
                  'membership-payments' => ['সদস্যপদ পেমেন্ট', ['view' => 'সদস্যপদ পেমেন্ট যাচাইয়ের তালিকা দেখা']],
                  'members' => ['সদস্য নিবন্ধন', ['view' => 'নিবন্ধিত সদস্য তালিকা ও তথ্য দেখা', 'print' => 'সদস্য তালিকা ও তথ্য প্রিন্ট', 'pdf' => 'সদস্য তালিকা ও তথ্য পিডিএফ ডাউনলোড']],
 diff --git a/public/assets/admin/member-documents.css b/public/assets/admin/member-documents.css
-new file mode 100644
-index 0000000..a10917d
---- /dev/null
+index 4e2d149..a10917d 100644
+--- a/public/assets/admin/member-documents.css
 +++ b/public/assets/admin/member-documents.css
-@@ -0,0 +1,101 @@
+@@ -1,22 +1,101 @@
+-/* Member Documents page (admin/members/documents.blade.php) */
+-.mdoc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:13px 0}
+-.mdoc-stats>div{display:flex;align-items:center;gap:10px;padding:13px 16px;background:#fff;border:1px solid #e1e8f6;border-radius:10px}
+-.mdoc-stats i{font-size:20px;color:#1546e5}
+-.mdoc-stats strong{font-size:20px}
+-.mdoc-stats small{color:#7a879c;font-size:12px}
+-.mdoc-stats .is-ok i{color:#16a05b}
+-.mdoc-stats .is-missing i{color:#f16c00}
+-
+-.mdoc-layout{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(0,1.6fr);gap:13px;align-items:start}
+-.mdoc-row{border-radius:8px;padding:9px}
+-.mdoc-row.is-active{background:#edf4ff;border-color:#cfdbf6}
+-.mdoc-row.is-missing>i:first-child{color:#b6bfce}
+-.mdoc-badge{background:#fff2e2;color:#e56a00;border-radius:20px;padding:2px 9px;font-size:10px;font-weight:600}
+-
+-.mdoc-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:13px}
+-.mdoc-preview-bar .md-view-all{margin:0;padding:6px 12px}
+-.mdoc-frame{border:1px solid #e1e8f6;border-radius:8px;background:#f7f9fd;min-height:420px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+-.mdoc-frame img{max-width:100%;max-height:640px;object-fit:contain}
+-.mdoc-frame iframe{width:100%;height:640px;border:0}
+-
+-@media(max-width:1000px){.mdoc-layout,.mdoc-stats{grid-template-columns:minmax(0,1fr)}}
 +/* Member Document Management page (admin/members/documents.blade.php) */
 +.mdm-page{--mdm-blue:#1546e5;--mdm-line:#dfe7f6;--mdm-soft:#f4f8ff;--mdm-muted:#6f7d95}
 +.mdm-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:10px 0}
@@ -732,36 +739,58 @@ index a328464..6dde2b1 100644
      }
  }
 diff --git a/resources/views/admin/members/documents.blade.php b/resources/views/admin/members/documents.blade.php
-new file mode 100644
-index 0000000..e738555
---- /dev/null
+index c7d1513..e738555 100644
+--- a/resources/views/admin/members/documents.blade.php
 +++ b/resources/views/admin/members/documents.blade.php
-@@ -0,0 +1,318 @@
+@@ -1,88 +1,318 @@
+-@extends('admin.layouts.app')
 +@extends('layouts.admin')
 +@section('title', ui('Member Document Management') . ' | ' . $member->member_code)
-+@push('styles')
-+    <link rel="stylesheet" href="{{ asset('assets/admin/organization.css') }}">
-+    <link rel="stylesheet" href="{{ asset('assets/admin/membership-design.css') }}">
-+    <link rel="stylesheet" href="{{ asset('assets/admin/member-documents.css') }}">
-+@endpush
-+@section('content')
+ @push('styles')
+     <link rel="stylesheet" href="{{ asset('assets/admin/organization.css') }}">
+     <link rel="stylesheet" href="{{ asset('assets/admin/membership-design.css') }}">
+-    <link rel="stylesheet" href="{{ asset('assets/admin/member-details.css') }}">
+     <link rel="stylesheet" href="{{ asset('assets/admin/member-documents.css') }}">
+ @endpush
+ @section('content')
+-    {{-- Variables come from MemberController::documents() (same data as the Member Details page) --}}
 +    {{-- Variables come from MemberController::documents(): $member, $primaryApplication, $primaryMemberType, $validityText,
 +         $memberDocuments, $selectedMemberDoc, $docTypes, $docCounts, $docLogs --}}
-+    @php
+     @php
+-        $allDocuments = collect($documents);
+-        $uploadedCount = $allDocuments->filter(fn (array $document) => $document['path'])->count();
+-        $missingCount = $allDocuments->count() - $uploadedCount;
+-        $selectedExtension = $selectedDocPath ? strtolower(pathinfo($selectedDocPath, PATHINFO_EXTENSION)) : null;
+-        $isImage = in_array($selectedExtension, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true);
+-        $isPdf = $selectedExtension === 'pdf';
 +        $selected = $selectedMemberDoc;
 +        $statusIcons = ['verified' => 'fa-circle-check', 'pending' => 'fa-clock', 'rejected' => 'fa-circle-xmark'];
 +        $logIcons = ['uploaded' => 'fa-cloud-arrow-up', 'updated' => 'fa-pen', 'verified' => 'fa-circle-check', 'rejected' => 'fa-circle-xmark', 'pending' => 'fa-clock', 'deleted' => 'fa-trash'];
 +        $logTexts = ['uploaded' => 'Document uploaded', 'updated' => 'Document information updated', 'verified' => 'Document verified', 'rejected' => 'Document rejected', 'pending' => 'Document marked as pending', 'deleted' => 'Document deleted'];
 +        $base = route('admin.memberships.documents', $member->id);
-+    @endphp
+     @endphp
+-    <div class="md-page md-member-details" data-no-translate>
 +    <div class="md-page mdm-page" data-no-translate data-design-reference="26">
-+        @include('admin.design.hero', [
+         @include('admin.design.hero', [
+-            'title' => 'Member Documents',
+-            'section' => 'Members and personal information',
+-            'subtitle' => 'শিক্ষক-কর্মচারীর ঐক্য, অধিকার ও কল্যাণ',
 +            'title' => 'Member Document Management',
 +            'section' => 'Member Details & History',
 +            'subtitle' => 'সদস্যের পরিচয়পত্র, সনদ, নিয়োগপত্র ও অন্যান্য প্রাসঙ্গিক নথি সংরক্ষণ, আপলোড ও ব্যবস্থাপনা।',
-+            'icon' => 'fa-folder-open',
-+        ])
-+
+             'icon' => 'fa-folder-open',
+         ])
+-        @include('admin.members.profile.toolbar', [
+-            'backUrl' => route('admin.memberships.index'),
+-            'backLabel' => 'Back to membership list',
+-        ])
+-        @include('admin.members.details.summary-card')
+ 
+-        {{-- 3 count boxes --}}
+-        <div class="mdoc-stats">
+-            <div><i class="fa-solid fa-folder-open" aria-hidden="true"></i><strong>{{ system_number($allDocuments->count()) }}</strong><small>{{ ui('Total documents') }}</small></div>
+-            <div class="is-ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><strong>{{ system_number($uploadedCount) }}</strong><small>{{ ui('Uploaded') }}</small></div>
+-            <div class="is-missing"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><strong>{{ system_number($missingCount) }}</strong><small>{{ ui('Missing') }}</small></div>
 +        <div class="mdm-actions">
 +            <a class="mdm-btn" href="{{ route('admin.memberships.index') }}"><i class="fa-solid fa-arrow-left"></i> {{ ui('Back to membership list') }}</a>
 +            @can('memberships.view')
@@ -769,8 +798,27 @@ index 0000000..e738555
 +            @endcan
 +            <button type="button" class="mdm-btn" onclick="window.print()"><i class="fa-solid fa-print"></i> {{ ui('Print') }}</button>
 +            <a class="mdm-btn mdm-btn-primary" href="{{ route('admin.memberships.documents.download-all', $member->id) }}"><i class="fa-solid fa-download"></i> {{ ui('Download all documents (ZIP)') }}</a>
-+        </div>
-+
+         </div>
+ 
+-        <div class="mdoc-layout">
+-            {{-- Left: every document, click to preview --}}
+-            <section class="md-panel">
+-                <h2><i class="fa-solid fa-list" aria-hidden="true"></i>{{ ui('Documents') }}</h2>
+-                @foreach ($allDocuments as $key => $document)
+-                    @php
+-                        $rowInfo = $documentRows->firstWhere('path', $document['path']);
+-                    @endphp
+-                    <div class="md-doc-row mdoc-row {{ $key === $selectedDocKey ? 'is-active' : '' }} {{ $document['path'] ? '' : 'is-missing' }}">
+-                        <i class="fa-solid {{ $document['icon'] }}" aria-hidden="true"></i>
+-                        <span>
+-                            {{ ui($document['label']) }}
+-                            <small>{{ $document['path'] ? basename($document['path']) : ui('Not uploaded') }}</small>
+-                        </span>
+-                        @if ($document['path'])
+-                            <span class="md-doc-meta">{{ $rowInfo['type'] ?? '' }}@if (! empty($rowInfo['size'])) &middot; {{ $rowInfo['size'] }}@endif</span>
+-                            <div class="md-doc-actions">
+-                                <a class="md-icon-button" href="{{ request()->fullUrlWithQuery(['document' => $key]) }}" title="{{ ui('Preview') }}"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
+-                                <a class="md-icon-button" href="{{ asset($document['path']) }}" download title="{{ ui('Download') }}"><i class="fa-solid fa-download" aria-hidden="true"></i></a>
 +        @if (session('success'))
 +            <div class="mdm-alert is-ok"><i class="fa-solid fa-circle-check"></i> {{ session('success') }}</div>
 +        @endif
@@ -849,7 +897,10 @@ index 0000000..e738555
 +                                    <span class="mdm-btn mdm-btn-primary"><i class="fa-solid fa-upload"></i> {{ ui('Choose file') }}</span>
 +                                    <input type="file" name="file" id="mdm-file" accept=".pdf,.jpg,.jpeg,.png" required hidden>
 +                                </label>
-+                            </div>
+                             </div>
+-                        @else
+-                            <span class="mdoc-badge">{{ ui('Missing') }}</span>
+-                        @endif
 +                            <div class="mdm-form-buttons">
 +                                <button type="reset" class="mdm-btn"><i class="fa-solid fa-rotate"></i> {{ ui('Reset') }}</button>
 +                                <button type="submit" class="mdm-btn mdm-btn-green"><i class="fa-regular fa-floppy-disk"></i> {{ ui('Upload document') }}</button>
@@ -899,9 +950,18 @@ index 0000000..e738555
 +                                @endforelse
 +                            </tbody>
 +                        </table>
-+                    </div>
+                     </div>
+-                @endforeach
+-            </section>
 +                </section>
-+
+ 
+-            {{-- Right: preview of the selected document --}}
+-            <section class="md-panel mdoc-preview">
+-                <h2><i class="fa-regular fa-eye" aria-hidden="true"></i>{{ ui('Preview') }}</h2>
+-                @if ($selectedDocPath)
+-                    <div class="mdoc-preview-bar">
+-                        <b>{{ ui($documents[$selectedDocKey]['label']) }}</b>
+-                        <a class="md-view-all" href="{{ asset($selectedDocPath) }}" target="_blank" rel="noopener">{{ ui('View') }} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
 +                <section class="md-panel">
 +                    <h2><i class="fa-solid fa-clock-rotate-left"></i>{{ ui('Document history / Activity log') }}</h2>
 +                    <div class="mdm-table-wrap">
@@ -921,7 +981,12 @@ index 0000000..e738555
 +                                @endforelse
 +                            </tbody>
 +                        </table>
-+                    </div>
+                     </div>
+-                    <div class="mdoc-frame">
+-                        @if ($isImage)
+-                            <img src="{{ asset($selectedDocPath) }}" alt="{{ ui($documents[$selectedDocKey]['label']) }}">
+-                        @elseif ($isPdf)
+-                            <iframe src="{{ asset($selectedDocPath) }}" title="{{ ui($documents[$selectedDocKey]['label']) }}"></iframe>
 +                </section>
 +            </div>
 +
@@ -944,10 +1009,12 @@ index 0000000..e738555
 +                            <img id="mdm-preview-image" src="{{ $selected->url() }}" alt="{{ $selected->title }}">
 +                        @elseif ($selected->isPdf())
 +                            <iframe src="{{ $selected->url() }}" title="{{ $selected->title }}"></iframe>
-+                        @else
-+                            <p class="md-empty">{{ ui('Preview is not available for this file type') }}</p>
-+                        @endif
-+                    </div>
+                         @else
+                             <p class="md-empty">{{ ui('Preview is not available for this file type') }}</p>
+                         @endif
+                     </div>
+-                @else
+-                    <p class="md-empty">{{ ui('No records found') }}</p>
 +                </section>
 +
 +                @if ($selected)
@@ -976,7 +1043,8 @@ index 0000000..e738555
 +                            </form>
 +                        @endcan
 +                    </section>
-+                @endif
+                 @endif
+-            </section>
 +
 +                <section class="md-panel mdm-notes">
 +                    <h2><i class="fa-solid fa-circle-exclamation"></i>{{ ui('Important instructions') }}</h2>
@@ -988,7 +1056,7 @@ index 0000000..e738555
 +                    </ul>
 +                </section>
 +            </div>
-+        </div>
+         </div>
 +
 +        @can('member-documents.edit')
 +            {{-- Edit dialog (filled by the script below) --}}
@@ -1012,8 +1080,8 @@ index 0000000..e738555
 +                </form>
 +            </dialog>
 +        @endcan
-+    </div>
-+@endsection
+     </div>
+ @endsection
 +@push('scripts')
 +    <script>
 +        (function () {
@@ -1070,19 +1138,6 @@ index f8575bb..2967059 100644
                              </div>
                          </td>
                      </tr>
-diff --git a/resources/views/partials/admin/sidebar.blade.php b/resources/views/partials/admin/sidebar.blade.php
-index 3f100a9..49449b4 100644
---- a/resources/views/partials/admin/sidebar.blade.php
-+++ b/resources/views/partials/admin/sidebar.blade.php
-@@ -136,7 +136,7 @@ class="fa-solid fa-chevron-down arrow"></i></button>
-                     // 'person-edit', // ব্যক্তির প্রোফাইল সম্পাদনা
-                     'memberships',
-                     // 'member-details', // সদস্যের তথ্য ও ইতিহাস (সদস্য নির্বাচন ছাড়া খোলা যায় না, তাই এখন বন্ধ)
--                    'documents',
-+                    // 'documents', // সদস্যের নথি ব্যবস্থাপনা (সদস্য নির্বাচন ছাড়া খোলা যায় না, তাই এখন বন্ধ)
-                     'verification',
-                 ]);
-                 // member.show (profile) and the application review page belong to this group, so it stays open there
 diff --git a/routes/web.php b/routes/web.php
 index 551e30c..9eae5b3 100644
 --- a/routes/web.php

@@ -110,7 +110,9 @@
                         <td>
                             <div class="md-row-actions">
                                 <a class="md-icon-button" href="{{ route('admin.memberships.show', $member->id) }}" title="{{ ui('View') }}"><i class="fa-regular fa-eye"></i></a>
-                                <a class="md-icon-button" href="{{ route('admin.member.show', ['person' => $member->id, 'tab' => 'documents']) }}#profile-content" title="{{ ui('Documents') }}"><i class="fa-regular fa-folder"></i></a>
+                                @can('member-documents.view')
+                                    <a class="md-icon-button" href="{{ route('admin.memberships.documents', $member->id) }}" title="{{ ui('Documents') }}"><i class="fa-regular fa-folder"></i></a>
+                                @endcan
                             </div>
                         </td>
                     </tr>
