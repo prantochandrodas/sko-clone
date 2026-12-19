@@ -136,7 +136,7 @@
                     // 'person-edit', // ব্যক্তির প্রোফাইল সম্পাদনা
                     'memberships',
                     // 'member-details', // সদস্যের তথ্য ও ইতিহাস (সদস্য নির্বাচন ছাড়া খোলা যায় না, তাই এখন বন্ধ)
-                    'documents',
+                    // 'documents', // সদস্যের নথি ব্যবস্থাপনা (মেনু বন্ধ; তালিকার ফোল্ডার আইকন থেকে খোলে)
                     'verification',
                 ]);
                 // member.show (profile) and the application review page belong to this group, so it stays open there
@@ -158,7 +158,7 @@
                     @endcan
                     @foreach ($menuScreens as $menuScreen)
                         @can($menuScreen['permission'])
-                            @php($isActiveScreen = request()->routeIs('admin.' . $menuScreen['route']) || ($menuScreen['route'] === 'memberships.index' && request()->routeIs(['admin.membership-applications.show', 'admin.memberships.show'])))
+                            @php($isActiveScreen = request()->routeIs('admin.' . $menuScreen['route']) || ($menuScreen['route'] === 'memberships.index' && request()->routeIs(['admin.membership-applications.show', 'admin.memberships.show', 'admin.memberships.documents'])))
                             <a class="{{ $isActiveScreen ? 'active' : '' }}"
                                 href="{{ route('admin.' . $menuScreen['route'], str_contains($menuScreen['path'], '{person}') ? ['person' => 1] : []) }}"
                                 @if ($isActiveScreen) aria-current="page" @endif>{{ ui($menuScreen['title']) }}</a>

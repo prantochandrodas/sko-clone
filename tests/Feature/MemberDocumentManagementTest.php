@@ -3,19 +3,25 @@
 namespace Tests\Feature;
 
 use App\Models\Member;
-use App\Models\MemberDocument;
-use App\Models\MemberDocumentLog;
 use App\Models\User;
 use Database\Seeders\MembershipTypeSeeder;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class MemberDocumentManagementTest extends TestCase
 {
     use LazilyRefreshDatabase;
+
+    private string $folder = 'uploads/testing-member-documents';
+
+    protected function tearDown(): void
+    {
+        File::deleteDirectory(public_path($this->folder));
+
+        parent::tearDown();
+    }
 
     private function admin(): User
     {
@@ -26,68 +32,76 @@ class MemberDocumentManagementTest extends TestCase
         return $user;
     }
 
-    public function test_page_needs_the_view_permission_and_lists_only_this_members_documents(): void
+    /** Saves a small file in public/uploads like the member form does and returns its path. */
+    private function savedFile(string $name, string $content = 'test file'): string
+    {
+        File::ensureDirectoryExists(public_path($this->folder));
+        File::put(public_path($this->folder.'/'.$name), $content);
+
+        return $this->folder.'/'.$name;
+    }
+
+    public function test_page_needs_the_view_permission_and_shows_the_files_saved_with_the_member(): void
     {
         $this->seed(PermissionSeeder::class);
-        $member = Member::factory()->create();
-        $other = Member::factory()->create();
-        MemberDocument::create(['member_id' => $member->id, 'document_type' => 'nid', 'title' => 'Own NID file', 'file_path' => 'uploads/member-documents/1/a.pdf', 'original_name' => 'a.pdf', 'file_size' => 1000]);
-        MemberDocument::create(['member_id' => $other->id, 'document_type' => 'nid', 'title' => 'Other member file', 'file_path' => 'uploads/member-documents/2/b.pdf', 'original_name' => 'b.pdf', 'file_size' => 1000]);
+        $member = Member::factory()->create([
+            'photo_path' => $this->savedFile('photo-file.png'),
+            'nid_softcopy_path' => $this->savedFile('nid-file.pdf'),
+        ]);
         $url = route('admin.memberships.documents', $member->id);
 
         $this->get($url)->assertRedirect(route('login'));
-        $user = User::factory()->create();
+        $user = User::factory()->create(['access_scope' => 'all']);
         $this->actingAs($user)->get($url)->assertForbidden();
 
         $user->givePermissionTo('member-documents.view');
-        $this->get($url)->assertOk()->assertSee('Own NID file')->assertDontSee('Other member file');
+        $this->get($url)
+            ->assertOk()
+            ->assertSee($member->member_code)
+            ->assertSee('photo-file.png')
+            ->assertSee('nid-file.pdf')
+            ->assertViewHas('documentRows', fn ($rows) => $rows->count() === 2);
     }
 
-    public function test_upload_verify_edit_and_delete_a_document_with_history(): void
+    public function test_missing_files_are_shown_as_not_provided(): void
     {
-        Storage::fake('uploads');
         $admin = $this->admin();
-        $member = Member::factory()->create();
-        $file = UploadedFile::fake()->create('nid.pdf', 100, 'application/pdf');
+        $member = Member::factory()->create(['photo_path' => null, 'nid_softcopy_path' => null]);
 
-        $this->actingAs($admin)->post(route('admin.memberships.documents.store', $member->id), [
-            'document_type' => 'nid', 'title' => 'NID Card', 'description' => 'front and back', 'file' => $file,
-        ])->assertSessionHasNoErrors();
-
-        $document = MemberDocument::firstOrFail();
-        $this->assertSame($member->id, $document->member_id);
-        $this->assertSame('pending', $document->status);
-        Storage::disk('uploads')->assertExists(substr($document->file_path, 8));
-
-        $this->patch(route('admin.memberships.documents.status', [$member->id, $document->id]), ['status' => 'verified'])->assertSessionHasNoErrors();
-        $this->assertSame('verified', $document->fresh()->status);
-        $this->assertSame($admin->id, $document->fresh()->verified_by);
-
-        $this->put(route('admin.memberships.documents.update', [$member->id, $document->id]), ['document_type' => 'passport', 'title' => 'Passport copy'])->assertSessionHasNoErrors();
-        $this->assertSame('Passport copy', $document->fresh()->title);
-
-        $this->get(route('admin.memberships.documents', ['person' => $member->id, 'doc' => $document->id]))->assertOk()->assertSee('Passport copy');
-
-        $this->delete(route('admin.memberships.documents.destroy', [$member->id, $document->id]))->assertRedirect();
-        $this->assertDatabaseMissing('member_documents', ['id' => $document->id]);
-        Storage::disk('uploads')->assertMissing(substr($document->file_path, 8));
-        $this->assertSame(['deleted', 'updated', 'verified', 'uploaded'], MemberDocumentLog::latest('id')->pluck('action')->all());
+        $this->actingAs($admin)->get(route('admin.memberships.documents', $member->id))
+            ->assertOk()
+            ->assertViewHas('documentRows', fn ($rows) => $rows->isEmpty())
+            ->assertDontSee(route('admin.memberships.documents.download-all', $member->id), false);
     }
 
-    public function test_upload_rejects_unsupported_files_and_other_members_documents_cannot_be_changed(): void
+    public function test_a_single_file_and_all_files_can_be_downloaded(): void
     {
-        Storage::fake('uploads');
         $admin = $this->admin();
-        $member = Member::factory()->create();
-        $other = Member::factory()->create();
-        $document = MemberDocument::create(['member_id' => $other->id, 'document_type' => 'nid', 'title' => 'Not yours', 'file_path' => 'uploads/member-documents/x.pdf', 'original_name' => 'x.pdf', 'file_size' => 1]);
+        $member = Member::factory()->create([
+            'photo_path' => $this->savedFile('photo-file.png', 'photo content'),
+            'nid_softcopy_path' => $this->savedFile('nid-file.pdf', 'nid content'),
+        ]);
 
-        $this->actingAs($admin)->post(route('admin.memberships.documents.store', $member->id), [
-            'document_type' => 'nid', 'title' => 'Bad file', 'file' => UploadedFile::fake()->create('virus.exe', 10),
-        ])->assertSessionHasErrors('file');
-        $this->assertDatabaseCount('member_documents', 1);
+        $this->actingAs($admin)->get(route('admin.memberships.documents.download', [$member->id, 'nid']))
+            ->assertOk()
+            ->assertDownload($member->member_code.'-nid.pdf');
+        $this->get(route('admin.memberships.documents.download', [$member->id, 'photo']))
+            ->assertOk()
+            ->assertDownload($member->member_code.'-photo.png');
+        $this->get(route('admin.memberships.documents.download-all', $member->id))
+            ->assertOk()
+            ->assertDownload($member->member_code.'-documents.zip');
+    }
 
-        $this->delete(route('admin.memberships.documents.destroy', [$member->id, $document->id]))->assertNotFound();
-        $this->assertDatabaseHas('member_documents', ['id' => $document->id]);
+    public function test_download_returns_404_for_unknown_or_missing_files(): void
+    {
+        $admin = $this->admin();
+        $member = Member::factory()->create(['photo_path' => null, 'nid_softcopy_path' => null]);
+
+        $this->actingAs($admin)->get(route('admin.memberships.documents.download', [$member->id, 'nid']))->assertNotFound();
+        $this->get('/admin/memberships/'.$member->id.'/documents/other/download')->assertNotFound();
+        $this->get(route('admin.memberships.documents.download-all', $member->id))
+            ->assertRedirect(route('admin.memberships.documents', $member->id))
+            ->assertSessionHasErrors('file');
     }
 }
