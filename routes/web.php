@@ -316,9 +316,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::post('/membership-preview/payments', [MembershipPaymentController::class, 'preview'])->defaults('screen', 'payments')->middleware('can:membership-payments.view')->name('member-design.payments.preview');
 
     Route::get('/member', [MemberController::class, 'directory'])->middleware('can:persons.view')->name('member.index');
+    Route::get('/memberships', [MemberController::class, 'memberships'])->middleware('can:memberships.view')->name('memberships.index');
 
     foreach (MemberController::SCREENS as $screen => $definition) {
-        if (in_array($screen, ['directory', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
+        if (in_array($screen, ['directory', 'memberships', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
             continue;
         }
         Route::get('/' . $definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:' . $definition['permission'])->name($definition['route']);

@@ -124,6 +124,168 @@ class MemberController extends Controller
         ]);
     }
 
+    /**
+     * Organization Membership List: /admin/memberships
+     * One row = one membership of a member in one organization (table member_organization).
+     *
+     * ?tab=renewal  -> approved memberships that expire within 30 days or are already expired
+     * ?tab=reports  -> number of memberships per organization and per membership type
+     */
+    public function memberships(Request $request): View|StreamedResponse
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'organization_id' => ['nullable', 'integer'],
+            'member_type' => ['nullable', 'string', 'max:20'],
+            'status' => ['nullable', Rule::in(MembershipApplication::STATUSES)],
+            'tab' => ['nullable', Rule::in(['renewal', 'reports'])],
+            'format' => ['nullable', Rule::in(['csv'])],
+        ]);
+        $tab = $filters['tab'] ?? 'list';
+
+        $query = $this->membershipQuery($filters, $tab)
+            ->with(['member', 'organization'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+
+        // "Export CSV" button
+        if (($filters['format'] ?? null) === 'csv') {
+            return $this->exportMembershipsCsv($query->get());
+        }
+
+        // Numbers for the cards on top (all memberships the user is allowed to see)
+        $today = now()->toDateString();
+        $soon = now()->addDays(30)->toDateString();
+        $totals = $this->membershipBase()
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN application_status = 'approved' THEN 1 ELSE 0 END) as approved")
+            ->selectRaw("SUM(CASE WHEN application_status IN ('pending', 'under-review') THEN 1 ELSE 0 END) as pending")
+            ->selectRaw("SUM(CASE WHEN application_status = 'correction' THEN 1 ELSE 0 END) as correction")
+            ->selectRaw("SUM(CASE WHEN application_status = 'approved' AND expires_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as expiring", [$today, $soon])
+            ->selectRaw("SUM(CASE WHEN application_status = 'approved' AND expires_at < ? THEN 1 ELSE 0 END) as expired", [$today])
+            ->toBase()
+            ->first();
+
+        // List / renewal tab: one page of rows. Reports tab: counts only.
+        $rows = null;
+        $payments = collect();
+        if ($tab !== 'reports') {
+            $rows = $query->paginate(pagination_per_page())->withQueryString();
+            $payments = $this->paymentsFor($rows->getCollection());
+        }
+
+        $organizations = Organization::query()->orderBy('name_en')->get();
+
+        return view('admin.members.memberships', [
+            'tab' => $tab,
+            'rows' => $rows,
+            'payments' => $payments,
+            'totals' => $totals,
+            'organizations' => $organizations,
+            'membershipTypes' => app(MembershipTypes::class)->all(),
+            'statuses' => MembershipApplication::STATUSES,
+            'byOrganization' => $tab === 'reports' ? $this->countMembershipsBy('organization_id') : collect(),
+            'byType' => $tab === 'reports' ? $this->countMembershipsBy('member_type') : collect(),
+            'today' => $today,
+            // used by the tab bar (navigation.blade.php)
+            'screens' => self::SCREENS,
+            'selected' => ['id' => $rows?->first()?->member_id ?? Member::query()->value('id') ?? 0],
+        ]);
+    }
+
+    /** All memberships the logged-in user is allowed to see (members and organizations are scoped by access). */
+    private function membershipBase(): Builder
+    {
+        return MembershipApplication::query()
+            ->whereIn('member_id', Member::query()->select('id'))
+            ->whereIn('organization_id', Organization::query()->select('id'));
+    }
+
+    /** The base query plus the search box, the dropdown filters and the selected tab. */
+    private function membershipQuery(array $filters, string $tab): Builder
+    {
+        $query = $this->membershipBase();
+
+        if (! empty($filters['search'])) {
+            $text = $filters['search'];
+            $query->whereHas('member', function (Builder $member) use ($text): void {
+                $member->where(function (Builder $names) use ($text): void {
+                    foreach (['name_bn', 'name_en', 'member_code', 'phone', 'email', 'nid'] as $field) {
+                        $names->orWhere($field, 'like', '%'.$text.'%');
+                    }
+                });
+            });
+        }
+
+        foreach (['organization_id', 'member_type'] as $field) {
+            if (! empty($filters[$field])) {
+                $query->where($field, $filters[$field]);
+            }
+        }
+
+        if (! empty($filters['status'])) {
+            $query->where('application_status', $filters['status']);
+        }
+
+        if ($tab === 'renewal') {
+            $query->where('application_status', 'approved')
+                ->whereNotNull('expires_at')
+                ->whereDate('expires_at', '<=', now()->addDays(30)->toDateString());
+        }
+
+        return $query;
+    }
+
+    /** Payments of the given memberships, keyed like "memberId-organizationId". */
+    private function paymentsFor(Collection $memberships): Collection
+    {
+        if ($memberships->isEmpty()) {
+            return collect();
+        }
+
+        return MembershipPayment::query()
+            ->whereIn('member_id', $memberships->pluck('member_id')->unique())
+            ->get()
+            ->keyBy(fn (MembershipPayment $payment): string => $payment->member_id.'-'.$payment->organization_id);
+    }
+
+    /** Number of memberships grouped by one column (organization_id or member_type). */
+    private function countMembershipsBy(string $column): Collection
+    {
+        return $this->membershipBase()
+            ->select($column)
+            ->selectRaw('COUNT(*) as total')
+            ->groupBy($column)
+            ->orderByDesc('total')
+            ->pluck('total', $column);
+    }
+
+    private function exportMembershipsCsv(Collection $memberships): StreamedResponse
+    {
+        $payments = $this->paymentsFor($memberships);
+
+        return response()->streamDownload(function () use ($memberships, $payments): void {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, ['member_code', 'name_bn', 'name_en', 'organization', 'membership_type', 'status', 'starts_at', 'expires_at', 'payment_status', 'amount'], escape: '');
+            foreach ($memberships as $membership) {
+                $payment = $payments->get($membership->member_id.'-'.$membership->organization_id);
+                fputcsv($file, [
+                    $membership->member?->member_code,
+                    $membership->member?->name_bn,
+                    $membership->member?->name_en,
+                    $membership->organization?->displayName(),
+                    $membership->member_type,
+                    $membership->application_status,
+                    $membership->starts_at?->toDateString(),
+                    $membership->expires_at?->toDateString(),
+                    $payment?->payment_status,
+                    $payment?->amount,
+                ], escape: '');
+            }
+            fclose($file);
+        }, 'memberships.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
     public function directory(Request $request): View|StreamedResponse
     {
         $query = $this->memberQuery($request);
