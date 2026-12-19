@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\DesignationController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\GeographicAreaController;
 use App\Http\Controllers\Admin\MemberController;
+use App\Http\Controllers\Admin\MemberDocumentManagementController;
 use App\Http\Controllers\Admin\MembershipApplicationController;
 use App\Http\Controllers\Admin\MembershipDocumentController;
 use App\Http\Controllers\Admin\MembershipEligibilityController;
@@ -321,8 +322,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::get('/memberships/pdf', [MemberController::class, 'membershipsPdf'])->middleware(['can:memberships.view', 'can:members.pdf'])->name('memberships.pdf');
     Route::get('/memberships/{person}/details', [MemberController::class, 'membershipDetails'])->whereNumber('person')->middleware('can:memberships.view')->name('memberships.show');
 
+    // Member Document Management (real data; the sample-data "documents" screen is skipped in the loop below)
+    Route::get('/memberships/{person}/documents', [MemberController::class, 'documents'])->whereNumber('person')->middleware('can:member-documents.view')->name('memberships.documents');
+    Route::post('/memberships/{person}/documents', [MemberDocumentManagementController::class, 'store'])->whereNumber('person')->middleware('can:member-documents.create')->name('memberships.documents.store');
+    Route::get('/memberships/{person}/documents/download-all', [MemberDocumentManagementController::class, 'downloadAll'])->whereNumber('person')->middleware('can:member-documents.view')->name('memberships.documents.download-all');
+    Route::get('/memberships/{person}/documents/{document}/download', [MemberDocumentManagementController::class, 'download'])->whereNumber(['person', 'document'])->middleware('can:member-documents.view')->name('memberships.documents.download');
+    Route::put('/memberships/{person}/documents/{document}', [MemberDocumentManagementController::class, 'update'])->whereNumber(['person', 'document'])->middleware('can:member-documents.edit')->name('memberships.documents.update');
+    Route::patch('/memberships/{person}/documents/{document}/status', [MemberDocumentManagementController::class, 'status'])->whereNumber(['person', 'document'])->middleware('can:member-documents.verify')->name('memberships.documents.status');
+    Route::delete('/memberships/{person}/documents/{document}', [MemberDocumentManagementController::class, 'destroy'])->whereNumber(['person', 'document'])->middleware('can:member-documents.delete')->name('memberships.documents.destroy');
+
     foreach (MemberController::SCREENS as $screen => $definition) {
-        if (in_array($screen, ['directory', 'memberships', 'member-details', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
+        if (in_array($screen, ['directory', 'memberships', 'member-details', 'documents', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
             continue;
         }
         Route::get('/' . $definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:' . $definition['permission'])->name($definition['route']);

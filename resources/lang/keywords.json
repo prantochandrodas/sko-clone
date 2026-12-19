@@ -10102,5 +10102,181 @@
     "Payment pending": {
         "bn": "পেমেন্ট অপেক্ষমাণ",
         "en": "Payment pending"
+    },
+    "Download all documents (ZIP)": {
+        "bn": "নথি ডাউনলোড (জিপ)",
+        "en": "Download all documents (ZIP)"
+    },
+    "Total documents": {
+        "bn": "মোট নথি",
+        "en": "Total documents"
+    },
+    "Select type": {
+        "bn": "নির্বাচন করুন",
+        "en": "Select type"
+    },
+    "Example: National ID card (NID)": {
+        "bn": "যেমন: জাতীয় পরিচয়পত্র (NID)",
+        "en": "Example: National ID card (NID)"
+    },
+    "Description (optional)": {
+        "bn": "বিবরণ (ঐচ্ছিক)",
+        "en": "Description (optional)"
+    },
+    "Write a short note about the document...": {
+        "bn": "নথি সম্পর্কে সংক্ষিপ্ত বিবরণ লিখুন...",
+        "en": "Write a short note about the document..."
+    },
+    "Choose file or drag & drop here": {
+        "bn": "ফাইল নির্বাচন করুন বা এখানে ড্র্যাগ ও ড্রপ করুন",
+        "en": "Choose file or drag & drop here"
+    },
+    "Supported files: PDF, JPG, PNG | Max size: 10 MB": {
+        "bn": "সমর্থিত ফাইল: PDF, JPG, PNG | সর্বোচ্চ আকার: ১০ MB",
+        "en": "Supported files: PDF, JPG, PNG | Max size: 10 MB"
+    },
+    "Choose file": {
+        "bn": "ফাইল নির্বাচন করুন",
+        "en": "Choose file"
+    },
+    "Stored documents": {
+        "bn": "সংরক্ষিত নথির তালিকা",
+        "en": "Stored documents"
+    },
+    "Upload date": {
+        "bn": "আপলোডের তারিখ",
+        "en": "Upload date"
+    },
+    "Verification status": {
+        "bn": "যাচাই অবস্থা",
+        "en": "Verification status"
+    },
+    "Action": {
+        "bn": "কার্যক্রম",
+        "en": "Action"
+    },
+    "Delete this document?": {
+        "bn": "এই নথিটি মুছে ফেলবেন?",
+        "en": "Delete this document?"
+    },
+    "Edit document": {
+        "bn": "নথি সম্পাদনা",
+        "en": "Edit document"
+    },
+    "Document history / Activity log": {
+        "bn": "নথির ইতিহাস / কার্যক্রম লগ",
+        "en": "Document history / Activity log"
+    },
+    "Performed by": {
+        "bn": "করেছেন",
+        "en": "Performed by"
+    },
+    "Date & time": {
+        "bn": "তারিখ ও সময়",
+        "en": "Date & time"
+    },
+    "Document uploaded": {
+        "bn": "নথি আপলোড করা হয়েছে",
+        "en": "Document uploaded"
+    },
+    "Document information updated": {
+        "bn": "নথির তথ্য আপডেট করা হয়েছে",
+        "en": "Document information updated"
+    },
+    "Document verified": {
+        "bn": "নথি যাচাইকৃত ও অনুমোদিত হয়েছে",
+        "en": "Document verified"
+    },
+    "Document rejected": {
+        "bn": "নথি প্রত্যাখ্যান করা হয়েছে",
+        "en": "Document rejected"
+    },
+    "Document deleted": {
+        "bn": "নথি মুছে ফেলা হয়েছে",
+        "en": "Document deleted"
+    },
+    "No document selected": {
+        "bn": "কোনো নথি নির্বাচিত নেই",
+        "en": "No document selected"
+    },
+    "Preview is not available for this file type": {
+        "bn": "এই ধরনের ফাইলের প্রিভিউ পাওয়া যাচ্ছে না",
+        "en": "Preview is not available for this file type"
+    },
+    "File size": {
+        "bn": "ফাইল সাইজ",
+        "en": "File size"
+    },
+    "Verified on": {
+        "bn": "যাচাইয়ের তারিখ",
+        "en": "Verified on"
+    },
+    "Mark as pending": {
+        "bn": "অপেক্ষমাণ করুন",
+        "en": "Mark as pending"
+    },
+    "Only PDF, JPG and PNG files can be uploaded.": {
+        "bn": "শুধুমাত্র PDF, JPG বা PNG ফাইল আপলোড করা যাবে।",
+        "en": "Only PDF, JPG and PNG files can be uploaded."
+    },
+    "Each file can be 10 MB at most.": {
+        "bn": "প্রতি ফাইলের সর্বোচ্চ আকার ১০ MB।",
+        "en": "Each file can be 10 MB at most."
+    },
+    "NID, certificates and appointment letters are approved only after verification.": {
+        "bn": "NID, সনদ ও নিয়োগপত্র যাচাই না হলে অনুমোদিত হবে না।",
+        "en": "NID, certificates and appointment letters are approved only after verification."
+    },
+    "If a wrong document was uploaded, edit it or upload it again.": {
+        "bn": "ভুল নথি আপলোড হলে সংশোধন বা পুনরায় আপলোড করুন।",
+        "en": "If a wrong document was uploaded, edit it or upload it again."
+    },
+    "Document uploaded successfully": {
+        "bn": "নথি সফলভাবে আপলোড হয়েছে",
+        "en": "Document uploaded successfully"
+    },
+    "Document updated successfully": {
+        "bn": "নথি সফলভাবে আপডেট হয়েছে",
+        "en": "Document updated successfully"
+    },
+    "Document status updated": {
+        "bn": "নথির অবস্থা আপডেট হয়েছে",
+        "en": "Document status updated"
+    },
+    "Document deleted successfully": {
+        "bn": "নথি সফলভাবে মুছে ফেলা হয়েছে",
+        "en": "Document deleted successfully"
+    },
+    "National ID (NID)": {
+        "bn": "জাতীয় পরিচয়পত্র (NID)",
+        "en": "National ID (NID)"
+    },
+    "Birth certificate": {
+        "bn": "জন্মনিবন্ধন সনদ",
+        "en": "Birth certificate"
+    },
+    "Passport": {
+        "bn": "পাসপোর্ট",
+        "en": "Passport"
+    },
+    "Educational certificate": {
+        "bn": "শিক্ষাগত সনদ",
+        "en": "Educational certificate"
+    },
+    "Appointment letter / service certificate": {
+        "bn": "নিয়োগপত্র / সেবা সনদ",
+        "en": "Appointment letter / service certificate"
+    },
+    "Teacher registration (NTRCA)": {
+        "bn": "শিক্ষক নিবন্ধন (NTRCA)",
+        "en": "Teacher registration (NTRCA)"
+    },
+    "Other document": {
+        "bn": "অন্যান্য নথি",
+        "en": "Other document"
+    },
+    "Document marked as pending": {
+        "bn": "নথি অপেক্ষমাণ করা হয়েছে",
+        "en": "Document marked as pending"
     }
 }

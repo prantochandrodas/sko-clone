@@ -11,6 +11,8 @@ use App\Http\Requests\Admin\SaveMemberRequest;
 use App\Models\Designation;
 use App\Models\GeographicArea;
 use App\Models\Member;
+use App\Models\MemberDocument;
+use App\Models\MemberDocumentLog;
 use App\Models\MembershipApplication;
 use App\Models\MembershipPayment;
 use App\Models\Organization;
@@ -592,10 +594,38 @@ class MemberController extends Controller
         return $this->profilePage($request, $id, 'admin.members.membership-details', true);
     }
 
-    /** Member Documents page (/admin/memberships/{id}/documents): every document of the member with a file preview. */
+    /**
+     * Member Document Management: /admin/memberships/{person}/documents
+     * The member card comes from profilePage() (same data as Member Details & History);
+     * the files, counts and history come from the tables member_documents and member_document_logs.
+     */
     public function documents(Request $request, $id): View|StreamedResponse
     {
-        return $this->profilePage($request, $id, 'admin.members.documents', true);
+        $page = $this->profilePage($request, $id, 'admin.members.documents', true);
+        if (! $page instanceof View) {
+            return $page;
+        }
+
+        $memberDocuments = MemberDocument::with(['uploader', 'verifier'])
+            ->where('member_id', $id)
+            ->latest('id')
+            ->get();
+
+        // ?doc=ID chooses the file shown in the preview (default: the newest file)
+        $selectedMemberDoc = $memberDocuments->firstWhere('id', (int) $request->query('doc')) ?? $memberDocuments->first();
+
+        return $page->with([
+            'memberDocuments' => $memberDocuments,
+            'selectedMemberDoc' => $selectedMemberDoc,
+            'docTypes' => MemberDocument::TYPES,
+            'docCounts' => [
+                'total' => $memberDocuments->count(),
+                'verified' => $memberDocuments->where('status', 'verified')->count(),
+                'pending' => $memberDocuments->where('status', 'pending')->count(),
+                'rejected' => $memberDocuments->where('status', 'rejected')->count(),
+            ],
+            'docLogs' => MemberDocumentLog::with('user')->where('member_id', $id)->latest('id')->limit(10)->get(),
+        ]);
     }
 
     /** Loads the member and sends the profile data to the given view. */
