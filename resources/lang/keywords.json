@@ -10054,5 +10054,13 @@
     "Registered member": {
         "bn": "নিবন্ধিত সদস্য",
         "en": "Registered member"
+    },
+    "Memberships by organization": {
+        "bn": "সংগঠনভেদে সদস্যপদ",
+        "en": "Memberships by organization"
+    },
+    "Memberships by type": {
+        "bn": "সদস্যপদের ধরনভেদে সদস্যপদ",
+        "en": "Memberships by type"
     }
 }
