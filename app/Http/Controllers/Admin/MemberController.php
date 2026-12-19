@@ -11,8 +11,6 @@ use App\Http\Requests\Admin\SaveMemberRequest;
 use App\Models\Designation;
 use App\Models\GeographicArea;
 use App\Models\Member;
-use App\Models\MemberDocument;
-use App\Models\MemberDocumentLog;
 use App\Models\MembershipApplication;
 use App\Models\MembershipPayment;
 use App\Models\Organization;
@@ -596,36 +594,12 @@ class MemberController extends Controller
 
     /**
      * Member Document Management: /admin/memberships/{person}/documents
-     * The member card comes from profilePage() (same data as Member Details & History);
-     * the files, counts and history come from the tables member_documents and member_document_logs.
+     * Shows the files saved with the member (profile photo and NID softcopy, uploaded on the
+     * member create / edit form). There is no separate documents table.
      */
     public function documents(Request $request, $id): View|StreamedResponse
     {
-        $page = $this->profilePage($request, $id, 'admin.members.documents', true);
-        if (! $page instanceof View) {
-            return $page;
-        }
-
-        $memberDocuments = MemberDocument::with(['uploader', 'verifier'])
-            ->where('member_id', $id)
-            ->latest('id')
-            ->get();
-
-        // ?doc=ID chooses the file shown in the preview (default: the newest file)
-        $selectedMemberDoc = $memberDocuments->firstWhere('id', (int) $request->query('doc')) ?? $memberDocuments->first();
-
-        return $page->with([
-            'memberDocuments' => $memberDocuments,
-            'selectedMemberDoc' => $selectedMemberDoc,
-            'docTypes' => MemberDocument::TYPES,
-            'docCounts' => [
-                'total' => $memberDocuments->count(),
-                'verified' => $memberDocuments->where('status', 'verified')->count(),
-                'pending' => $memberDocuments->where('status', 'pending')->count(),
-                'rejected' => $memberDocuments->where('status', 'rejected')->count(),
-            ],
-            'docLogs' => MemberDocumentLog::with('user')->where('member_id', $id)->latest('id')->limit(10)->get(),
-        ]);
+        return $this->profilePage($request, $id, 'admin.members.documents', true);
     }
 
     /** Loads the member and sends the profile data to the given view. */
@@ -783,10 +757,12 @@ class MemberController extends Controller
         // Uploaded files with type and size, for the Documents panel
         $documentRows = collect($profile['documents'])
             ->filter(fn (array $document) => $document['path'])
-            ->map(function (array $document): array {
+            ->map(function (array $document, string $key): array {
                 $file = public_path($document['path']);
+                $document['key'] = $key;
                 $document['type'] = strtoupper(pathinfo($document['path'], PATHINFO_EXTENSION));
                 $document['size'] = is_file($file) ? Number::fileSize(filesize($file), 1) : null;
+                $document['uploaded_at'] = is_file($file) ? Carbon::createFromTimestamp(filemtime($file)) : null;
 
                 return $document;
             })

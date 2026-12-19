@@ -27,7 +27,7 @@
 .mdm-facts dt{color:#34425c;font-weight:600}
 .mdm-facts dt i{width:18px;color:var(--mdm-blue)}
 .mdm-facts dd{margin:0;overflow-wrap:anywhere}
-.mdm-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mdm-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mdm-counts>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:10px;text-align:center;border:1px solid transparent}
 .mdm-counts i{font-size:24px}
 .mdm-counts small{font-size:11px;font-weight:600}
