@@ -1,0 +1,32 @@
+/* Member Details & History page (admin/members/membership-details.blade.php) */
+.md-details-layout{display:grid;grid-template-columns:minmax(250px,.78fr) minmax(0,1.95fr);gap:13px;align-items:start}
+.md-details-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:13px;align-items:start}
+
+/* top card: 4 metric boxes */
+.md-details-card .md-person-metrics{flex-wrap:wrap}
+.md-details-card .md-person-metrics>div{min-width:92px}
+.md-details-card .md-person-metrics>div:nth-child(4){background:#fff2e2;color:#e56a00}
+.md-details-card .md-person-metrics .md-metric-text{font-size:13px;line-height:1.4;margin:4px 0}
+.md-details-card .md-person-metrics strong{font-size:19px}
+
+/* payment summary */
+.md-details-payment{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+.md-details-payment .md-facts>div{grid-template-columns:62% 38%}
+.md-due{color:#f16c00}
+.md-warning-box{display:flex;align-items:center;gap:8px;border:1px solid #f3d3a4;padding:10px;background:#fff7e9;color:#b86a00;border-radius:7px;font-size:12px}
+.md-payment-rows{margin-top:12px}
+
+/* documents */
+.md-doc-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #edf1fa;font-size:12px}
+.md-doc-row>i:first-child{color:#e12e40;font-size:20px}
+.md-doc-row>span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+.md-doc-row small{display:block;color:#7a879c;font-size:10px}
+.md-doc-meta{color:#7a879c;font-size:10px;white-space:nowrap}
+.md-doc-actions{display:flex;gap:6px}
+
+/* activity */
+.md-view-all{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding:8px;border:1px solid #cfdbf6;border-radius:8px;color:#1546e5;text-decoration:none;font-size:12px;font-weight:600}
+.md-view-all:hover{background:#edf4ff}
+
+@media(max-width:1200px){.md-details-bottom{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.md-details-layout,.md-details-bottom,.md-details-payment{grid-template-columns:minmax(0,1fr)}}

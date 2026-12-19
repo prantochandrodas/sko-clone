@@ -22,9 +22,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Number;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -587,11 +589,11 @@ class MemberController extends Controller
      */
     public function membershipDetails(Request $request, $id): View|StreamedResponse
     {
-        return $this->profilePage($request, $id, 'admin.members.membership-details');
+        return $this->profilePage($request, $id, 'admin.members.membership-details', true);
     }
 
     /** Loads the member and sends the profile data to the given view. */
-    private function profilePage(Request $request, $id, string $view): View|StreamedResponse
+    private function profilePage(Request $request, $id, string $view, bool $withDetails = false): View|StreamedResponse
     {
         // The query string may only contain these values: ?tab=...&document=...&format=csv
         $request->validate([
@@ -611,6 +613,9 @@ class MemberController extends Controller
         // 2) Related data (the same data is used by the print page and the PDF)
         $profile = $this->profileData($member);
 
+        // Extra values only the Member Details & History page needs
+        $details = $withDetails ? $this->detailsData($profile) : [];
+
         // Documents tab: which file is shown in the preview (default: NID, then photo)
         $documents = $profile['documents'];
         $selectedDocKey = $request->query('document');
@@ -623,6 +628,7 @@ class MemberController extends Controller
             'member' => $member,
             'tab' => $request->query('tab') ?: 'overview',
             ...$profile,
+            ...$details,
             'selectedDocKey' => $selectedDocKey,
             'selectedDocPath' => $selectedDocKey ? $documents[$selectedDocKey]['path'] : null,
         ]);
@@ -669,6 +675,95 @@ class MemberController extends Controller
             'permanentAddress' => $this->permanentAddress($member),
             'personalFacts' => $this->personalFacts($member),
             'documents' => $this->profileDocuments($member),
+        ];
+    }
+
+    /**
+     * Extra values for the Member Details & History page: top card, payment summary, application history, documents.
+     *
+     * @param  array<string, mixed>  $profile  the array from profileData()
+     * @return array<string, mixed>
+     */
+    private function detailsData(array $profile): array
+    {
+        $applications = $profile['applications'];
+        $payments = $profile['payments'];
+
+        // Payment summary (one payment row per organization)
+        $totalFee = $payments->sum(fn (MembershipPayment $payment): float => $payment->payableAmount());
+        $totalPaid = $payments->where('payment_status', 'verified')->sum(fn (MembershipPayment $payment): float => $payment->payableAmount());
+
+        // Membership period, for example "2026 – Present"
+        $firstStart = $applications->filter(fn ($application) => $application->starts_at)->sortBy('starts_at')->first()?->starts_at;
+        $lastExpiry = $applications->filter(fn ($application) => $application->expires_at)->sortByDesc('expires_at')->first()?->expires_at;
+        $periodText = ui('Not provided');
+        if ($firstStart) {
+            $periodEnd = $lastExpiry && $lastExpiry->isPast() ? system_year($lastExpiry->year) : ui('Present');
+            $periodText = system_year($firstStart->year).' – '.$periodEnd;
+        }
+
+        // Application & approval history: submitted -> payment verified -> every review step
+        $applicationEvents = collect();
+        foreach ($applications as $application) {
+            $organizationName = $application->organization?->displayName() ?? ui('Organization');
+
+            if ($application->created_at) {
+                $applicationEvents->push([
+                    'title' => ui('Application submitted').' ('.$organizationName.')',
+                    'at' => $application->created_at,
+                    'icon' => 'fa-check',
+                ]);
+            }
+
+            $payment = $payments->get($application->organization_id);
+            if ($payment?->payment_status === 'verified') {
+                $applicationEvents->push([
+                    'title' => ui('Payment verified').' ('.$organizationName.')',
+                    'at' => $payment->reviewed_at ?? $payment->date ?? $payment->updated_at,
+                    'icon' => 'fa-check',
+                ]);
+            }
+
+            $history = is_array($application->review_history) ? $application->review_history : [];
+            if ($history !== []) {
+                foreach ($history as $step) {
+                    $status = (string) ($step['status'] ?? 'pending');
+                    $applicationEvents->push([
+                        'title' => ui(ucfirst(str_replace('-', ' ', $status))).' ('.$organizationName.')',
+                        'at' => isset($step['at']) ? Carbon::parse($step['at']) : ($application->reviewed_at ?? $application->updated_at),
+                        'icon' => $status === 'rejected' ? 'fa-xmark' : 'fa-check',
+                    ]);
+                }
+            } elseif ($application->reviewed_at) {
+                // Old applications without a saved history: show the last review only
+                $applicationEvents->push([
+                    'title' => ui(ucfirst(str_replace('-', ' ', $application->application_status))).' ('.$organizationName.')',
+                    'at' => $application->reviewed_at,
+                    'icon' => $application->application_status === 'rejected' ? 'fa-xmark' : 'fa-check',
+                ]);
+            }
+        }
+
+        // Uploaded files with type and size, for the Documents panel
+        $documentRows = collect($profile['documents'])
+            ->filter(fn (array $document) => $document['path'])
+            ->map(function (array $document): array {
+                $file = public_path($document['path']);
+                $document['type'] = strtoupper(pathinfo($document['path'], PATHINFO_EXTENSION));
+                $document['size'] = is_file($file) ? Number::fileSize(filesize($file), 1) : null;
+
+                return $document;
+            })
+            ->values();
+
+        return [
+            'primaryApplication' => $applications->firstWhere('application_status', 'approved') ?? $applications->first(),
+            'totalFee' => $totalFee,
+            'totalPaid' => $totalPaid,
+            'totalDue' => max(0, $totalFee - $totalPaid),
+            'periodText' => $periodText,
+            'applicationEvents' => $applicationEvents->sortBy('at')->values(),
+            'documentRows' => $documentRows,
         ];
     }
 

@@ -10062,5 +10062,45 @@
     "Memberships by type": {
         "bn": "সদস্যপদের ধরনভেদে সদস্যপদ",
         "en": "Memberships by type"
+    },
+    "Total payment": {
+        "bn": "মোট পেমেন্ট",
+        "en": "Total payment"
+    },
+    "Membership period": {
+        "bn": "সদস্যকাল",
+        "en": "Membership period"
+    },
+    "Present": {
+        "bn": "বর্তমান",
+        "en": "Present"
+    },
+    "Membership no": {
+        "bn": "সদস্য নং",
+        "en": "Membership no"
+    },
+    "Membership ID": {
+        "bn": "সদস্যপদ আইডি",
+        "en": "Membership ID"
+    },
+    "Total payable": {
+        "bn": "মোট দাবিকৃত ফি",
+        "en": "Total payable"
+    },
+    "Fee & payment history": {
+        "bn": "ফি ও পেমেন্ট ইতিহাস",
+        "en": "Fee & payment history"
+    },
+    "Application & approval": {
+        "bn": "আবেদন ও অনুমোদন",
+        "en": "Application & approval"
+    },
+    "View full activity history": {
+        "bn": "সম্পূর্ণ কার্যক্রমের ইতিহাস দেখুন",
+        "en": "View full activity history"
+    },
+    "Payment pending": {
+        "bn": "পেমেন্ট অপেক্ষমাণ",
+        "en": "Payment pending"
     }
 }
