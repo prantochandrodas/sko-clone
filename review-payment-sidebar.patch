@@ -1,0 +1,196 @@
+diff --git a/app/Http/Controllers/Admin/MembershipApplicationController.php b/app/Http/Controllers/Admin/MembershipApplicationController.php
+index b94da64..e6885bf 100644
+--- a/app/Http/Controllers/Admin/MembershipApplicationController.php
++++ b/app/Http/Controllers/Admin/MembershipApplicationController.php
+@@ -7,6 +7,7 @@
+ use App\Http\Requests\Admin\DecideMembershipApplicationRequest;
+ use App\Models\Member;
+ use App\Models\MembershipApplication;
++use App\Models\MembershipPayment;
+ use App\Models\Organization;
+ use Illuminate\Database\Eloquent\Builder;
+ use Illuminate\Http\RedirectResponse;
+@@ -80,7 +81,13 @@ public function show(Request $request, int $person): View
+         }
+         $application = $query->orderBy('organization_id')->firstOrFail();
+ 
+-        return view('admin.membership-applications.show', compact('application'));
++        // Payment of this member for this organization (null if there is none yet)
++        $payment = MembershipPayment::query()
++            ->where('member_id', $application->member_id)
++            ->where('organization_id', $application->organization_id)
++            ->first();
++
++        return view('admin.membership-applications.show', compact('application', 'payment'));
+     }
+ 
+     public function decide(DecideMembershipApplicationRequest $request, int $person, int $organization): RedirectResponse
+diff --git a/resources/views/admin/members/profile/memberships.blade.php b/resources/views/admin/members/profile/memberships.blade.php
+index 9304460..94504c4 100644
+--- a/resources/views/admin/members/profile/memberships.blade.php
++++ b/resources/views/admin/members/profile/memberships.blade.php
+@@ -18,15 +18,11 @@
+                     <th>{{ ui('Membership type') }}</th>
+                     <th>{{ ui('Validity period') }}</th>
+                     <th>{{ ui('Status') }}</th>
+-                    <th>{{ ui('Payment status') }}</th>
+-                    <th>{{ ui('Payment') }}</th>
+                     <th>{{ ui('Actions') }}</th>
+                 </tr>
+             </thead>
+             <tbody>
+                 @forelse ($applications as $application)
+-                    {{-- Payment of this member for this organization (null if there is none yet) --}}
+-                    @php($payment = $payments->get($application->organization_id))
+                     <tr>
+                         <td><span class="md-code">#{{ system_number($application->id) }}</span></td>
+                         <td>
+@@ -49,14 +45,6 @@
+                             @endif
+                         </td>
+                         <td>@include('admin.membership-design.badge', ['state' => $application->application_status])</td>
+-                        <td>
+-                            @if ($payment)
+-                                @include('admin.membership-design.badge', ['state' => $payment->payment_status, 'kind' => 'payment'])
+-                            @else
+-                                <span class="md-muted">&mdash;</span>
+-                            @endif
+-                        </td>
+-                        <td>@include('admin.members.profile.payment-cell')</td>
+                         <td>
+                             @can('membership-applications.review')
+                                 <a class="md-icon-button"
+@@ -71,7 +59,7 @@
+                     </tr>
+                 @empty
+                     <tr>
+-                        <td colspan="8" class="md-empty">{{ ui('No records found') }}</td>
++                        <td colspan="6" class="md-empty">{{ ui('No records found') }}</td>
+                     </tr>
+                 @endforelse
+             </tbody>
+@@ -89,7 +77,7 @@
+     @endif
+ @endcan
+ 
+-{{-- Opens / closes the "Pay" popup. Runs once, at the bottom of the page. --}}
++{{-- Opens / closes the "Add organization membership" popup. Runs once, at the bottom of the page. --}}
+ @push('scripts')
+     <script>
+         document.querySelectorAll('[data-payment-open]').forEach(function(button) {
+diff --git a/resources/views/admin/members/profile/payment-cell.blade.php b/resources/views/admin/members/profile/payment-cell.blade.php
+deleted file mode 100644
+index c8a17c7..0000000
+--- a/resources/views/admin/members/profile/payment-cell.blade.php
++++ /dev/null
+@@ -1,19 +0,0 @@
+-{{-- Needs: $member, $application, $payment (can be null) --}}
+-{{-- The payment is approved at once, so the person needs the same permissions as the verification queue --}}
+-@can('membership-payments.view')
+-    @can('membership-applications.decide')
+-        @if (! $payment || $payment->needsPayment())
+-            <button type="button" class="md-button md-small md-success"
+-                data-payment-open="payment-dialog-{{ $application->id }}">
+-                <i class="fa-solid fa-bangladeshi-taka-sign" aria-hidden="true"></i>{{ ui('Pay') }}
+-            </button>
+-            @include('admin.members.profile.payment-dialog')
+-        @else
+-            <span class="md-muted">&mdash;</span>
+-        @endif
+-    @else
+-        <span class="md-muted">&mdash;</span>
+-    @endcan
+-@else
+-    <span class="md-muted">&mdash;</span>
+-@endcan
+diff --git a/resources/views/admin/membership-applications/show.blade.php b/resources/views/admin/membership-applications/show.blade.php
+index b412e11..5a1fa59 100644
+--- a/resources/views/admin/membership-applications/show.blade.php
++++ b/resources/views/admin/membership-applications/show.blade.php
+@@ -167,6 +167,54 @@ class="ma-no-preview"><i class="fa-regular fa-file-image"></i>
+                 </section>
+             </div>
+             <aside class="md-stack">
++                <section class="md-panel" id="application-payment">
++                    <h2 class="ma-panel-heading"><i
++                            class="fa-solid fa-bangladeshi-taka-sign"></i>{{ ui('Payment') }}</h2>
++                    <dl class="ma-facts">
++                        <div>
++                            <dt>{{ ui('Amount') }}</dt>
++                            <dd>৳ {{ system_number($payment?->payableAmount() ?? \App\Models\MembershipPayment::defaultFee()) }}</dd>
++                        </div>
++                        <div>
++                            <dt>{{ ui('Payment status') }}</dt>
++                            <dd>
++                                @if ($payment)
++                                    @include('admin.membership-design.badge', ['state' => $payment->payment_status, 'kind' => 'payment'])
++                                @else
++                                    <span class="ma-muted">{{ ui('Not provided') }}</span>
++                                @endif
++                            </dd>
++                        </div>
++                        <div>
++                            <dt>{{ ui('Payment method') }}</dt>
++                            <dd>{{ $payment?->payment_method ?: ui('Not provided') }}</dd>
++                        </div>
++                        <div>
++                            <dt>{{ ui('Transaction ID') }}</dt>
++                            <dd>{{ $payment?->transaction_id ?: ui('Not provided') }}</dd>
++                        </div>
++                        <div>
++                            <dt>{{ ui('Date') }}</dt>
++                            <dd>{{ $payment?->date ? system_date($payment->date) : ui('Not provided') }}</dd>
++                        </div>
++                    </dl>
++                    @error('payment')
++                        <small class="md-error" style="display:block;padding:0 12px 8px">{{ $message }}</small>
++                    @enderror
++                    @can('membership-payments.view')
++                        @can('membership-applications.decide')
++                            @if (! $payment || $payment->needsPayment())
++                                <div style="padding:0 12px 12px">
++                                    <button type="button" class="md-button md-success"
++                                        data-payment-open="payment-dialog-{{ $application->id }}">
++                                        <i class="fa-solid fa-bangladeshi-taka-sign" aria-hidden="true"></i>{{ ui('Pay') }}
++                                    </button>
++                                </div>
++                                @include('admin.members.profile.payment-dialog')
++                            @endif
++                        @endcan
++                    @endcan
++                </section>
+                 <section class="md-panel ma-decision" id="application-decision">
+                     <h2 class="ma-panel-heading"><i
+                             class="fa-solid fa-shield-halved"></i>{{ ui('Verification & decision') }}</h2>
+@@ -245,3 +293,18 @@ class="fa-solid {{ $event['status'] === 'rejected' ? 'fa-circle-xmark ma-red' :
+     </div>
+     @include('admin.membership-applications.assets')
+ @endsection
++{{-- Opens / closes the "Pay" popup --}}
++@push('scripts')
++    <script>
++        document.querySelectorAll('[data-payment-open]').forEach(function(button) {
++            button.addEventListener('click', function() {
++                document.getElementById(button.dataset.paymentOpen)?.showModal();
++            });
++        });
++        document.querySelectorAll('[data-payment-close]').forEach(function(button) {
++            button.addEventListener('click', function() {
++                button.closest('dialog')?.close();
++            });
++        });
++    </script>
++@endpush
+diff --git a/resources/views/partials/admin/sidebar.blade.php b/resources/views/partials/admin/sidebar.blade.php
+index d93d238..fb9f101 100644
+--- a/resources/views/partials/admin/sidebar.blade.php
++++ b/resources/views/partials/admin/sidebar.blade.php
+@@ -165,7 +165,7 @@ class="fa-solid fa-chevron-down arrow"></i></button>
+             @endcanany
+         @endif
+         @if (system_feature_enabled('membership'))
+-            @php($menuScreens = collect(\App\Http\Controllers\Admin\MemberController::SCREENS)->only(['applications', 'application-review', 'payments', 'approval', 'membership-status']))
++            @php($menuScreens = collect(\App\Http\Controllers\Admin\MemberController::SCREENS)->only(['applications', 'payments', 'approval', 'membership-status']))
+             @canany($menuScreens->pluck('permission')->all())
+                 <button
+                     class="side-link has-sub {{ request()->routeIs(['admin.membership-applications.*', 'admin.membership-payments.*', 'admin.memberships.status']) ? 'expanded selected' : '' }}"

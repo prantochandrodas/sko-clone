@@ -18,15 +18,11 @@
                     <th>{{ ui('Membership type') }}</th>
                     <th>{{ ui('Validity period') }}</th>
                     <th>{{ ui('Status') }}</th>
-                    <th>{{ ui('Payment status') }}</th>
-                    <th>{{ ui('Payment') }}</th>
                     <th>{{ ui('Actions') }}</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($applications as $application)
-                    {{-- Payment of this member for this organization (null if there is none yet) --}}
-                    @php($payment = $payments->get($application->organization_id))
                     <tr>
                         <td><span class="md-code">#{{ system_number($application->id) }}</span></td>
                         <td>
@@ -50,14 +46,6 @@
                         </td>
                         <td>@include('admin.membership-design.badge', ['state' => $application->application_status])</td>
                         <td>
-                            @if ($payment)
-                                @include('admin.membership-design.badge', ['state' => $payment->payment_status, 'kind' => 'payment'])
-                            @else
-                                <span class="md-muted">&mdash;</span>
-                            @endif
-                        </td>
-                        <td>@include('admin.members.profile.payment-cell')</td>
-                        <td>
                             @can('membership-applications.review')
                                 <a class="md-icon-button"
                                     href="{{ route('admin.membership-applications.show', ['person' => $member->id, 'organization_id' => $application->organization_id]) }}"
@@ -71,7 +59,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="md-empty">{{ ui('No records found') }}</td>
+                        <td colspan="6" class="md-empty">{{ ui('No records found') }}</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -89,7 +77,7 @@
     @endif
 @endcan
 
-{{-- Opens / closes the "Pay" popup. Runs once, at the bottom of the page. --}}
+{{-- Opens / closes the "Add organization membership" popup. Runs once, at the bottom of the page. --}}
 @push('scripts')
     <script>
         document.querySelectorAll('[data-payment-open]').forEach(function(button) {

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DecideMembershipApplicationRequest;
 use App\Models\Member;
 use App\Models\MembershipApplication;
+use App\Models\MembershipPayment;
 use App\Models\Organization;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -80,7 +81,13 @@ class MembershipApplicationController extends Controller
         }
         $application = $query->orderBy('organization_id')->firstOrFail();
 
-        return view('admin.membership-applications.show', compact('application'));
+        // Payment of this member for this organization (null if there is none yet)
+        $payment = MembershipPayment::query()
+            ->where('member_id', $application->member_id)
+            ->where('organization_id', $application->organization_id)
+            ->first();
+
+        return view('admin.membership-applications.show', compact('application', 'payment'));
     }
 
     public function decide(DecideMembershipApplicationRequest $request, int $person, int $organization): RedirectResponse
