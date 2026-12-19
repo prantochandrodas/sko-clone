@@ -592,6 +592,12 @@ class MemberController extends Controller
         return $this->profilePage($request, $id, 'admin.members.membership-details', true);
     }
 
+    /** Member Documents page (/admin/memberships/{id}/documents): every document of the member with a file preview. */
+    public function documents(Request $request, $id): View|StreamedResponse
+    {
+        return $this->profilePage($request, $id, 'admin.members.documents', true);
+    }
+
     /** Loads the member and sends the profile data to the given view. */
     private function profilePage(Request $request, $id, string $view, bool $withDetails = false): View|StreamedResponse
     {
