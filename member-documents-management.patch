@@ -1,0 +1,1218 @@
+From 1a64f12b6972d7ca872c4c779ad1d55c0196014e Mon Sep 17 00:00:00 2001
+From: Dev <dev@example.com>
+Date: Sat, 19 Dec 2026 09:42:59 +0000
+Subject: [PATCH] Member Document Management page with real data
+
+- /admin/memberships/{person}/documents now uses real data (was a sample-data
+  screen): member card + 4 count boxes, upload form, document list, preview
+  (image/PDF), document information, activity log and instructions, laid out
+  like the Member Document Management design
+- Folder button in the Organization Membership List opens this page
+- New MemberDocumentManagementController: upload, edit, verify/reject/pending,
+  delete, download, download all as ZIP
+- New tables member_documents and member_document_logs (+ models)
+- New permissions member-documents.create / edit / verify / delete
+  (member-documents.view already existed)
+- Sidebar: the "Member Document Management" menu item is commented out
+- New translation keys, member-documents.css and feature tests
+---
+ .../Controllers/Admin/MemberController.php    |  36 ++
+ .../MemberDocumentManagementController.php    | 158 +++++++++
+ app/Models/MemberDocument.php                 |  75 +++++
+ app/Models/MemberDocumentLog.php              |  28 ++
+ ..._100000_create_member_documents_tables.php |  48 +++
+ database/seeders/PermissionSeeder.php         |   2 +-
+ public/assets/admin/member-documents.css      | 101 ++++++
+ resources/lang/keywords.json                  | 176 ++++++++++
+ .../views/admin/members/documents.blade.php   | 318 ++++++++++++++++++
+ .../admin/members/memberships-table.blade.php |   4 +-
+ .../views/partials/admin/sidebar.blade.php    |   2 +-
+ routes/web.php                                |  12 +-
+ .../Feature/MemberDocumentManagementTest.php  |  93 +++++
+ 13 files changed, 1049 insertions(+), 4 deletions(-)
+ create mode 100644 app/Http/Controllers/Admin/MemberDocumentManagementController.php
+ create mode 100644 app/Models/MemberDocument.php
+ create mode 100644 app/Models/MemberDocumentLog.php
+ create mode 100644 database/migrations/2026_12_19_100000_create_member_documents_tables.php
+ create mode 100644 public/assets/admin/member-documents.css
+ create mode 100644 resources/views/admin/members/documents.blade.php
+ create mode 100644 tests/Feature/MemberDocumentManagementTest.php
+
+diff --git a/app/Http/Controllers/Admin/MemberController.php b/app/Http/Controllers/Admin/MemberController.php
+index b7407c9..eb245cd 100644
+--- a/app/Http/Controllers/Admin/MemberController.php
++++ b/app/Http/Controllers/Admin/MemberController.php
+@@ -11,6 +11,8 @@
+ use App\Models\Designation;
+ use App\Models\GeographicArea;
+ use App\Models\Member;
++use App\Models\MemberDocument;
++use App\Models\MemberDocumentLog;
+ use App\Models\MembershipApplication;
+ use App\Models\MembershipPayment;
+ use App\Models\Organization;
+@@ -592,6 +594,40 @@ public function membershipDetails(Request $request, $id): View|StreamedResponse
+         return $this->profilePage($request, $id, 'admin.members.membership-details', true);
+     }
+ 
++    /**
++     * Member Document Management: /admin/memberships/{person}/documents
++     * The member card comes from profilePage() (same data as Member Details & History);
++     * the files, counts and history come from the tables member_documents and member_document_logs.
++     */
++    public function documents(Request $request, $id): View|StreamedResponse
++    {
++        $page = $this->profilePage($request, $id, 'admin.members.documents', true);
++        if (! $page instanceof View) {
++            return $page;
++        }
++
++        $memberDocuments = MemberDocument::with(['uploader', 'verifier'])
++            ->where('member_id', $id)
++            ->latest('id')
++            ->get();
++
++        // ?doc=ID chooses the file shown in the preview (default: the newest file)
++        $selectedMemberDoc = $memberDocuments->firstWhere('id', (int) $request->query('doc')) ?? $memberDocuments->first();
++
++        return $page->with([
++            'memberDocuments' => $memberDocuments,
++            'selectedMemberDoc' => $selectedMemberDoc,
++            'docTypes' => MemberDocument::TYPES,
++            'docCounts' => [
++                'total' => $memberDocuments->count(),
++                'verified' => $memberDocuments->where('status', 'verified')->count(),
++                'pending' => $memberDocuments->where('status', 'pending')->count(),
++                'rejected' => $memberDocuments->where('status', 'rejected')->count(),
++            ],
++            'docLogs' => MemberDocumentLog::with('user')->where('member_id', $id)->latest('id')->limit(10)->get(),
++        ]);
++    }
++
+     /** Loads the member and sends the profile data to the given view. */
+     private function profilePage(Request $request, $id, string $view, bool $withDetails = false): View|StreamedResponse
+     {
+diff --git a/app/Http/Controllers/Admin/MemberDocumentManagementController.php b/app/Http/Controllers/Admin/MemberDocumentManagementController.php
+new file mode 100644
+index 0000000..6aa4a05
+--- /dev/null
++++ b/app/Http/Controllers/Admin/MemberDocumentManagementController.php
+@@ -0,0 +1,158 @@
++<?php
++
++namespace App\Http\Controllers\Admin;
++
++use App\Helpers\UploadHelper;
++use App\Http\Controllers\Controller;
++use App\Models\Member;
++use App\Models\MemberDocument;
++use App\Models\MemberDocumentLog;
++use Illuminate\Http\RedirectResponse;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\Storage;
++use Illuminate\Support\Str;
++use Illuminate\Validation\Rule;
++use Symfony\Component\HttpFoundation\BinaryFileResponse;
++use ZipArchive;
++
++/**
++ * Upload, edit, verify, delete and download the files of one member.
++ * The page itself is MemberController::documents() (/admin/memberships/{person}/documents).
++ */
++class MemberDocumentManagementController extends Controller
++{
++    public function store(Request $request, $person): RedirectResponse
++    {
++        $this->memberOrFail($person);
++
++        $data = $request->validate([
++            'document_type' => ['required', Rule::in(array_keys(MemberDocument::TYPES))],
++            'title' => ['required', 'string', 'max:150'],
++            'description' => ['nullable', 'string', 'max:1000'],
++            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
++        ]);
++
++        $file = $request->file('file');
++        $originalName = $file->getClientOriginalName();
++        $mime = $file->getClientMimeType();
++        $size = $file->getSize();
++        $path = UploadHelper::upload($file, 'member-documents/'.$person);
++
++        $document = MemberDocument::create([
++            'member_id' => $person,
++            'document_type' => $data['document_type'],
++            'title' => $data['title'],
++            'description' => $data['description'] ?? null,
++            'file_path' => $path,
++            'original_name' => $originalName,
++            'mime_type' => $mime,
++            'file_size' => $size,
++            'status' => 'pending',
++            'uploaded_by' => auth()->id(),
++        ]);
++
++        MemberDocumentLog::record((int) $person, $document->id, 'uploaded', $document->title.' ('.$originalName.')');
++
++        return $this->back($person, $document->id, ui('Document uploaded successfully'));
++    }
++
++    public function update(Request $request, $person, $document): RedirectResponse
++    {
++        $record = $this->documentOrFail($person, $document);
++
++        $data = $request->validate([
++            'document_type' => ['required', Rule::in(array_keys(MemberDocument::TYPES))],
++            'title' => ['required', 'string', 'max:150'],
++            'description' => ['nullable', 'string', 'max:1000'],
++        ]);
++
++        $record->update($data);
++        MemberDocumentLog::record((int) $person, $record->id, 'updated', $record->title);
++
++        return $this->back($person, $record->id, ui('Document updated successfully'));
++    }
++
++    /** Sets the review status: verified, rejected or pending. */
++    public function status(Request $request, $person, $document): RedirectResponse
++    {
++        $record = $this->documentOrFail($person, $document);
++        $status = $request->validate(['status' => ['required', Rule::in(MemberDocument::STATUSES)]])['status'];
++
++        $record->update([
++            'status' => $status,
++            'verified_by' => $status === 'pending' ? null : auth()->id(),
++            'verified_at' => $status === 'pending' ? null : now(),
++        ]);
++        MemberDocumentLog::record((int) $person, $record->id, $status, $record->title);
++
++        return $this->back($person, $record->id, ui('Document status updated'));
++    }
++
++    public function destroy($person, $document): RedirectResponse
++    {
++        $record = $this->documentOrFail($person, $document);
++
++        Storage::disk('uploads')->delete($this->diskPath($record));
++        MemberDocumentLog::record((int) $person, null, 'deleted', $record->title);
++        $record->delete();
++
++        return $this->back($person, null, ui('Document deleted successfully'));
++    }
++
++    public function download($person, $document): BinaryFileResponse
++    {
++        $record = $this->documentOrFail($person, $document);
++        abort_unless(Storage::disk('uploads')->exists($this->diskPath($record)), 404);
++
++        return response()->download(Storage::disk('uploads')->path($this->diskPath($record)), $record->original_name);
++    }
++
++    /** All files of the member in one ZIP. */
++    public function downloadAll($person): BinaryFileResponse|RedirectResponse
++    {
++        $this->memberOrFail($person);
++
++        $zipPath = tempnam(sys_get_temp_dir(), 'memberdocs');
++        $zip = new ZipArchive;
++        $zip->open($zipPath, ZipArchive::OVERWRITE);
++        $added = 0;
++        foreach (MemberDocument::where('member_id', $person)->get() as $document) {
++            if (Storage::disk('uploads')->exists($this->diskPath($document))) {
++                $zip->addFile(Storage::disk('uploads')->path($this->diskPath($document)), $document->id.'-'.$document->original_name);
++                $added++;
++            }
++        }
++        $zip->close();
++
++        if ($added === 0) {
++            @unlink($zipPath);
++
++            return $this->back($person, null, null)->withErrors(['file' => ui('No records found')]);
++        }
++
++        return response()->download($zipPath, 'member-'.$person.'-documents.zip')->deleteFileAfterSend(true);
++    }
++
++    /** The saved path starts with "uploads/", the uploads disk starts inside that folder. */
++    private function diskPath(MemberDocument $document): string
++    {
++        return Str::after($document->file_path, 'uploads/');
++    }
++
++    private function memberOrFail($person): void
++    {
++        abort_unless(Member::whereKey($person)->exists(), 404);
++    }
++
++    private function documentOrFail($person, $document): MemberDocument
++    {
++        return MemberDocument::where('member_id', $person)->findOrFail($document);
++    }
++
++    private function back($person, ?int $documentId, ?string $message): RedirectResponse
++    {
++        $redirect = redirect()->route('admin.memberships.documents', array_filter(['person' => $person, 'doc' => $documentId]));
++
++        return $message ? $redirect->with('success', $message) : $redirect;
++    }
++}
+diff --git a/app/Models/MemberDocument.php b/app/Models/MemberDocument.php
+new file mode 100644
+index 0000000..eafc423
+--- /dev/null
++++ b/app/Models/MemberDocument.php
+@@ -0,0 +1,75 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++use Illuminate\Database\Eloquent\Relations\BelongsTo;
++use Illuminate\Support\Number;
++
++/** A file uploaded for one member on the Member Document Management page. */
++class MemberDocument extends Model
++{
++    /** Types shown in the upload form (key => English label, translated with ui()). */
++    public const TYPES = [
++        'nid' => 'National ID (NID)',
++        'birth_certificate' => 'Birth certificate',
++        'passport' => 'Passport',
++        'academic' => 'Educational certificate',
++        'appointment' => 'Appointment letter / service certificate',
++        'registration' => 'Teacher registration (NTRCA)',
++        'photo' => 'Profile photo',
++        'other' => 'Other document',
++    ];
++
++    public const STATUSES = ['pending', 'verified', 'rejected'];
++
++    protected $fillable = [
++        'member_id', 'document_type', 'title', 'description', 'file_path', 'original_name',
++        'mime_type', 'file_size', 'status', 'uploaded_by', 'verified_by', 'verified_at',
++    ];
++
++    protected function casts(): array
++    {
++        return ['verified_at' => 'datetime', 'file_size' => 'integer'];
++    }
++
++    public function member(): BelongsTo
++    {
++        return $this->belongsTo(Member::class);
++    }
++
++    public function uploader(): BelongsTo
++    {
++        return $this->belongsTo(User::class, 'uploaded_by');
++    }
++
++    public function verifier(): BelongsTo
++    {
++        return $this->belongsTo(User::class, 'verified_by');
++    }
++
++    public function typeLabel(): string
++    {
++        return self::TYPES[$this->document_type] ?? 'Other document';
++    }
++
++    public function isImage(): bool
++    {
++        return in_array(strtolower(pathinfo($this->file_path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif'], true);
++    }
++
++    public function isPdf(): bool
++    {
++        return strtolower(pathinfo($this->file_path, PATHINFO_EXTENSION)) === 'pdf';
++    }
++
++    public function url(): string
++    {
++        return asset($this->file_path);
++    }
++
++    public function sizeText(): string
++    {
++        return Number::fileSize($this->file_size, 1);
++    }
++}
+diff --git a/app/Models/MemberDocumentLog.php b/app/Models/MemberDocumentLog.php
+new file mode 100644
+index 0000000..b909b0c
+--- /dev/null
++++ b/app/Models/MemberDocumentLog.php
+@@ -0,0 +1,28 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++use Illuminate\Database\Eloquent\Relations\BelongsTo;
++
++/** One line of the "Document history / Activity log" panel. */
++class MemberDocumentLog extends Model
++{
++    protected $fillable = ['member_id', 'member_document_id', 'action', 'details', 'user_id'];
++
++    public function user(): BelongsTo
++    {
++        return $this->belongsTo(User::class);
++    }
++
++    public static function record(int $memberId, ?int $documentId, string $action, string $details): void
++    {
++        self::create([
++            'member_id' => $memberId,
++            'member_document_id' => $documentId,
++            'action' => $action,
++            'details' => $details,
++            'user_id' => auth()->id(),
++        ]);
++    }
++}
+diff --git a/database/migrations/2026_12_19_100000_create_member_documents_tables.php b/database/migrations/2026_12_19_100000_create_member_documents_tables.php
+new file mode 100644
+index 0000000..fbf2e99
+--- /dev/null
++++ b/database/migrations/2026_12_19_100000_create_member_documents_tables.php
+@@ -0,0 +1,48 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        // Files uploaded for one member (Member Document Management page)
++        Schema::create('member_documents', function (Blueprint $table): void {
++            $table->id();
++            $table->foreignId('member_id')->constrained('members')->cascadeOnDelete();
++            $table->string('document_type', 40);
++            $table->string('title', 150);
++            $table->text('description')->nullable();
++            $table->string('file_path');
++            $table->string('original_name');
++            $table->string('mime_type', 100)->nullable();
++            $table->unsignedBigInteger('file_size')->default(0);
++            $table->string('status', 20)->default('pending'); // pending | verified | rejected
++            $table->foreignId('uploaded_by')->nullable()->constrained('users')->nullOnDelete();
++            $table->foreignId('verified_by')->nullable()->constrained('users')->nullOnDelete();
++            $table->timestamp('verified_at')->nullable();
++            $table->timestamps();
++
++            $table->index(['member_id', 'status']);
++        });
++
++        // One line per action: uploaded, updated, verified, rejected, pending, deleted
++        Schema::create('member_document_logs', function (Blueprint $table): void {
++            $table->id();
++            $table->foreignId('member_id')->constrained('members')->cascadeOnDelete();
++            $table->foreignId('member_document_id')->nullable()->constrained('member_documents')->nullOnDelete();
++            $table->string('action', 30);
++            $table->string('details', 255);
++            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
++            $table->timestamps();
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('member_document_logs');
++        Schema::dropIfExists('member_documents');
++    }
++};
+diff --git a/database/seeders/PermissionSeeder.php b/database/seeders/PermissionSeeder.php
+index 958c7f1..0565e4f 100644
+--- a/database/seeders/PermissionSeeder.php
++++ b/database/seeders/PermissionSeeder.php
+@@ -229,7 +229,7 @@ public function run(): void
+                 'website' => ['ওয়েবসাইট ব্যবস্থাপনা', ['view' => 'ওয়েবসাইটের সকল তথ্যের তালিকা দেখা', 'create' => 'ওয়েবসাইটের নতুন তথ্য তৈরি', 'edit' => 'ওয়েবসাইটের তথ্য সম্পাদনা এবং সক্রিয় করা', 'delete' => 'ওয়েবসাইটের তথ্য মুছে ফেলা']],
+                 'persons' => ['কেন্দ্রীয় ব্যক্তি ব্যবস্থাপনা', ['view' => 'কেন্দ্রীয় ব্যক্তির তালিকা ও প্রোফাইল দেখা', 'create' => 'ব্যক্তি যোগ ও আমদানি ফর্ম দেখা', 'edit' => 'ব্যক্তির প্রোফাইল সম্পাদনা ফর্ম দেখা']],
+                 'memberships' => ['সদস্য ব্যবস্থাপনা', ['view' => 'সদস্য তালিকা ও বিস্তারিত দেখা', 'verify' => 'সদস্য যাচাই পৃষ্ঠা দেখা', 'status' => 'সদস্যপদের অবস্থা ও মেয়াদ দেখা']],
+-                'member-documents' => ['সদস্য নথিপত্র', ['view' => 'সদস্যের নথিপত্র ব্যবস্থাপনা দেখা']],
++                'member-documents' => ['সদস্য নথিপত্র', ['view' => 'সদস্যের নথিপত্র ব্যবস্থাপনা দেখা', 'create' => 'সদস্যের নথি আপলোড', 'edit' => 'সদস্যের নথির তথ্য সম্পাদনা', 'verify' => 'সদস্যের নথি যাচাই ও প্রত্যাখ্যান', 'delete' => 'সদস্যের নথি মুছে ফেলা']],
+                 'membership-applications' => ['সদস্যপদ আবেদন', ['view' => 'সদস্যপদের আবেদন তালিকা দেখা', 'review' => 'সদস্যপদের আবেদন পর্যালোচনা ও সিদ্ধান্তের পৃষ্ঠা দেখা', 'decide' => 'প্রতিটি সংগঠনের সদস্যপদ আবেদন অনুমোদন, সংশোধন বা প্রত্যাখ্যান করা']],
+                 'membership-payments' => ['সদস্যপদ পেমেন্ট', ['view' => 'সদস্যপদ পেমেন্ট যাচাইয়ের তালিকা দেখা']],
+                 'members' => ['সদস্য নিবন্ধন', ['view' => 'নিবন্ধিত সদস্য তালিকা ও তথ্য দেখা', 'print' => 'সদস্য তালিকা ও তথ্য প্রিন্ট', 'pdf' => 'সদস্য তালিকা ও তথ্য পিডিএফ ডাউনলোড']],
+diff --git a/public/assets/admin/member-documents.css b/public/assets/admin/member-documents.css
+new file mode 100644
+index 0000000..a10917d
+--- /dev/null
++++ b/public/assets/admin/member-documents.css
+@@ -0,0 +1,101 @@
++/* Member Document Management page (admin/members/documents.blade.php) */
++.mdm-page{--mdm-blue:#1546e5;--mdm-line:#dfe7f6;--mdm-soft:#f4f8ff;--mdm-muted:#6f7d95}
++.mdm-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:10px 0}
++.mdm-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid #c9d6f3;border-radius:8px;background:#fff;color:var(--mdm-blue);font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
++.mdm-btn:hover{background:#edf4ff}
++.mdm-btn:disabled{opacity:.45;cursor:not-allowed}
++.mdm-btn-primary{background:var(--mdm-blue);border-color:var(--mdm-blue);color:#fff}
++.mdm-btn-primary:hover{background:#0f37c0}
++.mdm-btn-green{background:#16a05b;border-color:#16a05b;color:#fff}
++.mdm-btn-green:hover{background:#0f8648}
++.mdm-btn-red{background:#fff;border-color:#f0b3ba;color:#d62839}
++.mdm-btn-red:hover{background:#fff1f2}
++
++.mdm-alert{display:flex;gap:9px;align-items:flex-start;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px}
++.mdm-alert ul{margin:0;padding-left:16px}
++.mdm-alert.is-ok{background:#e9f8ef;color:#117a43;border:1px solid #bfe7d0}
++.mdm-alert.is-error{background:#fff1f2;color:#b4202e;border:1px solid #f5c2c7}
++
++/* member card */
++.mdm-member{display:grid;grid-template-columns:minmax(250px,1fr) minmax(260px,1.2fr) minmax(300px,1fr);gap:16px;align-items:center;padding:14px;background:#fff;border:1px solid var(--mdm-line);border-radius:12px;margin-bottom:13px}
++.mdm-identity{display:flex;gap:14px;align-items:center}
++.mdm-identity h2{margin:0;font-size:18px;color:#1546e5}
++.mdm-identity small,.mdm-identity strong{display:block;font-size:12px;margin-top:2px}
++.mdm-photo{width:92px;height:104px;object-fit:cover;border-radius:8px;border:1px solid var(--mdm-line)}
++.mdm-facts{margin:0;display:grid;gap:7px;font-size:12px}
++.mdm-facts>div{display:grid;grid-template-columns:42% 58%;gap:6px}
++.mdm-facts dt{color:#34425c;font-weight:600}
++.mdm-facts dt i{width:18px;color:var(--mdm-blue)}
++.mdm-facts dd{margin:0;overflow-wrap:anywhere}
++.mdm-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
++.mdm-counts>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:10px;text-align:center;border:1px solid transparent}
++.mdm-counts i{font-size:24px}
++.mdm-counts small{font-size:11px;font-weight:600}
++.mdm-counts strong{font-size:20px}
++.mdm-counts .is-total{background:#eef4ff;color:#1546e5}
++.mdm-counts .is-verified{background:#e9f8ef;color:#16a05b}
++.mdm-counts .is-pending{background:#fff3e3;color:#e56a00}
++.mdm-counts .is-rejected{background:#fff0f1;color:#d62839}
++
++/* two column layout */
++.mdm-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:13px;align-items:start}
++.mdm-stack{display:grid;gap:13px;min-width:0}
++.mdm-page .md-panel h2{display:flex;align-items:center;gap:8px}
++.mdm-total{margin-left:auto;font-size:11px;color:var(--mdm-blue);font-weight:600}
++
++/* upload */
++.mdm-upload-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
++.mdm-fields,.mdm-dialog form{display:grid;gap:10px}
++.mdm-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
++.mdm-page label{display:grid;gap:5px;font-size:12px;font-weight:600;color:#34425c}
++.mdm-page label b{color:#d62839}
++.mdm-page input[type=text],.mdm-page select,.mdm-page textarea{width:100%;padding:9px 10px;border:1px solid #cdd8ee;border-radius:7px;background:#fff;font:inherit;font-weight:400}
++.mdm-page textarea{resize:vertical}
++.mdm-drop{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:14px;border:2px dashed #aebfe6;border-radius:10px;background:var(--mdm-soft);text-align:center;cursor:pointer}
++.mdm-drop>i{font-size:34px;color:var(--mdm-blue)}
++.mdm-drop small{font-weight:400;color:var(--mdm-muted);overflow-wrap:anywhere}
++.mdm-drop.is-over{background:#e2ecff;border-color:var(--mdm-blue)}
++.mdm-form-buttons{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
++
++/* tables */
++.mdm-table-wrap{overflow-x:auto}
++.mdm-table{width:100%;border-collapse:collapse;font-size:12px}
++.mdm-table th{background:#edf2fc;color:#1d3a8a;text-align:left;padding:8px;white-space:nowrap}
++.mdm-table td{padding:8px;border-bottom:1px solid #edf1fa;vertical-align:middle}
++.mdm-table tr.is-active td{background:#f1f6ff}
++.mdm-file{max-width:150px;overflow-wrap:anywhere;color:var(--mdm-muted)}
++.mdm-table .is-pdf{color:#e12e40}
++.mdm-table .is-image{color:#1546e5}
++.mdm-row-actions{display:flex;gap:5px}
++.mdm-row-actions form{margin:0}
++.mdm-row-actions a,.mdm-row-actions button{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #cfdbf6;border-radius:6px;background:#fff;color:var(--mdm-blue);cursor:pointer}
++.mdm-row-actions .is-danger{color:#d62839;border-color:#f3c2c7}
++.mdm-status{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
++.mdm-status.is-verified{background:#e5f7ec;color:#14883f}
++.mdm-status.is-pending{background:#fff1de;color:#d86500}
++.mdm-status.is-rejected{background:#ffe9eb;color:#d62839}
++
++/* preview + info */
++.mdm-zoom{margin-left:auto;display:flex;gap:6px}
++.mdm-zoom button,.mdm-zoom a{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #cfdbf6;border-radius:6px;background:#fff;color:var(--mdm-blue);cursor:pointer}
++.mdm-frame{display:flex;align-items:center;justify-content:center;min-height:300px;max-height:520px;overflow:auto;border:1px solid var(--mdm-line);border-radius:8px;background:#f7f9fd}
++.mdm-frame img{max-width:100%;transition:transform .15s;transform-origin:center}
++.mdm-frame iframe{width:100%;height:480px;border:0}
++.mdm-info{margin:0;display:grid;gap:7px;font-size:12px}
++.mdm-info>div{display:grid;grid-template-columns:40% 60%;gap:6px;align-items:center}
++.mdm-info dt{color:#34425c;font-weight:600}
++.mdm-info dt i{width:18px;color:var(--mdm-blue)}
++.mdm-info dd{margin:0;overflow-wrap:anywhere}
++.mdm-review{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
++.mdm-notes{background:#f2fbf5}
++.mdm-notes ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:12px}
++.mdm-notes li i{color:#16a05b;margin-right:6px}
++
++/* edit dialog */
++.mdm-dialog{border:0;border-radius:12px;padding:18px;width:min(460px,92vw);box-shadow:0 18px 50px rgba(20,40,90,.3)}
++.mdm-dialog::backdrop{background:rgba(15,25,50,.45)}
++.mdm-dialog h3{margin:0 0 4px;color:#1546e5}
++
++@media(max-width:1200px){.mdm-member{grid-template-columns:1fr 1fr}.mdm-counts{grid-column:1/-1}}
++@media(max-width:1000px){.mdm-layout,.mdm-upload-grid,.mdm-two,.mdm-member{grid-template-columns:minmax(0,1fr)}}
++@media print{.mdm-actions,.mdm-upload,.mdm-row-actions,.mdm-review,.mdm-zoom{display:none!important}}
+diff --git a/resources/lang/keywords.json b/resources/lang/keywords.json
+index a328464..6dde2b1 100644
+--- a/resources/lang/keywords.json
++++ b/resources/lang/keywords.json
+@@ -10102,5 +10102,181 @@
+     "Payment pending": {
+         "bn": "পেমেন্ট অপেক্ষমাণ",
+         "en": "Payment pending"
++    },
++    "Download all documents (ZIP)": {
++        "bn": "নথি ডাউনলোড (জিপ)",
++        "en": "Download all documents (ZIP)"
++    },
++    "Total documents": {
++        "bn": "মোট নথি",
++        "en": "Total documents"
++    },
++    "Select type": {
++        "bn": "নির্বাচন করুন",
++        "en": "Select type"
++    },
++    "Example: National ID card (NID)": {
++        "bn": "যেমন: জাতীয় পরিচয়পত্র (NID)",
++        "en": "Example: National ID card (NID)"
++    },
++    "Description (optional)": {
++        "bn": "বিবরণ (ঐচ্ছিক)",
++        "en": "Description (optional)"
++    },
++    "Write a short note about the document...": {
++        "bn": "নথি সম্পর্কে সংক্ষিপ্ত বিবরণ লিখুন...",
++        "en": "Write a short note about the document..."
++    },
++    "Choose file or drag & drop here": {
++        "bn": "ফাইল নির্বাচন করুন বা এখানে ড্র্যাগ ও ড্রপ করুন",
++        "en": "Choose file or drag & drop here"
++    },
++    "Supported files: PDF, JPG, PNG | Max size: 10 MB": {
++        "bn": "সমর্থিত ফাইল: PDF, JPG, PNG | সর্বোচ্চ আকার: ১০ MB",
++        "en": "Supported files: PDF, JPG, PNG | Max size: 10 MB"
++    },
++    "Choose file": {
++        "bn": "ফাইল নির্বাচন করুন",
++        "en": "Choose file"
++    },
++    "Stored documents": {
++        "bn": "সংরক্ষিত নথির তালিকা",
++        "en": "Stored documents"
++    },
++    "Upload date": {
++        "bn": "আপলোডের তারিখ",
++        "en": "Upload date"
++    },
++    "Verification status": {
++        "bn": "যাচাই অবস্থা",
++        "en": "Verification status"
++    },
++    "Action": {
++        "bn": "কার্যক্রম",
++        "en": "Action"
++    },
++    "Delete this document?": {
++        "bn": "এই নথিটি মুছে ফেলবেন?",
++        "en": "Delete this document?"
++    },
++    "Edit document": {
++        "bn": "নথি সম্পাদনা",
++        "en": "Edit document"
++    },
++    "Document history / Activity log": {
++        "bn": "নথির ইতিহাস / কার্যক্রম লগ",
++        "en": "Document history / Activity log"
++    },
++    "Performed by": {
++        "bn": "করেছেন",
++        "en": "Performed by"
++    },
++    "Date & time": {
++        "bn": "তারিখ ও সময়",
++        "en": "Date & time"
++    },
++    "Document uploaded": {
++        "bn": "নথি আপলোড করা হয়েছে",
++        "en": "Document uploaded"
++    },
++    "Document information updated": {
++        "bn": "নথির তথ্য আপডেট করা হয়েছে",
++        "en": "Document information updated"
++    },
++    "Document verified": {
++        "bn": "নথি যাচাইকৃত ও অনুমোদিত হয়েছে",
++        "en": "Document verified"
++    },
++    "Document rejected": {
++        "bn": "নথি প্রত্যাখ্যান করা হয়েছে",
++        "en": "Document rejected"
++    },
++    "Document deleted": {
++        "bn": "নথি মুছে ফেলা হয়েছে",
++        "en": "Document deleted"
++    },
++    "No document selected": {
++        "bn": "কোনো নথি নির্বাচিত নেই",
++        "en": "No document selected"
++    },
++    "Preview is not available for this file type": {
++        "bn": "এই ধরনের ফাইলের প্রিভিউ পাওয়া যাচ্ছে না",
++        "en": "Preview is not available for this file type"
++    },
++    "File size": {
++        "bn": "ফাইল সাইজ",
++        "en": "File size"
++    },
++    "Verified on": {
++        "bn": "যাচাইয়ের তারিখ",
++        "en": "Verified on"
++    },
++    "Mark as pending": {
++        "bn": "অপেক্ষমাণ করুন",
++        "en": "Mark as pending"
++    },
++    "Only PDF, JPG and PNG files can be uploaded.": {
++        "bn": "শুধুমাত্র PDF, JPG বা PNG ফাইল আপলোড করা যাবে।",
++        "en": "Only PDF, JPG and PNG files can be uploaded."
++    },
++    "Each file can be 10 MB at most.": {
++        "bn": "প্রতি ফাইলের সর্বোচ্চ আকার ১০ MB।",
++        "en": "Each file can be 10 MB at most."
++    },
++    "NID, certificates and appointment letters are approved only after verification.": {
++        "bn": "NID, সনদ ও নিয়োগপত্র যাচাই না হলে অনুমোদিত হবে না।",
++        "en": "NID, certificates and appointment letters are approved only after verification."
++    },
++    "If a wrong document was uploaded, edit it or upload it again.": {
++        "bn": "ভুল নথি আপলোড হলে সংশোধন বা পুনরায় আপলোড করুন।",
++        "en": "If a wrong document was uploaded, edit it or upload it again."
++    },
++    "Document uploaded successfully": {
++        "bn": "নথি সফলভাবে আপলোড হয়েছে",
++        "en": "Document uploaded successfully"
++    },
++    "Document updated successfully": {
++        "bn": "নথি সফলভাবে আপডেট হয়েছে",
++        "en": "Document updated successfully"
++    },
++    "Document status updated": {
++        "bn": "নথির অবস্থা আপডেট হয়েছে",
++        "en": "Document status updated"
++    },
++    "Document deleted successfully": {
++        "bn": "নথি সফলভাবে মুছে ফেলা হয়েছে",
++        "en": "Document deleted successfully"
++    },
++    "National ID (NID)": {
++        "bn": "জাতীয় পরিচয়পত্র (NID)",
++        "en": "National ID (NID)"
++    },
++    "Birth certificate": {
++        "bn": "জন্মনিবন্ধন সনদ",
++        "en": "Birth certificate"
++    },
++    "Passport": {
++        "bn": "পাসপোর্ট",
++        "en": "Passport"
++    },
++    "Educational certificate": {
++        "bn": "শিক্ষাগত সনদ",
++        "en": "Educational certificate"
++    },
++    "Appointment letter / service certificate": {
++        "bn": "নিয়োগপত্র / সেবা সনদ",
++        "en": "Appointment letter / service certificate"
++    },
++    "Teacher registration (NTRCA)": {
++        "bn": "শিক্ষক নিবন্ধন (NTRCA)",
++        "en": "Teacher registration (NTRCA)"
++    },
++    "Other document": {
++        "bn": "অন্যান্য নথি",
++        "en": "Other document"
++    },
++    "Document marked as pending": {
++        "bn": "নথি অপেক্ষমাণ করা হয়েছে",
++        "en": "Document marked as pending"
+     }
+ }
+diff --git a/resources/views/admin/members/documents.blade.php b/resources/views/admin/members/documents.blade.php
+new file mode 100644
+index 0000000..e738555
+--- /dev/null
++++ b/resources/views/admin/members/documents.blade.php
+@@ -0,0 +1,318 @@
++@extends('layouts.admin')
++@section('title', ui('Member Document Management') . ' | ' . $member->member_code)
++@push('styles')
++    <link rel="stylesheet" href="{{ asset('assets/admin/organization.css') }}">
++    <link rel="stylesheet" href="{{ asset('assets/admin/membership-design.css') }}">
++    <link rel="stylesheet" href="{{ asset('assets/admin/member-documents.css') }}">
++@endpush
++@section('content')
++    {{-- Variables come from MemberController::documents(): $member, $primaryApplication, $primaryMemberType, $validityText,
++         $memberDocuments, $selectedMemberDoc, $docTypes, $docCounts, $docLogs --}}
++    @php
++        $selected = $selectedMemberDoc;
++        $statusIcons = ['verified' => 'fa-circle-check', 'pending' => 'fa-clock', 'rejected' => 'fa-circle-xmark'];
++        $logIcons = ['uploaded' => 'fa-cloud-arrow-up', 'updated' => 'fa-pen', 'verified' => 'fa-circle-check', 'rejected' => 'fa-circle-xmark', 'pending' => 'fa-clock', 'deleted' => 'fa-trash'];
++        $logTexts = ['uploaded' => 'Document uploaded', 'updated' => 'Document information updated', 'verified' => 'Document verified', 'rejected' => 'Document rejected', 'pending' => 'Document marked as pending', 'deleted' => 'Document deleted'];
++        $base = route('admin.memberships.documents', $member->id);
++    @endphp
++    <div class="md-page mdm-page" data-no-translate data-design-reference="26">
++        @include('admin.design.hero', [
++            'title' => 'Member Document Management',
++            'section' => 'Member Details & History',
++            'subtitle' => 'সদস্যের পরিচয়পত্র, সনদ, নিয়োগপত্র ও অন্যান্য প্রাসঙ্গিক নথি সংরক্ষণ, আপলোড ও ব্যবস্থাপনা।',
++            'icon' => 'fa-folder-open',
++        ])
++
++        <div class="mdm-actions">
++            <a class="mdm-btn" href="{{ route('admin.memberships.index') }}"><i class="fa-solid fa-arrow-left"></i> {{ ui('Back to membership list') }}</a>
++            @can('memberships.view')
++                <a class="mdm-btn" href="{{ route('admin.memberships.show', $member->id) }}"><i class="fa-regular fa-id-card"></i> {{ ui('Back to member details') }}</a>
++            @endcan
++            <button type="button" class="mdm-btn" onclick="window.print()"><i class="fa-solid fa-print"></i> {{ ui('Print') }}</button>
++            <a class="mdm-btn mdm-btn-primary" href="{{ route('admin.memberships.documents.download-all', $member->id) }}"><i class="fa-solid fa-download"></i> {{ ui('Download all documents (ZIP)') }}</a>
++        </div>
++
++        @if (session('success'))
++            <div class="mdm-alert is-ok"><i class="fa-solid fa-circle-check"></i> {{ session('success') }}</div>
++        @endif
++        @if ($errors->any())
++            <div class="mdm-alert is-error">
++                <i class="fa-solid fa-triangle-exclamation"></i>
++                <ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
++            </div>
++        @endif
++
++        {{-- Member card + document counts --}}
++        <section class="mdm-member">
++            <div class="mdm-identity">
++                @if ($member->photo_path)
++                    <img class="mdm-photo" src="{{ asset($member->photo_path) }}" alt="{{ $member->displayName() }}">
++                @else
++                    @include('admin.membership-design.avatar', ['person' => ['id' => $member->id, 'name_en' => $member->name_en ?: $member->name_bn], 'large' => true])
++                @endif
++                <div>
++                    <h2>{{ $member->name_bn }}</h2>
++                    <strong>{{ $member->name_en }}</strong>
++                    <span class="md-person-tag">{{ $member->profession?->displayName() ?: ui('Registered member') }}</span>
++                    <small><i class="fa-regular fa-id-card"></i> {{ ui('Member code') }}: {{ $member->member_code }}</small>
++                    @if ($primaryApplication)
++                        <small><i class="fa-regular fa-address-card"></i> {{ ui('Membership ID') }}: {{ $primaryApplication->code() }}</small>
++                    @endif
++                    @include('admin.membership-design.badge', ['state' => $member->status])
++                </div>
++            </div>
++            <dl class="mdm-facts">
++                <div><dt><i class="fa-solid fa-sitemap"></i>{{ ui('Organization') }}</dt><dd>{{ $member->organizationNames() ?: ui('Not provided') }}</dd></div>
++                <div><dt><i class="fa-solid fa-user-tag"></i>{{ ui('Membership type') }}</dt><dd>{{ $primaryMemberType ? membership_type_name($primaryMemberType) : ui('Not provided') }}</dd></div>
++                <div><dt><i class="fa-regular fa-calendar"></i>{{ ui('Validity period') }}</dt><dd>{{ $validityText }}</dd></div>
++                <div><dt><i class="fa-solid fa-phone"></i>{{ ui('Phone') }}</dt><dd>{{ $member->phone ?: ui('Not provided') }}</dd></div>
++                <div><dt><i class="fa-regular fa-envelope"></i>{{ ui('Email') }}</dt><dd>{{ $member->email ?: ui('Not provided') }}</dd></div>
++            </dl>
++            <div class="mdm-counts">
++                <div class="is-total"><i class="fa-regular fa-file-lines"></i><small>{{ ui('Total documents') }}</small><strong>{{ system_number($docCounts['total']) }}</strong></div>
++                <div class="is-verified"><i class="fa-regular fa-circle-check"></i><small>{{ ui('Verified') }}</small><strong>{{ system_number($docCounts['verified']) }}</strong></div>
++                <div class="is-pending"><i class="fa-regular fa-clock"></i><small>{{ ui('Pending') }}</small><strong>{{ system_number($docCounts['pending']) }}</strong></div>
++                <div class="is-rejected"><i class="fa-regular fa-circle-xmark"></i><small>{{ ui('Rejected') }}</small><strong>{{ system_number($docCounts['rejected']) }}</strong></div>
++            </div>
++        </section>
++
++        <div class="mdm-layout">
++            {{-- LEFT: upload, list, history --}}
++            <div class="mdm-stack">
++                @can('member-documents.create')
++                    <section class="md-panel mdm-upload">
++                        <h2><i class="fa-solid fa-cloud-arrow-up"></i>{{ ui('Upload new document') }}</h2>
++                        <form method="POST" action="{{ route('admin.memberships.documents.store', $member->id) }}" enctype="multipart/form-data" id="mdm-upload-form">
++                            @csrf
++                            <div class="mdm-upload-grid">
++                                <div class="mdm-fields">
++                                    <div class="mdm-two">
++                                        <label>{{ ui('Document type') }} <b>*</b>
++                                            <select name="document_type" required>
++                                                <option value="">— {{ ui('Select type') }} —</option>
++                                                @foreach ($docTypes as $key => $label)
++                                                    <option value="{{ $key }}" @selected(old('document_type') === $key)>{{ ui($label) }}</option>
++                                                @endforeach
++                                            </select>
++                                        </label>
++                                        <label>{{ ui('Document title') }} <b>*</b>
++                                            <input type="text" name="title" value="{{ old('title') }}" maxlength="150" required placeholder="{{ ui('Example: National ID card (NID)') }}">
++                                        </label>
++                                    </div>
++                                    <label>{{ ui('Description (optional)') }}
++                                        <textarea name="description" rows="3" maxlength="1000" placeholder="{{ ui('Write a short note about the document...') }}">{{ old('description') }}</textarea>
++                                    </label>
++                                </div>
++                                <label class="mdm-drop" id="mdm-drop">
++                                    <i class="fa-solid fa-cloud-arrow-up"></i>
++                                    <b>{{ ui('Choose file or drag & drop here') }}</b>
++                                    <small id="mdm-file-name">{{ ui('Supported files: PDF, JPG, PNG | Max size: 10 MB') }}</small>
++                                    <span class="mdm-btn mdm-btn-primary"><i class="fa-solid fa-upload"></i> {{ ui('Choose file') }}</span>
++                                    <input type="file" name="file" id="mdm-file" accept=".pdf,.jpg,.jpeg,.png" required hidden>
++                                </label>
++                            </div>
++                            <div class="mdm-form-buttons">
++                                <button type="reset" class="mdm-btn"><i class="fa-solid fa-rotate"></i> {{ ui('Reset') }}</button>
++                                <button type="submit" class="mdm-btn mdm-btn-green"><i class="fa-regular fa-floppy-disk"></i> {{ ui('Upload document') }}</button>
++                            </div>
++                        </form>
++                    </section>
++                @endcan
++
++                <section class="md-panel">
++                    <h2><i class="fa-solid fa-folder-open"></i>{{ ui('Stored documents') }}
++                        <span class="mdm-total">{{ ui('Total documents') }}: {{ system_number($docCounts['total']) }}</span>
++                    </h2>
++                    <div class="mdm-table-wrap">
++                        <table class="mdm-table">
++                            <thead>
++                                <tr><th>#</th><th>{{ ui('Document type') }}</th><th>{{ ui('Document title') }}</th><th>{{ ui('File name') }}</th><th>{{ ui('Upload date') }}</th><th>{{ ui('Verification status') }}</th><th>{{ ui('Action') }}</th></tr>
++                            </thead>
++                            <tbody>
++                                @forelse ($memberDocuments as $doc)
++                                    <tr class="{{ $selected && $selected->id === $doc->id ? 'is-active' : '' }}">
++                                        <td>{{ system_number($loop->iteration) }}</td>
++                                        <td><i class="fa-solid {{ $doc->isImage() ? 'fa-image is-image' : 'fa-file-pdf is-pdf' }}"></i> {{ ui($doc->typeLabel()) }}</td>
++                                        <td>{{ $doc->title }}</td>
++                                        <td class="mdm-file">{{ $doc->original_name }}</td>
++                                        <td>{{ system_datetime($doc->created_at) }}</td>
++                                        <td><span class="mdm-status is-{{ $doc->status }}"><i class="fa-solid {{ $statusIcons[$doc->status] ?? 'fa-clock' }}"></i> {{ ui(ucfirst($doc->status)) }}</span></td>
++                                        <td>
++                                            <div class="mdm-row-actions">
++                                                <a href="{{ $base }}?doc={{ $doc->id }}#mdm-preview" title="{{ ui('View') }}"><i class="fa-regular fa-eye"></i></a>
++                                                <a href="{{ route('admin.memberships.documents.download', [$member->id, $doc->id]) }}" title="{{ ui('Download') }}"><i class="fa-solid fa-download"></i></a>
++                                                @can('member-documents.edit')
++                                                    <button type="button" class="js-edit" title="{{ ui('Edit') }}"
++                                                        data-action="{{ route('admin.memberships.documents.update', [$member->id, $doc->id]) }}"
++                                                        data-type="{{ $doc->document_type }}" data-title="{{ $doc->title }}" data-description="{{ $doc->description }}"><i class="fa-regular fa-pen-to-square"></i></button>
++                                                @endcan
++                                                @can('member-documents.delete')
++                                                    <form method="POST" action="{{ route('admin.memberships.documents.destroy', [$member->id, $doc->id]) }}" onsubmit="return confirm(@js(ui('Delete this document?')))">
++                                                        @csrf @method('DELETE')
++                                                        <button type="submit" class="is-danger" title="{{ ui('Delete') }}"><i class="fa-regular fa-trash-can"></i></button>
++                                                    </form>
++                                                @endcan
++                                            </div>
++                                        </td>
++                                    </tr>
++                                @empty
++                                    <tr><td colspan="7" class="md-empty">{{ ui('No records found') }}</td></tr>
++                                @endforelse
++                            </tbody>
++                        </table>
++                    </div>
++                </section>
++
++                <section class="md-panel">
++                    <h2><i class="fa-solid fa-clock-rotate-left"></i>{{ ui('Document history / Activity log') }}</h2>
++                    <div class="mdm-table-wrap">
++                        <table class="mdm-table">
++                            <thead><tr><th>#</th><th>{{ ui('Action') }}</th><th>{{ ui('Details') }}</th><th>{{ ui('Performed by') }}</th><th>{{ ui('Date & time') }}</th></tr></thead>
++                            <tbody>
++                                @forelse ($docLogs as $log)
++                                    <tr>
++                                        <td>{{ system_number($loop->iteration) }}</td>
++                                        <td><i class="fa-solid {{ $logIcons[$log->action] ?? 'fa-circle' }}"></i> {{ ui($logTexts[$log->action] ?? $log->action) }}</td>
++                                        <td>{{ $log->details }}</td>
++                                        <td>{{ $log->user?->name ?? '—' }}</td>
++                                        <td>{{ system_datetime($log->created_at) }}</td>
++                                    </tr>
++                                @empty
++                                    <tr><td colspan="5" class="md-empty">{{ ui('No records found') }}</td></tr>
++                                @endforelse
++                            </tbody>
++                        </table>
++                    </div>
++                </section>
++            </div>
++
++            {{-- RIGHT: preview, information, instructions --}}
++            <div class="mdm-stack">
++                <section class="md-panel" id="mdm-preview">
++                    <h2><i class="fa-regular fa-file-image"></i>{{ ui('Document preview') }}
++                        @if ($selected)
++                            <span class="mdm-zoom">
++                                <button type="button" id="mdm-zoom-out" title="-"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
++                                <button type="button" id="mdm-zoom-in" title="+"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
++                                <a href="{{ $selected->url() }}" target="_blank" rel="noopener" title="{{ ui('View') }}"><i class="fa-solid fa-expand"></i></a>
++                            </span>
++                        @endif
++                    </h2>
++                    <div class="mdm-frame">
++                        @if (! $selected)
++                            <p class="md-empty">{{ ui('No document selected') }}</p>
++                        @elseif ($selected->isImage())
++                            <img id="mdm-preview-image" src="{{ $selected->url() }}" alt="{{ $selected->title }}">
++                        @elseif ($selected->isPdf())
++                            <iframe src="{{ $selected->url() }}" title="{{ $selected->title }}"></iframe>
++                        @else
++                            <p class="md-empty">{{ ui('Preview is not available for this file type') }}</p>
++                        @endif
++                    </div>
++                </section>
++
++                @if ($selected)
++                    <section class="md-panel">
++                        <h2><i class="fa-solid fa-circle-info"></i>{{ ui('Document information') }}</h2>
++                        <dl class="mdm-info">
++                            <div><dt><i class="fa-solid fa-file-lines"></i>{{ ui('Document type') }}</dt><dd>{{ ui($selected->typeLabel()) }}</dd></div>
++                            <div><dt><i class="fa-solid fa-heading"></i>{{ ui('Document title') }}</dt><dd>{{ $selected->title }}</dd></div>
++                            @if ($selected->description)
++                                <div><dt><i class="fa-solid fa-align-left"></i>{{ ui('Description') }}</dt><dd>{{ $selected->description }}</dd></div>
++                            @endif
++                            <div><dt><i class="fa-solid fa-file"></i>{{ ui('File name') }}</dt><dd>{{ $selected->original_name }}</dd></div>
++                            <div><dt><i class="fa-solid fa-weight-hanging"></i>{{ ui('File size') }}</dt><dd>{{ $selected->sizeText() }}</dd></div>
++                            <div><dt><i class="fa-solid fa-user"></i>{{ ui('Uploaded by') }}</dt><dd>{{ $selected->uploader?->name ?? '—' }}</dd></div>
++                            <div><dt><i class="fa-regular fa-calendar"></i>{{ ui('Upload date') }}</dt><dd>{{ system_datetime($selected->created_at) }}</dd></div>
++                            <div><dt><i class="fa-solid fa-user-check"></i>{{ ui('Verified by') }}</dt><dd>{{ $selected->verifier?->name ?? '—' }}</dd></div>
++                            <div><dt><i class="fa-regular fa-calendar-check"></i>{{ ui('Verified on') }}</dt><dd>{{ $selected->verified_at ? system_datetime($selected->verified_at) : '—' }}</dd></div>
++                            <div><dt><i class="fa-solid fa-shield-halved"></i>{{ ui('Status') }}</dt><dd><span class="mdm-status is-{{ $selected->status }}"><i class="fa-solid {{ $statusIcons[$selected->status] ?? 'fa-clock' }}"></i> {{ ui(ucfirst($selected->status)) }}</span></dd></div>
++                        </dl>
++                        @can('member-documents.verify')
++                            <form method="POST" action="{{ route('admin.memberships.documents.status', [$member->id, $selected->id]) }}" class="mdm-review">
++                                @csrf @method('PATCH')
++                                <button name="status" value="verified" class="mdm-btn mdm-btn-green" @disabled($selected->status === 'verified')><i class="fa-solid fa-check"></i> {{ ui('Verify') }}</button>
++                                <button name="status" value="rejected" class="mdm-btn mdm-btn-red" @disabled($selected->status === 'rejected')><i class="fa-solid fa-xmark"></i> {{ ui('Reject') }}</button>
++                                <button name="status" value="pending" class="mdm-btn" @disabled($selected->status === 'pending')><i class="fa-regular fa-clock"></i> {{ ui('Mark as pending') }}</button>
++                            </form>
++                        @endcan
++                    </section>
++                @endif
++
++                <section class="md-panel mdm-notes">
++                    <h2><i class="fa-solid fa-circle-exclamation"></i>{{ ui('Important instructions') }}</h2>
++                    <ul>
++                        <li><i class="fa-solid fa-check"></i> {{ ui('Only PDF, JPG and PNG files can be uploaded.') }}</li>
++                        <li><i class="fa-solid fa-check"></i> {{ ui('Each file can be 10 MB at most.') }}</li>
++                        <li><i class="fa-solid fa-check"></i> {{ ui('NID, certificates and appointment letters are approved only after verification.') }}</li>
++                        <li><i class="fa-solid fa-check"></i> {{ ui('If a wrong document was uploaded, edit it or upload it again.') }}</li>
++                    </ul>
++                </section>
++            </div>
++        </div>
++
++        @can('member-documents.edit')
++            {{-- Edit dialog (filled by the script below) --}}
++            <dialog id="mdm-edit" class="mdm-dialog">
++                <form method="POST" id="mdm-edit-form">
++                    @csrf @method('PUT')
++                    <h3>{{ ui('Edit document') }}</h3>
++                    <label>{{ ui('Document type') }}
++                        <select name="document_type" id="mdm-edit-type" required>
++                            @foreach ($docTypes as $key => $label)
++                                <option value="{{ $key }}">{{ ui($label) }}</option>
++                            @endforeach
++                        </select>
++                    </label>
++                    <label>{{ ui('Document title') }}<input type="text" name="title" id="mdm-edit-title" maxlength="150" required></label>
++                    <label>{{ ui('Description (optional)') }}<textarea name="description" id="mdm-edit-description" rows="3" maxlength="1000"></textarea></label>
++                    <div class="mdm-form-buttons">
++                        <button type="button" class="mdm-btn" id="mdm-edit-cancel">{{ ui('Cancel') }}</button>
++                        <button type="submit" class="mdm-btn mdm-btn-primary">{{ ui('Save') }}</button>
++                    </div>
++                </form>
++            </dialog>
++        @endcan
++    </div>
++@endsection
++@push('scripts')
++    <script>
++        (function () {
++            // Drag & drop / choose file
++            const drop = document.getElementById('mdm-drop');
++            const input = document.getElementById('mdm-file');
++            const nameBox = document.getElementById('mdm-file-name');
++            if (drop && input && nameBox) {
++                const defaultText = nameBox.textContent;
++                input.addEventListener('change', () => { nameBox.textContent = input.files.length ? input.files[0].name : defaultText; });
++                ['dragover', 'dragenter'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('is-over'); }));
++                ['dragleave', 'drop'].forEach(e => drop.addEventListener(e, () => drop.classList.remove('is-over')));
++                drop.addEventListener('drop', ev => {
++                    ev.preventDefault();
++                    if (ev.dataTransfer.files.length) { input.files = ev.dataTransfer.files; input.dispatchEvent(new Event('change')); }
++                });
++                document.getElementById('mdm-upload-form').addEventListener('reset', () => { nameBox.textContent = defaultText; });
++            }
++
++            // Edit dialog
++            const dialog = document.getElementById('mdm-edit');
++            if (dialog) {
++                document.querySelectorAll('.js-edit').forEach(button => button.addEventListener('click', () => {
++                    document.getElementById('mdm-edit-form').action = button.dataset.action;
++                    document.getElementById('mdm-edit-type').value = button.dataset.type;
++                    document.getElementById('mdm-edit-title').value = button.dataset.title;
++                    document.getElementById('mdm-edit-description').value = button.dataset.description || '';
++                    dialog.showModal();
++                }));
++                document.getElementById('mdm-edit-cancel').addEventListener('click', () => dialog.close());
++            }
++
++            // Image zoom
++            const image = document.getElementById('mdm-preview-image');
++            let zoom = 1;
++            const setZoom = value => { zoom = Math.min(3, Math.max(0.5, value)); if (image) image.style.transform = 'scale(' + zoom + ')'; };
++            document.getElementById('mdm-zoom-in')?.addEventListener('click', () => setZoom(zoom + 0.25));
++            document.getElementById('mdm-zoom-out')?.addEventListener('click', () => setZoom(zoom - 0.25));
++        })();
++    </script>
++@endpush
+diff --git a/resources/views/admin/members/memberships-table.blade.php b/resources/views/admin/members/memberships-table.blade.php
+index f8575bb..2967059 100644
+--- a/resources/views/admin/members/memberships-table.blade.php
++++ b/resources/views/admin/members/memberships-table.blade.php
+@@ -110,7 +110,9 @@
+                         <td>
+                             <div class="md-row-actions">
+                                 <a class="md-icon-button" href="{{ route('admin.memberships.show', $member->id) }}" title="{{ ui('View') }}"><i class="fa-regular fa-eye"></i></a>
+-                                <a class="md-icon-button" href="{{ route('admin.member.show', ['person' => $member->id, 'tab' => 'documents']) }}#profile-content" title="{{ ui('Documents') }}"><i class="fa-regular fa-folder"></i></a>
++                                @can('member-documents.view')
++                                    <a class="md-icon-button" href="{{ route('admin.memberships.documents', $member->id) }}" title="{{ ui('Documents') }}"><i class="fa-regular fa-folder"></i></a>
++                                @endcan
+                             </div>
+                         </td>
+                     </tr>
+diff --git a/resources/views/partials/admin/sidebar.blade.php b/resources/views/partials/admin/sidebar.blade.php
+index 3f100a9..49449b4 100644
+--- a/resources/views/partials/admin/sidebar.blade.php
++++ b/resources/views/partials/admin/sidebar.blade.php
+@@ -136,7 +136,7 @@ class="fa-solid fa-chevron-down arrow"></i></button>
+                     // 'person-edit', // ব্যক্তির প্রোফাইল সম্পাদনা
+                     'memberships',
+                     // 'member-details', // সদস্যের তথ্য ও ইতিহাস (সদস্য নির্বাচন ছাড়া খোলা যায় না, তাই এখন বন্ধ)
+-                    'documents',
++                    // 'documents', // সদস্যের নথি ব্যবস্থাপনা (সদস্য নির্বাচন ছাড়া খোলা যায় না, তাই এখন বন্ধ)
+                     'verification',
+                 ]);
+                 // member.show (profile) and the application review page belong to this group, so it stays open there
+diff --git a/routes/web.php b/routes/web.php
+index 551e30c..9eae5b3 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -13,6 +13,7 @@
+ use App\Http\Controllers\Admin\EventController;
+ use App\Http\Controllers\Admin\GeographicAreaController;
+ use App\Http\Controllers\Admin\MemberController;
++use App\Http\Controllers\Admin\MemberDocumentManagementController;
+ use App\Http\Controllers\Admin\MembershipApplicationController;
+ use App\Http\Controllers\Admin\MembershipDocumentController;
+ use App\Http\Controllers\Admin\MembershipEligibilityController;
+@@ -321,8 +322,17 @@
+     Route::get('/memberships/pdf', [MemberController::class, 'membershipsPdf'])->middleware(['can:memberships.view', 'can:members.pdf'])->name('memberships.pdf');
+     Route::get('/memberships/{person}/details', [MemberController::class, 'membershipDetails'])->whereNumber('person')->middleware('can:memberships.view')->name('memberships.show');
+ 
++    // Member Document Management (real data; the sample-data "documents" screen is skipped in the loop below)
++    Route::get('/memberships/{person}/documents', [MemberController::class, 'documents'])->whereNumber('person')->middleware('can:member-documents.view')->name('memberships.documents');
++    Route::post('/memberships/{person}/documents', [MemberDocumentManagementController::class, 'store'])->whereNumber('person')->middleware('can:member-documents.create')->name('memberships.documents.store');
++    Route::get('/memberships/{person}/documents/download-all', [MemberDocumentManagementController::class, 'downloadAll'])->whereNumber('person')->middleware('can:member-documents.view')->name('memberships.documents.download-all');
++    Route::get('/memberships/{person}/documents/{document}/download', [MemberDocumentManagementController::class, 'download'])->whereNumber(['person', 'document'])->middleware('can:member-documents.view')->name('memberships.documents.download');
++    Route::put('/memberships/{person}/documents/{document}', [MemberDocumentManagementController::class, 'update'])->whereNumber(['person', 'document'])->middleware('can:member-documents.edit')->name('memberships.documents.update');
++    Route::patch('/memberships/{person}/documents/{document}/status', [MemberDocumentManagementController::class, 'status'])->whereNumber(['person', 'document'])->middleware('can:member-documents.verify')->name('memberships.documents.status');
++    Route::delete('/memberships/{person}/documents/{document}', [MemberDocumentManagementController::class, 'destroy'])->whereNumber(['person', 'document'])->middleware('can:member-documents.delete')->name('memberships.documents.destroy');
++
+     foreach (MemberController::SCREENS as $screen => $definition) {
+-        if (in_array($screen, ['directory', 'memberships', 'member-details', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
++        if (in_array($screen, ['directory', 'memberships', 'member-details', 'documents', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
+             continue;
+         }
+         Route::get('/' . $definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:' . $definition['permission'])->name($definition['route']);
+diff --git a/tests/Feature/MemberDocumentManagementTest.php b/tests/Feature/MemberDocumentManagementTest.php
+new file mode 100644
+index 0000000..a3a24b0
+--- /dev/null
++++ b/tests/Feature/MemberDocumentManagementTest.php
+@@ -0,0 +1,93 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Models\Member;
++use App\Models\MemberDocument;
++use App\Models\MemberDocumentLog;
++use App\Models\User;
++use Database\Seeders\MembershipTypeSeeder;
++use Database\Seeders\PermissionSeeder;
++use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
++use Illuminate\Http\UploadedFile;
++use Illuminate\Support\Facades\Storage;
++use Tests\TestCase;
++
++class MemberDocumentManagementTest extends TestCase
++{
++    use LazilyRefreshDatabase;
++
++    private function admin(): User
++    {
++        $this->seed([PermissionSeeder::class, MembershipTypeSeeder::class]);
++        $user = User::factory()->create(['access_scope' => 'all']);
++        $user->assignRole('superadmin');
++
++        return $user;
++    }
++
++    public function test_page_needs_the_view_permission_and_lists_only_this_members_documents(): void
++    {
++        $this->seed(PermissionSeeder::class);
++        $member = Member::factory()->create();
++        $other = Member::factory()->create();
++        MemberDocument::create(['member_id' => $member->id, 'document_type' => 'nid', 'title' => 'Own NID file', 'file_path' => 'uploads/member-documents/1/a.pdf', 'original_name' => 'a.pdf', 'file_size' => 1000]);
++        MemberDocument::create(['member_id' => $other->id, 'document_type' => 'nid', 'title' => 'Other member file', 'file_path' => 'uploads/member-documents/2/b.pdf', 'original_name' => 'b.pdf', 'file_size' => 1000]);
++        $url = route('admin.memberships.documents', $member->id);
++
++        $this->get($url)->assertRedirect(route('login'));
++        $user = User::factory()->create();
++        $this->actingAs($user)->get($url)->assertForbidden();
++
++        $user->givePermissionTo('member-documents.view');
++        $this->get($url)->assertOk()->assertSee('Own NID file')->assertDontSee('Other member file');
++    }
++
++    public function test_upload_verify_edit_and_delete_a_document_with_history(): void
++    {
++        Storage::fake('uploads');
++        $admin = $this->admin();
++        $member = Member::factory()->create();
++        $file = UploadedFile::fake()->create('nid.pdf', 100, 'application/pdf');
++
++        $this->actingAs($admin)->post(route('admin.memberships.documents.store', $member->id), [
++            'document_type' => 'nid', 'title' => 'NID Card', 'description' => 'front and back', 'file' => $file,
++        ])->assertSessionHasNoErrors();
++
++        $document = MemberDocument::firstOrFail();
++        $this->assertSame($member->id, $document->member_id);
++        $this->assertSame('pending', $document->status);
++        Storage::disk('uploads')->assertExists(substr($document->file_path, 8));
++
++        $this->patch(route('admin.memberships.documents.status', [$member->id, $document->id]), ['status' => 'verified'])->assertSessionHasNoErrors();
++        $this->assertSame('verified', $document->fresh()->status);
++        $this->assertSame($admin->id, $document->fresh()->verified_by);
++
++        $this->put(route('admin.memberships.documents.update', [$member->id, $document->id]), ['document_type' => 'passport', 'title' => 'Passport copy'])->assertSessionHasNoErrors();
++        $this->assertSame('Passport copy', $document->fresh()->title);
++
++        $this->get(route('admin.memberships.documents', ['person' => $member->id, 'doc' => $document->id]))->assertOk()->assertSee('Passport copy');
++
++        $this->delete(route('admin.memberships.documents.destroy', [$member->id, $document->id]))->assertRedirect();
++        $this->assertDatabaseMissing('member_documents', ['id' => $document->id]);
++        Storage::disk('uploads')->assertMissing(substr($document->file_path, 8));
++        $this->assertSame(['deleted', 'updated', 'verified', 'uploaded'], MemberDocumentLog::latest('id')->pluck('action')->all());
++    }
++
++    public function test_upload_rejects_unsupported_files_and_other_members_documents_cannot_be_changed(): void
++    {
++        Storage::fake('uploads');
++        $admin = $this->admin();
++        $member = Member::factory()->create();
++        $other = Member::factory()->create();
++        $document = MemberDocument::create(['member_id' => $other->id, 'document_type' => 'nid', 'title' => 'Not yours', 'file_path' => 'uploads/member-documents/x.pdf', 'original_name' => 'x.pdf', 'file_size' => 1]);
++
++        $this->actingAs($admin)->post(route('admin.memberships.documents.store', $member->id), [
++            'document_type' => 'nid', 'title' => 'Bad file', 'file' => UploadedFile::fake()->create('virus.exe', 10),
++        ])->assertSessionHasErrors('file');
++        $this->assertDatabaseCount('member_documents', 1);
++
++        $this->delete(route('admin.memberships.documents.destroy', [$member->id, $document->id]))->assertNotFound();
++        $this->assertDatabaseHas('member_documents', ['id' => $document->id]);
++    }
++}
+-- 
+2.43.0
+
