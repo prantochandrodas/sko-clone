@@ -37,7 +37,15 @@
 <section class="md-panel">
     <div class="md-panel-heading">
         <h2>{{ $tab === 'renewal' ? ui('Renewal') : ui('Organization Membership List') }}</h2>
-        @include('admin.membership-design.exports')
+        <div class="md-actions">
+            <a class="md-button md-small md-green-text" href="{{ request()->fullUrlWithQuery(['format' => 'csv']) }}"><i class="fa-solid fa-file-excel"></i>{{ ui('Export CSV') }}</a>
+            @can('members.print')
+                <a class="md-button md-small" target="_blank" href="{{ route('admin.memberships.print', request()->except(['page', 'format'])) }}"><i class="fa-solid fa-print"></i>{{ ui('Print') }}</a>
+            @endcan
+            @can('members.pdf')
+                <a class="md-button md-small" href="{{ route('admin.memberships.pdf', request()->except(['page', 'format'])) }}"><i class="fa-regular fa-file-pdf"></i>{{ ui('Download PDF') }}</a>
+            @endcan
+        </div>
         @can('persons.view')
             <a class="md-button md-success" href="{{ route('admin.member.index') }}">+ {{ ui('Add membership') }}</a>
         @endcan
@@ -101,11 +109,12 @@
                         </td>
                         <td>
                             <div class="md-row-actions">
-                                <a class="md-icon-button" href="{{ route('admin.member.show', $member->id) }}" title="{{ ui('View') }}"><i class="fa-regular fa-eye"></i></a>
-                                <a class="md-icon-button" href="{{ route('admin.member.show', ['person' => $member->id, 'tab' => 'documents']) }}#profile-content" title="{{ ui('Documents') }}"><i class="fa-regular fa-folder"></i></a>
                                 @can('membership-applications.review')
-                                    <a class="md-icon-button" href="{{ route('admin.membership-applications.show', ['person' => $member->id, 'organization_id' => $membership->organization_id]) }}" title="{{ ui('Review') }}"><i class="fa-regular fa-clipboard"></i></a>
+                                    <a class="md-icon-button" href="{{ route('admin.membership-applications.show', ['person' => $member->id, 'organization_id' => $membership->organization_id]) }}" title="{{ ui('View') }}"><i class="fa-regular fa-eye"></i></a>
+                                @else
+                                    <a class="md-icon-button" href="{{ route('admin.member.show', $member->id) }}" title="{{ ui('View') }}"><i class="fa-regular fa-eye"></i></a>
                                 @endcan
+                                <a class="md-icon-button" href="{{ route('admin.member.show', ['person' => $member->id, 'tab' => 'documents']) }}#profile-content" title="{{ ui('Documents') }}"><i class="fa-regular fa-folder"></i></a>
                             </div>
                         </td>
                     </tr>

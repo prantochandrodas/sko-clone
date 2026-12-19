@@ -121,10 +121,10 @@
                                                 title="{{ ui('Edit Member') }}"><i class="fa-regular fa-pen-to-square"
                                                     aria-hidden="true"></i>{{ ui('Edit') }}</a>
                                         @endcan
-                                        <a class="md-button"
+                                        {{-- <a class="md-button"
                                             href="{{ route('admin.members.index', [...request()->except('view_member'), 'view_member' => $member->id]) }}"
                                             aria-haspopup="dialog" aria-controls="memberViewModal">
-                                            <i class="fa-regular fa-eye" aria-hidden="true"></i>{{ ui('View') }}</a>
+                                            <i class="fa-regular fa-eye" aria-hidden="true"></i>{{ ui('View') }}</a> --}}
                                         @canany(['persons.view', 'members.view'])
                                             <a class="md-button" href="{{ route('admin.member.show', $member->id) }}"
                                                 title="{{ ui('বিস্তারিত') }}"><i class="fa-regular fa-id-card"

@@ -28,7 +28,9 @@ jQuery(function ($) {
         row.remove();
         if (!rows.children().length) { addMembership(); }
     });
-
+    form.on('click', 'label.md-field', function (event) {
+        if ($(this).find('select').length) { event.preventDefault(); }
+    });
     function refresh(prefix, type, value) {
         const select = form.find('#member-' + prefix + type);
         if (!select.length) { return; }

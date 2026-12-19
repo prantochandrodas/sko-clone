@@ -317,6 +317,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
 
     Route::get('/member', [MemberController::class, 'directory'])->middleware('can:persons.view')->name('member.index');
     Route::get('/memberships', [MemberController::class, 'memberships'])->middleware('can:memberships.view')->name('memberships.index');
+    Route::get('/memberships/print', [MemberController::class, 'printMemberships'])->middleware(['can:memberships.view', 'can:members.print'])->name('memberships.print');
+    Route::get('/memberships/pdf', [MemberController::class, 'membershipsPdf'])->middleware(['can:memberships.view', 'can:members.pdf'])->name('memberships.pdf');
 
     foreach (MemberController::SCREENS as $screen => $definition) {
         if (in_array($screen, ['directory', 'memberships', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
