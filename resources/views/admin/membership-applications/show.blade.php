@@ -167,6 +167,54 @@
                 </section>
             </div>
             <aside class="md-stack">
+                <section class="md-panel" id="application-payment">
+                    <h2 class="ma-panel-heading"><i
+                            class="fa-solid fa-bangladeshi-taka-sign"></i>{{ ui('Payment') }}</h2>
+                    <dl class="ma-facts">
+                        <div>
+                            <dt>{{ ui('Amount') }}</dt>
+                            <dd>৳ {{ system_number($payment?->payableAmount() ?? \App\Models\MembershipPayment::defaultFee()) }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ ui('Payment status') }}</dt>
+                            <dd>
+                                @if ($payment)
+                                    @include('admin.membership-design.badge', ['state' => $payment->payment_status, 'kind' => 'payment'])
+                                @else
+                                    <span class="ma-muted">{{ ui('Not provided') }}</span>
+                                @endif
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>{{ ui('Payment method') }}</dt>
+                            <dd>{{ $payment?->payment_method ?: ui('Not provided') }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ ui('Transaction ID') }}</dt>
+                            <dd>{{ $payment?->transaction_id ?: ui('Not provided') }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ ui('Date') }}</dt>
+                            <dd>{{ $payment?->date ? system_date($payment->date) : ui('Not provided') }}</dd>
+                        </div>
+                    </dl>
+                    @error('payment')
+                        <small class="md-error" style="display:block;padding:0 12px 8px">{{ $message }}</small>
+                    @enderror
+                    @can('membership-payments.view')
+                        @can('membership-applications.decide')
+                            @if (! $payment || $payment->needsPayment())
+                                <div style="padding:0 12px 12px">
+                                    <button type="button" class="md-button md-success"
+                                        data-payment-open="payment-dialog-{{ $application->id }}">
+                                        <i class="fa-solid fa-bangladeshi-taka-sign" aria-hidden="true"></i>{{ ui('Pay') }}
+                                    </button>
+                                </div>
+                                @include('admin.members.profile.payment-dialog')
+                            @endif
+                        @endcan
+                    @endcan
+                </section>
                 <section class="md-panel ma-decision" id="application-decision">
                     <h2 class="ma-panel-heading"><i
                             class="fa-solid fa-shield-halved"></i>{{ ui('Verification & decision') }}</h2>
@@ -245,3 +293,18 @@
     </div>
     @include('admin.membership-applications.assets')
 @endsection
+{{-- Opens / closes the "Pay" popup --}}
+@push('scripts')
+    <script>
+        document.querySelectorAll('[data-payment-open]').forEach(function(button) {
+            button.addEventListener('click', function() {
+                document.getElementById(button.dataset.paymentOpen)?.showModal();
+            });
+        });
+        document.querySelectorAll('[data-payment-close]').forEach(function(button) {
+            button.addEventListener('click', function() {
+                button.closest('dialog')?.close();
+            });
+        });
+    </script>
+@endpush

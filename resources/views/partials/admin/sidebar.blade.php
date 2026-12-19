@@ -165,7 +165,7 @@
             @endcanany
         @endif
         @if (system_feature_enabled('membership'))
-            @php($menuScreens = collect(\App\Http\Controllers\Admin\MemberController::SCREENS)->only(['applications', 'application-review', 'payments', 'approval', 'membership-status']))
+            @php($menuScreens = collect(\App\Http\Controllers\Admin\MemberController::SCREENS)->only(['applications', 'payments', 'approval', 'membership-status']))
             @canany($menuScreens->pluck('permission')->all())
                 <button
                     class="side-link has-sub {{ request()->routeIs(['admin.membership-applications.*', 'admin.membership-payments.*', 'admin.memberships.status']) ? 'expanded selected' : '' }}"
