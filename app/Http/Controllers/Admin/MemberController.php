@@ -133,14 +133,7 @@ class MemberController extends Controller
      */
     public function memberships(Request $request): View|StreamedResponse
     {
-        $filters = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'organization_id' => ['nullable', 'integer'],
-            'member_type' => ['nullable', 'string', 'max:20'],
-            'status' => ['nullable', Rule::in(MembershipApplication::STATUSES)],
-            'tab' => ['nullable', Rule::in(['renewal', 'reports'])],
-            'format' => ['nullable', Rule::in(['csv'])],
-        ]);
+        $filters = $this->membershipFilters($request);
         $tab = $filters['tab'] ?? 'list';
 
         $query = $this->membershipQuery($filters, $tab)
@@ -191,6 +184,85 @@ class MemberController extends Controller
             'screens' => self::SCREENS,
             'selected' => ['id' => $rows?->first()?->member_id ?? Member::query()->value('id') ?? 0],
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function membershipFilters(Request $request): array
+    {
+        return $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'organization_id' => ['nullable', 'integer'],
+            'member_type' => ['nullable', 'string', 'max:20'],
+            'status' => ['nullable', Rule::in(MembershipApplication::STATUSES)],
+            'tab' => ['nullable', Rule::in(['renewal', 'reports'])],
+            'format' => ['nullable', Rule::in(['csv'])],
+        ]);
+    }
+
+    /** Print preview of the memberships list: same filters and tab as the page, all rows, same layout as the member list print. */
+    public function printMemberships(Request $request): View
+    {
+        return view('admin.members.print-memberships', $this->membershipReportData($request, false));
+    }
+
+    public function membershipsPdf(Request $request, MemberPdf $pdf): Response
+    {
+        $html = view('admin.members.print-memberships', $this->membershipReportData($request, true))->render();
+
+        return response($pdf->render($html), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="memberships.pdf"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function membershipReportData(Request $request, bool $pdf): array
+    {
+        $filters = $this->membershipFilters($request);
+        $tab = ($filters['tab'] ?? null) === 'renewal' ? 'renewal' : 'list';
+        $memberships = $this->membershipQuery($filters, $tab)
+            ->with(['member', 'organization'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+
+        return [
+            'memberships' => $memberships,
+            'payments' => $this->paymentsFor($memberships),
+            'tab' => $tab,
+            'today' => now()->toDateString(),
+            'single' => false,
+            'pdf' => $pdf,
+            'filterSummary' => $this->membershipFilterSummary($filters),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array<string, string>
+     */
+    private function membershipFilterSummary(array $filters): array
+    {
+        $summary = [];
+        if (! empty($filters['search'])) {
+            $summary['Search'] = $filters['search'];
+        }
+        if (! empty($filters['organization_id'])) {
+            $summary['Organization'] = Organization::query()->find((int) $filters['organization_id'])?->displayName() ?? ui('Not provided');
+        }
+        if (! empty($filters['member_type'])) {
+            $summary['Membership type'] = membership_type_name($filters['member_type']);
+        }
+        if (! empty($filters['status'])) {
+            $summary['Status'] = ui(ucfirst(str_replace('-', ' ', $filters['status'])));
+        }
+
+        return $summary;
     }
 
     /** All memberships the logged-in user is allowed to see (members and organizations are scoped by access). */
