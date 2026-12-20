@@ -1,5 +1,5 @@
 diff --git a/resources/views/frontend/index.blade.php b/resources/views/frontend/index.blade.php
-index 39e062e..efb5481 100644
+index 2fa094a..474ba53 100644
 --- a/resources/views/frontend/index.blade.php
 +++ b/resources/views/frontend/index.blade.php
 @@ -241,7 +241,11 @@
@@ -23,8 +23,8 @@ index 39e062e..efb5481 100644
 +                            <div class="{{ $campaign ? 'col-lg-5' : 'col-lg-12' }} {{ $heroLeaders ? 'd-xl-none' : '' }}">
                                  <div class="content-panel leadership-panel h-100">
                                      <div class="panel-heading">
-                                         <h2><i class="fa-solid fa-pen-nib"></i> {{ ui('Central leadership') }}</h2><a
-@@ -506,7 +510,7 @@ class="fa-solid fa-arrow-right"></i></a>
+                                         <h2>
+@@ -509,7 +513,7 @@ class="leader-card is-clickable">
                              </div>
                          @endif
                          @if ($campaign)
