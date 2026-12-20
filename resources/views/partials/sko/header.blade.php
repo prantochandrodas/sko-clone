@@ -157,10 +157,11 @@
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle {{ request()->routeIs('frontend.leadership', 'frontend.org-details', 'frontend.committee-directory', 'frontend.former-committees', 'frontend.central-instructions', 'frontend.central-instructions.show') ? 'active' : '' }}"
-                            href="#" data-bs-toggle="dropdown">{{ ui('সাংগঠন') }}</a>
+                            href="#" data-bs-toggle="dropdown">{{ ui('সংগঠন') }}</a>
 
                         <ul class="dropdown-menu sko-org-menu">
                             @forelse ($navOrganizations as $org)
+
                                 <li class="sko-dropend">
                                     <a class="dropdown-item sko-sub-toggle d-flex justify-content-between align-items-center"
                                         href="#">
@@ -170,23 +171,23 @@
 
                                     <ul class="sko-submenu">
                                         <li><a class="dropdown-item {{ request()->routeIs('frontend.leadership') ? 'active' : '' }}"
-                                                href="{{ route('frontend.leadership', ['organization' => $org->id]) }}">{{ ui('কেন্দ্রীয় নেতৃত্ব') }}</a>
+                                                href="{{ route('frontend.leadership', ['organization' => $org->slug]) }}">{{ ui('কেন্দ্রীয় নেতৃত্ব') }}</a>
                                         </li>
                                         {{-- <li><a class="dropdown-item {{ request()->routeIs('frontend.org-details') ? 'active' : '' }}"
                                                 href="{{ route('frontend.org-details') }}">{{ ui('সংগঠনের বিস্তারিত') }}</a>
                                         </li> --}}
                                         <li>
-                                            <a class="dropdown-item {{ request()->routeIs('frontend.org-details') && request()->route('organization')?->id === $org->id ? 'active' : '' }}"
-                                                href="{{ route('frontend.org-details', $org->id) }}">{{ ui('সংগঠনের বিস্তারিত') }}</a>
+                                            <a class="dropdown-item {{ request()->routeIs('frontend.org-details') && request()->route('organization') === $org->slug ? 'active' : '' }}"
+                                                href="{{ route('frontend.org-details', $org->slug) }}">{{ ui('সংগঠনের বিস্তারিত') }}</a>
                                         </li>
                                         <li><a class="dropdown-item {{ request()->routeIs('frontend.committee-directory') ? 'active' : '' }}"
-                                                href="{{ route('frontend.committee-directory', ['organization' => $org->id]) }}">{{ ui('অনুমোদিত কমিটির তালিকা') }}</a>
+                                                href="{{ route('frontend.committee-directory', ['organization' => $org->slug]) }}">{{ ui('অনুমোদিত কমিটির তালিকা') }}</a>
                                         </li>
                                         <li><a class="dropdown-item {{ request()->routeIs('frontend.former-committees') ? 'active' : '' }}"
-                                                href="{{ route('frontend.former-committees', ['organization' => $org->id]) }}">{{ ui('সাবেক ও মেয়াদোত্তীর্ণ কমিটি') }}</a>
+                                                href="{{ route('frontend.former-committees', ['organization' => $org->slug]) }}">{{ ui('সাবেক ও মেয়াদোত্তীর্ণ কমিটি') }}</a>
                                         </li>
                                         <li><a class="dropdown-item {{ request()->routeIs('frontend.central-instructions', 'frontend.central-instructions.show') ? 'active' : '' }}"
-                                                href="{{ route('frontend.central-instructions', ['organization' => $org->id]) }}">{{ ui('কেন্দ্রীয় নির্দেশনা') }}</a>
+                                                href="{{ route('frontend.central-instructions', ['organization' => $org->slug]) }}">{{ ui('কেন্দ্রীয় নির্দেশনা') }}</a>
                                         </li>
                                     </ul>
                                 </li>

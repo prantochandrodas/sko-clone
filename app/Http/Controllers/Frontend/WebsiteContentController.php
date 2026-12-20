@@ -15,12 +15,12 @@ class WebsiteContentController extends Controller
         $type = $request->route('content_type') ?? 'event';
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'organization' => ['nullable', 'integer'],
+            'organization' => ['nullable', 'string', 'max:100'],
         ]);
 
         $search = trim((string) ($validated['search'] ?? ''));
-        $organizationId = $type === 'leader' && isset($validated['organization'])
-            ? (int) $validated['organization']
+        $organizationSlug = $type === 'leader' && isset($validated['organization'])
+            ? $validated['organization']
             : null;
 
         $organizations = $type === 'leader'
@@ -32,9 +32,11 @@ class WebsiteContentController extends Controller
                 ->get()
             : collect();
 
-        $activeOrganization = $organizationId !== null
-            ? $organizations->firstWhere('id', $organizationId)
+        $activeOrganization = $organizationSlug !== null
+            ? $organizations->firstWhere('slug', $organizationSlug)
             : null;
+
+        abort_if($organizationSlug !== null && $activeOrganization === null, 404);
 
         $items = WebsiteItem::where('type', $type)
             ->where('is_active', true)
@@ -43,10 +45,11 @@ class WebsiteContentController extends Controller
                 ->orWhere('title_en', 'like', '%'.$search.'%')
                 ->orWhere('subtitle_bn', 'like', '%'.$search.'%')
                 ->orWhere('subtitle_en', 'like', '%'.$search.'%')))
-            ->when($type === 'leader' && $organizationId !== null, function ($query) use ($organizationId): void {
-                $query->where(function ($sub) use ($organizationId): void {
-                    $sub->where('settings->organization_id', $organizationId)
-                        ->orWhere('settings->organization_id', (string) $organizationId);
+            ->when($type === 'leader' && $activeOrganization !== null, function ($query) use ($activeOrganization, $organizationSlug): void {
+                $query->where(function ($organizationQuery) use ($activeOrganization, $organizationSlug): void {
+                    $organizationQuery->where('settings->organization_slug', $organizationSlug)
+                        ->orWhere('settings->organization_id', $activeOrganization->id)
+                        ->orWhere('settings->organization_id', (string) $activeOrganization->id);
                 });
             })
             ->when($type === 'event', fn ($query) => $query->orderByDesc('settings->date'))
@@ -60,7 +63,7 @@ class WebsiteContentController extends Controller
             'type',
             'search',
             'organizations',
-            'organizationId',
+            'organizationSlug',
             'activeOrganization',
         ));
     }

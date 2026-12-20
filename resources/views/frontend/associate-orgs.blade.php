@@ -109,7 +109,7 @@
                             <span><i class="fa-solid fa-users"></i> {{ ui('Members') }}: {{ system_number($organization->active_members_count) }}</span>
                             <span><i class="fa-solid fa-map-location-dot"></i> {{ ui('Committees') }}: {{ system_number($organization->district_units_count ?: $organization->active_units_count) }}</span>
                         </div>
-                        <a href="{{ route('frontend.org-details', $organization) }}" class="org-btn">
+                        <a href="{{ route('frontend.org-details', ['organization' => $organization->slug]) }}" class="org-btn">
                             {{ ui('View details') }} <i class="fa-solid fa-arrow-right"></i>
                         </a>
                     </div>

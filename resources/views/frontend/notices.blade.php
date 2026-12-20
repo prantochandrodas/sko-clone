@@ -99,7 +99,7 @@
                                         aria-label="{{ ui('সংগঠন') }}">
                                         <option value="">{{ ui('সংগঠন') }}</option>
                                         @foreach ($organizations as $organization)
-                                            <option value="{{ $organization->id }}" @selected($organizationId === $organization->id)>
+                                            <option value="{{ $organization->slug }}" @selected($activeOrganization?->id === $organization->id)>
                                                 {{ app()->getLocale() === 'en' ? ($organization->name_en ?: $organization->name_bn) : $organization->name_bn }}
                                             </option>
                                         @endforeach
@@ -238,7 +238,7 @@
                                     <input type="hidden" name="category" value="{{ $categoryId }}">
                                 @endif
                                 @if ($organizationId !== null)
-                                    <input type="hidden" name="organization" value="{{ $organizationId }}">
+                                    <input type="hidden" name="organization" value="{{ $activeOrganization?->slug }}">
                                 @endif
                                 @if ($status !== '')
                                     <input type="hidden" name="status" value="{{ $status }}">

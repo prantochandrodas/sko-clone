@@ -12,6 +12,7 @@ use App\Models\OrganizationObjective;
 use App\Models\OrganizationType;
 use App\Models\OrganizationUnit;
 use App\Models\WebsiteItem;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -89,7 +90,7 @@ class AssociateOrganizationController extends Controller
         ]);
     }
 
-    public function show(?Organization $organization = null): View
+    public function show(?Organization $organization = null): View|RedirectResponse
     {
 
         if ($organization !== null) {
@@ -103,6 +104,10 @@ class AssociateOrganizationController extends Controller
                 ->orderBy(app()->getLocale() === 'en' ? 'name_en' : 'name_bn')
                 ->orderBy('id')
                 ->first();
+
+            if ($organization !== null) {
+                return redirect()->route('frontend.org-details', ['organization' => $organization->slug], 301);
+            }
         }
         $sections = WebsiteItem::where('type', 'associate-orgs')
             ->where('is_active', true)

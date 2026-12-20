@@ -159,7 +159,7 @@
                                             onchange="this.form.submit()">
                                             <option value="">{{ ui('সব সংগঠন') }}</option>
                                             @foreach ($organizations as $organization)
-                                                <option value="{{ $organization->id }}" @selected($organizationId === $organization->id)>
+                                                <option value="{{ $organization->slug }}" @selected($activeOrganization?->id === $organization->id)>
                                                     {{ $organization->displayName() }}@if ($organization->acronym) ({{ $organization->acronym }}) @endif
                                                 </option>
                                             @endforeach

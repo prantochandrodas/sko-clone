@@ -10012,8 +10012,8 @@
         "en": "This transaction ID has already been used"
     },
     "Payment submitted for verification": {
-        "bn": "পেমেন্ট যাচাইয়ের জন্য জমা দেওয়া হয়েছে",
-        "en": "Payment submitted for verification"
+        "bn": "পেমেন্টের তথ্য যাচাইয়ের জন্য জমা দেওয়া হয়েছে।",
+        "en": "Payment submitted for verification."
     },
     "Paid from member profile (approved automatically)": {
         "bn": "সদস্যের প্রোফাইল থেকে পরিশোধ (স্বয়ংক্রিয়ভাবে অনুমোদিত)",
@@ -10279,8 +10279,12 @@
         "bn": "নথি অপেক্ষমাণ করা হয়েছে",
         "en": "Document marked as pending"
     },
-    "Load more": {
-        "bn": "আরও দেখুন",
-        "en": "Load more"
+    "ফি পরিশোধ": {
+        "bn": "ফি পরিশোধ",
+        "en": "ফি পরিশোধ"
+    },
+    "চেয়ারম্যান ও মহাসচিব": {
+        "bn": "চেয়ারম্যান ও মহাসচিব",
+        "en": "Chairman & Secretary General"
     }
 }

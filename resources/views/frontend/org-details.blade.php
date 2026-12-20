@@ -206,7 +206,7 @@
                                                 <p class="text-muted">{{ ui('No records found') }}</p>
                                             @endif
                                             <div class="text-center mt-3">
-                                                <a href="{{ route('frontend.leadership', ['organization' => $organization->id]) }}"
+                                                <a href="{{ route('frontend.leadership', ['organization' => $organization->slug]) }}"
                                                     class="btn-outline-blue">{{ ui('View all') }} <i
                                                         class="fa-solid fa-arrow-right"></i></a>
                                             </div>
@@ -252,10 +252,10 @@
                                         @endif
                                     </div>
                                     <div class="d-flex flex-wrap gap-2">
-                                        <a href="{{ route('frontend.committee-directory', ['organization' => $organization->id]) }}"
+                                        <a href="{{ route('frontend.committee-directory', ['organization' => $organization->slug]) }}"
                                             class="org-link-sm">{{ ui('অনুমোদিত কমিটির তালিকা') }} <i
                                                 class="fa-solid fa-arrow-right"></i></a>
-                                        <a href="{{ route('frontend.former-committees', ['organization' => $organization->id]) }}"
+                                        <a href="{{ route('frontend.former-committees', ['organization' => $organization->slug]) }}"
                                             class="org-link-sm">{{ ui('সাবেক ও মেয়াদোত্তীর্ণ কমিটি') }} <i
                                                 class="fa-solid fa-arrow-right"></i></a>
                                     </div>
@@ -428,19 +428,19 @@
                                     <i class="fa-solid fa-bolt text-primary"></i> {{ ui('Quick links') }}
                                 </div>
                                 <ul class="org-quick-links" data-no-translate>
-                                    <li><a href="{{ route('frontend.committee-directory', ['organization' => $organization->id]) }}"><i
+                                    <li><a href="{{ route('frontend.committee-directory', ['organization' => $organization->slug]) }}"><i
                                                 class="fa-solid fa-users-rectangle"></i> {{ ui('অনুমোদিত কমিটির তালিকা') }} <i
                                                 class="fa-solid fa-chevron-right ms-auto"></i></a></li>
-                                    <li><a href="{{ route('frontend.former-committees', ['organization' => $organization->id]) }}"><i
+                                    <li><a href="{{ route('frontend.former-committees', ['organization' => $organization->slug]) }}"><i
                                                 class="fa-solid fa-clock-rotate-left"></i> {{ ui('সাবেক ও মেয়াদোত্তীর্ণ কমিটি') }} <i
                                                 class="fa-solid fa-chevron-right ms-auto"></i></a></li>
-                                    <li><a href="{{ route('frontend.leadership', ['organization' => $organization->id]) }}"><i
+                                    <li><a href="{{ route('frontend.leadership', ['organization' => $organization->slug]) }}"><i
                                                 class="fa-solid fa-user-tie"></i> {{ ui('কেন্দ্রীয় নেতৃত্ব') }} <i
                                                 class="fa-solid fa-chevron-right ms-auto"></i></a></li>
-                                    <li><a href="{{ route('frontend.central-instructions', ['organization' => $organization->id]) }}"><i
+                                    <li><a href="{{ route('frontend.central-instructions', ['organization' => $organization->slug]) }}"><i
                                                 class="fa-solid fa-file-signature"></i> {{ ui('কেন্দ্রীয় নির্দেশনা') }} <i
                                                 class="fa-solid fa-chevron-right ms-auto"></i></a></li>
-                                    <li><a href="{{ route('frontend.notices', ['organization' => $organization->id]) }}"><i
+                                    <li><a href="{{ route('frontend.notices', ['organization' => $organization->slug]) }}"><i
                                                 class="fa-solid fa-bullhorn"></i> {{ ui('নোটিশ বোর্ড') }} <i
                                                 class="fa-solid fa-chevron-right ms-auto"></i></a></li>
                                     @forelse($quickLinks as $quickLink)

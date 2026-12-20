@@ -14,6 +14,13 @@
         <input type="hidden" name="per_page" value="{{ pagination_per_page() }}">
         <input type="search" name="search" value="{{ $search }}" maxlength="100" placeholder="{{ ui('Search') }}" aria-label="{{ ui('Search') }}">
 
+        <select name="organization_id" class="js-select2" aria-label="{{ ui('Organization') }}">
+            <option value="">{{ ui('All organizations') }}</option>
+            @foreach ($organizations as $organization)
+                <option value="{{ $organization->id }}" @selected((string) ($organizationId ?? '') === (string) $organization->id)>{{ $organization->displayName() }}</option>
+            @endforeach
+        </select>
+
         <select name="status" class="js-select2" aria-label="{{ ui('Status') }}">
             <option value="">{{ ui('All statuses') }}</option>
             <option value="active" @selected($status === 'active')>{{ ui('Active') }}</option>
@@ -37,6 +44,7 @@
                         <th>{{ ui('Preview') }}</th>
                         <th>{{ ui('Name (Bangla)') }}</th>
                         <th>{{ ui('Name (English)') }}</th>
+                        <th>{{ ui('Organization') }}</th>
                         <th>{{ ui('Publication date') }}</th>
                         <th>{{ ui('Status') }}</th>
                         <th>{{ ui('Actions') }}</th>
@@ -55,6 +63,7 @@
                             </td>
                             <td>{{ $item->title_bn }}</td>
                             <td>{{ $item->title_en }}</td>
+                            <td>{{ $item->organization?->displayName() ?? ui('Central SKO') }}</td>
                             <td>{{ system_date($item->published_date) }}</td>
                             <td>{{ ui($item->is_active ? 'Active' : 'Inactive') }}</td>
                             <td>
@@ -83,7 +92,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="design-empty">{{ ui('No records found') }}</td>
+                            <td colspan="8" class="design-empty">{{ ui('No records found') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

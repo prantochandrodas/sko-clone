@@ -134,7 +134,7 @@
                             </div>
                             <div class="side-card-body">
                                 <p>{{ $committee?->localized('description') ?: ($committee?->organization?->localizedDescription() ?: ui('বাংলাদেশের শিক্ষক ও কর্মচারীদের ঐক্য, অধিকার ও কল্যাণে কাজ করে যাচ্ছে।')) }}</p>
-                                <a href="{{ $committee?->organization ? route('frontend.org-details', $committee->organization) : route('frontend.about') }}" class="btn-outline-primary-custom mt-3">
+                                <a href="{{ $committee?->organization ? route('frontend.org-details', ['organization' => $committee->organization->slug]) : route('frontend.about') }}" class="btn-outline-primary-custom mt-3">
                                     {{ ui('সংগঠনের বিস্তারিত দেখুন') }} <i class="fa-solid fa-arrow-right"></i>
                                 </a>
                             </div>

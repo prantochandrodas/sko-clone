@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Helpers\UploadHelper;
 use App\Http\Controllers\Controller;
 use App\Models\News;
+use App\Models\Organization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,13 +15,15 @@ class NewsController extends Controller
     {
         $request->validate([
             'search' => 'nullable|string|max:100',
+            'organization_id' => 'nullable|integer|exists:organizations,id',
             'status' => 'nullable|in:active,inactive',
         ]);
 
         $search = $request->search;
+        $organizationId = $request->organization_id;
         $status = $request->status;
 
-        $query = News::query();
+        $query = News::with('organization');
 
         // Search by title
         if ($search) {
@@ -28,6 +31,10 @@ class NewsController extends Controller
                 $q->where('title_bn', 'like', '%'.$search.'%')
                     ->orWhere('title_en', 'like', '%'.$search.'%');
             });
+        }
+
+        if ($organizationId) {
+            $query->where('organization_id', $organizationId);
         }
 
         // Filter by status
@@ -43,17 +50,28 @@ class NewsController extends Controller
             ->paginate(pagination_per_page())
             ->withQueryString();
 
-        return view('admin.news.index', compact('newsList', 'search', 'status'));
+        $organizations = Organization::withoutGlobalScope('user-access')
+            ->where('status', 'active')
+            ->orderBy('name_bn')
+            ->get();
+
+        return view('admin.news.index', compact('newsList', 'organizations', 'search', 'organizationId', 'status'));
     }
 
     public function create()
     {
-        return view('admin.news.create');
+        $organizations = Organization::withoutGlobalScope('user-access')
+            ->where('status', 'active')
+            ->orderBy('name_bn')
+            ->get();
+
+        return view('admin.news.create', compact('organizations'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
+            'organization_id' => 'nullable|integer|exists:organizations,id',
             'title_bn' => 'required|string|max:255',
             'title_en' => 'required|string|max:255',
             'subtitle_bn' => 'nullable|string|max:1000',
@@ -67,6 +85,7 @@ class NewsController extends Controller
         ]);
 
         $data = [
+            'organization_id' => $request->organization_id ?: null,
             'title_bn' => $request->title_bn,
             'title_en' => $request->title_en,
             'subtitle_bn' => $request->subtitle_bn,
@@ -95,13 +114,18 @@ class NewsController extends Controller
     public function edit($id)
     {
         $news = News::findOrFail($id);
+        $organizations = Organization::withoutGlobalScope('user-access')
+            ->where('status', 'active')
+            ->orderBy('name_bn')
+            ->get();
 
-        return view('admin.news.edit', compact('news'));
+        return view('admin.news.edit', compact('news', 'organizations'));
     }
 
     public function update(Request $request, $id)
     {
         $request->validate([
+            'organization_id' => 'nullable|integer|exists:organizations,id',
             'title_bn' => 'required|string|max:255',
             'title_en' => 'required|string|max:255',
             'subtitle_bn' => 'nullable|string|max:1000',
@@ -120,6 +144,7 @@ class NewsController extends Controller
         $imageChanged = false;
 
         $data = [
+            'organization_id' => $request->organization_id ?: null,
             'title_bn' => $request->title_bn,
             'title_en' => $request->title_en,
             'subtitle_bn' => $request->subtitle_bn,
