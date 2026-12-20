@@ -209,11 +209,11 @@
             }
 
             /*
-             * Align the hero text with the logo in the header.
-             * The header container is centred on the whole screen (max 1500px), but the hero sits in the
-             * left column only, so on wide screens its text drifted away from the logo.
-             * --hero-text-left is measured from the logo by the script below; the calc() is the fallback.
-             */
+                             * Align the hero text with the logo in the header.
+                             * The header container is centred on the whole screen (max 1500px), but the hero sits in the
+                             * left column only, so on wide screens its text drifted away from the logo.
+                             * --hero-text-left is measured from the logo by the script below; the calc() is the fallback.
+                             */
             .home-hero.has-banner .hero-content {
                 max-width: none;
                 margin-left: 0;
@@ -263,7 +263,7 @@
 </aside>
 
 <script>
-    (function () {
+    (function() {
         var hero = document.querySelector('.home-hero.has-banner');
         var brand = document.querySelector('.navbar-brand');
         if (!hero || !brand) {

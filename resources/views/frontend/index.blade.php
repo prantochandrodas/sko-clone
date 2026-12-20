@@ -62,20 +62,28 @@
 
         .home-res-head h2 {
             display: flex;
-            align-items: center;
-            flex-wrap: wrap;
+            align-items: flex-start;
             gap: 10px;
             margin: 0;
-            font-size: 1.35rem;
+            font-size: clamp(1.05rem, 4.2vw, 1.35rem);
             font-weight: 800;
+            line-height: 1.4;
             color: #003399;
         }
 
         .home-res-head h2 i {
+            flex: 0 0 auto;
+            margin-top: .3em;
             color: #f59e0b;
         }
 
+        .home-res-title {
+            min-width: 0;
+        }
+
         .home-res-count {
+            display: inline-block;
+            vertical-align: middle;
             padding: 2px 11px;
             border-radius: 999px;
             background: #fef3c7;
@@ -312,21 +320,7 @@
                 </div>
             </div>
         </section>
-        @if ($eduResources->isNotEmpty())
-            <section class="home-res-section container px-lg-4" id="homeResources" aria-label="{{ ui('Important educational and related websites') }}">
-                <div class="home-res-head">
-                    <h2><i class="fa-solid fa-star" aria-hidden="true"></i> {{ ui('Important educational and related websites') }} <span class="home-res-count">{{ system_number($eduResourceTotal) }}</span></h2>
-                </div>
-                <div class="home-res-grid" id="homeResGrid" data-no-translate>
-                    @foreach ($eduResources as $resource)
-                        @include('partials.sko.edu-resource-card', ['resource' => $resource])
-                    @endforeach
-                </div>
-                <div class="home-res-more" id="homeResMore" @if ($eduResourceTotal <= $eduResources->count()) hidden @endif>
-                    <button type="button" id="homeResMoreBtn" data-url="{{ route('frontend.educational-resources.more') }}" data-offset="{{ $eduResources->count() }}">{{ ui('Load more') }}</button>
-                </div>
-            </section>
-        @endif
+
         @if ($shortcuts->isNotEmpty())
             <section class="quick-section container px-lg-4" data-no-translate>
                 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2 g-lg-3">
@@ -530,6 +524,26 @@
                 @endif
             </div>
         </section>
+        @if ($eduResources->isNotEmpty())
+            <section class="home-res-section container px-lg-4" id="homeResources"
+                aria-label="{{ ui('Important educational and related websites') }}">
+                <div class="home-res-head">
+                    <h2><i class="fa-solid fa-star" aria-hidden="true"></i><span
+                            class="home-res-title">{{ ui('Important educational and related websites') }} <span
+                                class="home-res-count">{{ system_number($eduResourceTotal) }}</span></span></h2>
+                </div>
+                <div class="home-res-grid" id="homeResGrid" data-no-translate>
+                    @foreach ($eduResources as $resource)
+                        @include('partials.sko.edu-resource-card', ['resource' => $resource])
+                    @endforeach
+                </div>
+                <div class="home-res-more" id="homeResMore" @if ($eduResourceTotal <= $eduResources->count()) hidden @endif>
+                    <button type="button" id="homeResMoreBtn"
+                        data-url="{{ route('frontend.educational-resources.more') }}"
+                        data-offset="{{ $eduResources->count() }}">{{ ui('Load more') }}</button>
+                </div>
+            </section>
+        @endif
     </main>
 
 
@@ -582,7 +596,10 @@
                 button.disabled = true;
                 try {
                     const response = await fetch(`${button.dataset.url}?offset=${button.dataset.offset}`, {
-                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
                     });
                     if (!response.ok) throw new Error('Request failed');
                     const data = await response.json();
