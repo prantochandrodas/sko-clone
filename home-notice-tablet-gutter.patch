@@ -1,0 +1,30 @@
+diff --git a/resources/views/partials/sko/home-notice-board.blade.php b/resources/views/partials/sko/home-notice-board.blade.php
+index e2eb679..2b4fc02 100644
+--- a/resources/views/partials/sko/home-notice-board.blade.php
++++ b/resources/views/partials/sko/home-notice-board.blade.php
+@@ -17,6 +17,25 @@
+             overflow: hidden;
+         }
+ 
++        /* below desktop: same side gutter as the .container sections (desktop layout untouched) */
++        @media (max-width: 575.98px) {
++            .home-notice {
++                margin-inline: 12px;
++            }
++        }
++
++        @media (min-width: 576px) and (max-width: 767.98px) {
++            .home-notice {
++                margin-inline: max(12px, calc((100% - 516px) / 2));
++            }
++        }
++
++        @media (min-width: 768px) and (max-width: 991.98px) {
++            .home-notice {
++                margin-inline: max(12px, calc((100% - 696px) / 2));
++            }
++        }
++
+         /* absolute, so a long list never makes the banner row taller */
+         .home-notice-inner {
+             position: absolute;
