@@ -322,13 +322,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::get('/memberships/pdf', [MemberController::class, 'membershipsPdf'])->middleware(['can:memberships.view', 'can:members.pdf'])->name('memberships.pdf');
     Route::get('/memberships/{person}/details', [MemberController::class, 'membershipDetails'])->whereNumber('person')->middleware('can:memberships.view')->name('memberships.show');
 
+    // Member Search & Verification (real data; the sample-data "verification" screen is skipped in the loop below)
+    Route::get('/member-verification', [MemberController::class, 'verification'])->middleware('can:memberships.verify')->name('memberships.verification');
+    Route::get('/member-verification/members', [MemberController::class, 'verificationMembers'])->middleware('can:memberships.verify')->name('memberships.verification.members');
+
     // Member Document Management (real data: the files saved with the member, no separate table)
     Route::get('/memberships/{person}/documents', [MemberController::class, 'documents'])->whereNumber('person')->middleware('can:member-documents.view')->name('memberships.documents');
     Route::get('/memberships/{person}/documents/download-all', [MemberDocumentManagementController::class, 'downloadAll'])->whereNumber('person')->middleware('can:member-documents.view')->name('memberships.documents.download-all');
     Route::get('/memberships/{person}/documents/{document}/download', [MemberDocumentManagementController::class, 'download'])->whereNumber('person')->whereIn('document', ['nid', 'photo'])->middleware('can:member-documents.view')->name('memberships.documents.download');
 
     foreach (MemberController::SCREENS as $screen => $definition) {
-        if (in_array($screen, ['directory', 'memberships', 'member-details', 'documents', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
+        if (in_array($screen, ['directory', 'memberships', 'member-details', 'documents', 'verification', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
             continue;
         }
         Route::get('/' . $definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:' . $definition['permission'])->name($definition['route']);

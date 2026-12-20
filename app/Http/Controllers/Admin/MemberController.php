@@ -18,6 +18,7 @@ use App\Models\Profession;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -600,6 +601,106 @@ class MemberController extends Controller
     public function documents(Request $request, $id): View|StreamedResponse
     {
         return $this->profilePage($request, $id, 'admin.members.documents', true);
+    }
+
+    /**
+     * Member Search & Verification: /admin/member-verification
+     * The filters (organization, membership type, status) narrow the member list of the select2 box.
+     * After a member is selected and "Search" is pressed (?member=ID) the real data of that member is shown.
+     */
+    public function verification(Request $request): View
+    {
+        $filters = $request->validate([
+            'member' => ['nullable', 'integer', 'min:1'],
+            'organization_id' => ['nullable', 'integer'],
+            'member_type' => ['nullable', 'string', 'max:20'],
+            'status' => ['nullable', Rule::in(MembershipApplication::STATUSES)],
+        ]);
+
+        $member = null;
+        $profile = [];
+        if (! empty($filters['member'])) {
+            $member = Member::with($this->profileRelations())->findOrFail($filters['member']);
+            $profile = $this->profileData($member);
+            $profile['verificationChecks'] = $this->verificationChecks($member, $profile['applications'], $profile['documents']);
+        }
+
+        return view('admin.members.verification', [
+            'filters' => $filters,
+            'member' => $member,
+            'organizationOptions' => Organization::query()->where('status', 'active')->orderBy('name_en')->get(),
+            'typeOptions' => app(MembershipTypes::class)->all(),
+            'statusOptions' => MembershipApplication::STATUSES,
+            'selectedMemberText' => $member ? $this->memberOptionText($member) : null,
+            ...$profile,
+        ]);
+    }
+
+    /** Options of the member select2 box (?q=text&page=1 plus the three filters). */
+    public function verificationMembers(Request $request): JsonResponse
+    {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'organization_id' => ['nullable', 'integer'],
+            'member_type' => ['nullable', 'string', 'max:20'],
+            'status' => ['nullable', Rule::in(MembershipApplication::STATUSES)],
+        ]);
+
+        $query = Member::query()->orderBy('name_en')->orderBy('id');
+
+        if (! empty($filters['organization_id']) || ! empty($filters['member_type']) || ! empty($filters['status'])) {
+            $query->whereIn('id', $this->membershipQuery($filters, 'list')->select('member_id'));
+        }
+
+        if (! empty($filters['q'])) {
+            $text = $filters['q'];
+            $query->where(function (Builder $names) use ($text): void {
+                foreach (['name_bn', 'name_en', 'member_code', 'phone', 'email', 'nid'] as $field) {
+                    $names->orWhere($field, 'like', '%'.$text.'%');
+                }
+            });
+        }
+
+        $members = $query->paginate(20, ['id', 'name_bn', 'name_en', 'member_code', 'phone']);
+
+        return response()->json([
+            'results' => $members->getCollection()->map(fn (Member $member): array => [
+                'id' => $member->id,
+                'text' => $this->memberOptionText($member),
+            ])->values(),
+            'pagination' => ['more' => $members->hasMorePages()],
+        ]);
+    }
+
+    /** "Name (Bangla) / Name (English) · Member code · Phone" for the select2 box. */
+    private function memberOptionText(Member $member): string
+    {
+        $name = $member->name_bn.($member->name_en ? ' / '.$member->name_en : '');
+
+        return trim($name.' · '.$member->member_code.($member->phone ? ' · '.$member->phone : ''), ' ·');
+    }
+
+    /**
+     * The "Verification summary" list: each check is either passed or not.
+     *
+     * @param  Collection<int, MembershipApplication>  $applications
+     * @param  array<string, array{label: string, path: ?string, icon: string}>  $documents
+     * @return list<array{label: string, ok: bool}>
+     */
+    private function verificationChecks(Member $member, Collection $applications, array $documents): array
+    {
+        $hasValidMembership = $applications->contains(
+            fn (MembershipApplication $application): bool => $application->application_status === 'approved'
+                && (! $application->expires_at || ! $application->expires_at->isPast())
+        );
+
+        return [
+            ['label' => 'Central profile', 'ok' => filled($member->name_bn) && filled($member->name_en) && filled($member->phone)],
+            ['label' => 'National ID', 'ok' => filled($member->nid)],
+            ['label' => 'Uploaded documents', 'ok' => collect($documents)->every(fn (array $document): bool => filled($document['path']))],
+            ['label' => 'Membership validity', 'ok' => $hasValidMembership],
+            ['label' => 'Organization information', 'ok' => $applications->isNotEmpty()],
+        ];
     }
 
     /** Loads the member and sends the profile data to the given view. */

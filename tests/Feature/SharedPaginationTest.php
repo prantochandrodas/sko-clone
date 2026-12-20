@@ -29,7 +29,6 @@ class SharedPaginationTest extends TestCase
     #[TestWith(['/admin/members', 'members'])]
     #[TestWith(['/admin/member', 'rows'])]
     #[TestWith(['/admin/memberships', 'rows'])]
-    #[TestWith(['/admin/member-verification', 'rows'])]
     #[TestWith(['/admin/membership-applications', 'rows'])]
     #[TestWith(['/admin/membership-payments', 'rows'])]
     #[TestWith(['/admin/membership-status', 'rows'])]
