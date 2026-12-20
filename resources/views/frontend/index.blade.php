@@ -49,6 +49,159 @@
             font-size: 1.5rem;
         }
 
+        .home-res-section {
+            padding: 6px 0 18px;
+        }
+
+        .home-res-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .home-res-head h2 {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #003399;
+        }
+
+        .home-res-head h2 i {
+            color: #f59e0b;
+        }
+
+        .home-res-count {
+            padding: 2px 11px;
+            border-radius: 999px;
+            background: #fef3c7;
+            color: #92400e;
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        .home-res-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        @media (min-width: 768px) {
+            .home-res-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 992px) {
+            .home-res-grid {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+        }
+
+        .home-res-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            height: 100%;
+            padding: 20px 12px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            background: #fff;
+            text-align: center;
+            text-decoration: none;
+            transition: transform .2s, box-shadow .2s, border-color .2s;
+        }
+
+        .home-res-card:hover {
+            transform: translateY(-3px);
+            border-color: #c7d7f5;
+            box-shadow: 0 18px 32px -20px rgba(0, 51, 153, .45);
+        }
+
+        .home-res-logo {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            margin-bottom: 6px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #eff6ff, #e0e7ff);
+            color: #003399;
+            font-size: 1.6rem;
+            box-shadow: inset 0 0 0 1px rgba(0, 51, 153, .08);
+        }
+
+        .home-res-logo img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            padding: 2px;
+            background: #fff;
+            object-fit: contain;
+        }
+
+        .home-res-card h4 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 2.8em;
+            margin: 0;
+            font-size: .92rem;
+            font-weight: 700;
+            line-height: 1.4;
+            color: #0f172a;
+        }
+
+        .home-res-url {
+            margin-top: auto;
+            padding: 3px 11px;
+            border-radius: 999px;
+            background: #e8f0fe;
+            color: #003399;
+            font-size: .75rem;
+            font-weight: 500;
+            word-break: break-all;
+        }
+
+        .home-res-more {
+            display: flex;
+            justify-content: center;
+            margin-top: 18px;
+        }
+
+        .home-res-more[hidden] {
+            display: none;
+        }
+
+        .home-res-more button {
+            padding: 9px 28px;
+            border: 1px solid #003399;
+            border-radius: 999px;
+            background: #fff;
+            color: #003399;
+            font-weight: 700;
+            transition: background .2s, color .2s;
+        }
+
+        .home-res-more button:hover:not(:disabled) {
+            background: #003399;
+            color: #fff;
+        }
+
+        .home-res-more button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
         @keyframes development-ticker-scroll {
             to {
                 transform: translateX(-50%);
@@ -159,6 +312,21 @@
                 </div>
             </div>
         </section>
+        @if ($eduResources->isNotEmpty())
+            <section class="home-res-section container px-lg-4" id="homeResources" aria-label="{{ ui('Important educational and related websites') }}">
+                <div class="home-res-head">
+                    <h2><i class="fa-solid fa-star" aria-hidden="true"></i> {{ ui('Important educational and related websites') }} <span class="home-res-count">{{ system_number($eduResourceTotal) }}</span></h2>
+                </div>
+                <div class="home-res-grid" id="homeResGrid" data-no-translate>
+                    @foreach ($eduResources as $resource)
+                        @include('partials.sko.edu-resource-card', ['resource' => $resource])
+                    @endforeach
+                </div>
+                <div class="home-res-more" id="homeResMore" @if ($eduResourceTotal <= $eduResources->count()) hidden @endif>
+                    <button type="button" id="homeResMoreBtn" data-url="{{ route('frontend.educational-resources.more') }}" data-offset="{{ $eduResources->count() }}">{{ ui('Load more') }}</button>
+                </div>
+            </section>
+        @endif
         @if ($shortcuts->isNotEmpty())
             <section class="quick-section container px-lg-4" data-no-translate>
                 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2 g-lg-3">
@@ -404,4 +572,29 @@
 @endsection
 
 @push('scripts')
+    <script>
+        (() => {
+            const button = document.getElementById('homeResMoreBtn');
+            const grid = document.getElementById('homeResGrid');
+            if (!button || !grid) return;
+
+            button.addEventListener('click', async () => {
+                button.disabled = true;
+                try {
+                    const response = await fetch(`${button.dataset.url}?offset=${button.dataset.offset}`, {
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    });
+                    if (!response.ok) throw new Error('Request failed');
+                    const data = await response.json();
+                    grid.insertAdjacentHTML('beforeend', data.html);
+                    button.dataset.offset = data.next_offset;
+                    if (!data.has_more) document.getElementById('homeResMore').hidden = true;
+                } catch (error) {
+                    console.error(error);
+                } finally {
+                    button.disabled = false;
+                }
+            });
+        })();
+    </script>
 @endpush

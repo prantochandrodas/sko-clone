@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\WebsiteItem;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -70,6 +71,23 @@ class EducationalResourceController extends Controller
             'search' => $search,
             'selectedCategory' => $selectedCategory,
             'selectedLevel' => $selectedLevel,
+        ]);
+    }
+
+    public function more(Request $request): JsonResponse
+    {
+        $data = $request->validate(['offset' => ['required', 'integer', 'min:0']]);
+        $limit = 10;
+        $offset = (int) $data['offset'];
+
+        $items = WebsiteItem::educationalResources()->skip($offset)->take($limit + 1)->get();
+        $hasMore = $items->count() > $limit;
+        $items = $items->take($limit);
+
+        return response()->json([
+            'html' => $items->map(fn (WebsiteItem $resource): string => view('partials.sko.edu-resource-card', ['resource' => $resource])->render())->implode(''),
+            'next_offset' => $offset + $items->count(),
+            'has_more' => $hasMore,
         ]);
     }
 }

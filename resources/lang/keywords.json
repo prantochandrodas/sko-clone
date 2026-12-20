@@ -10278,5 +10278,9 @@
     "Document marked as pending": {
         "bn": "নথি অপেক্ষমাণ করা হয়েছে",
         "en": "Document marked as pending"
+    },
+    "Load more": {
+        "bn": "আরও দেখুন",
+        "en": "Load more"
     }
 }

@@ -44,6 +44,15 @@ class WebsiteItem extends Model
 
     protected $fillable = ['type', 'title_bn', 'title_en', 'subtitle_bn', 'subtitle_en', 'image_path', 'icon', 'link', 'settings', 'sort_order', 'is_active'];
 
+    public function scopeEducationalResources($query)
+    {
+        return $query->where('type', 'edu-resources')
+            ->where('is_active', true)
+            ->where('settings->group', 'resource')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
     protected function casts(): array
     {
         return ['settings' => 'array', 'is_active' => 'boolean', 'sort_order' => 'integer'];
