@@ -1,0 +1,31 @@
+diff --git a/resources/views/admin/members/verification.blade.php b/resources/views/admin/members/verification.blade.php
+--- a/resources/views/admin/members/verification.blade.php
++++ b/resources/views/admin/members/verification.blade.php
+@@ -4,7 +4,7 @@
+     <link rel="stylesheet" href="{{ asset('assets/admin/organization.css') }}">
+     <link rel="stylesheet" href="{{ asset('assets/admin/membership-design.css') }}">
+     <style>
+-        .md-filters .vf-member { flex: 3 1 280px; min-width: 240px; }
++        .md-filters .vf-member { flex: 3 1 280px; min-width: 240px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+         .md-filters .vf-member .select2-container { width: 100% !important; }
+         .md-filters .vf-member .select2-selection--single { height: 37px; border: 1px solid #c9d7f9; border-radius: 6px; display: flex; align-items: center; }
+         .md-filters .vf-member .select2-selection__rendered { line-height: 35px; color: #152b5a; padding-left: 10px; }
+@@ -26,14 +26,16 @@
+         <section class="md-panel">
+             <h2><i class="fa-solid fa-magnifying-glass"></i>{{ ui('Search member') }}</h2>
+             <form method="GET" action="{{ route('admin.memberships.verification') }}" class="md-filters">
+-                <label class="vf-member">{{ ui('Member') }}
++                {{-- Not a <label>: a click inside a label is forwarded to the hidden <select> and opens the browser's own list --}}
++                <div class="vf-member">
++                    <span class="vf-caption">{{ ui('Member') }}</span>
+                     <select name="member" id="vf-member" aria-label="{{ ui('Member') }}">
+                         <option value=""></option>
+                         @if ($member)
+                             <option value="{{ $member->id }}" selected>{{ $selectedMemberText }}</option>
+                         @endif
+                     </select>
+-                </label>
++                </div>
+                 <label>{{ ui('Organization') }}
+                     <select name="organization_id" id="vf-organization">
+                         <option value="">{{ ui('All organizations') }}</option>
