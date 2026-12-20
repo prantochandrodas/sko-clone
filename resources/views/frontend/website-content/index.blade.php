@@ -31,7 +31,7 @@
                         aria-label="{{ ui('Organization') }}">
                         <option value="">{{ ui('All organizations') }}</option>
                         @foreach ($organizations as $organization)
-                            <option value="{{ $organization->id }}" @selected($organizationId === $organization->id)>
+                            <option value="{{ $organization->slug }}" @selected($organizationSlug === $organization->slug)>
                                 {{ $organization->displayName() }}@if ($organization->acronym) ({{ $organization->acronym }}) @endif
                             </option>
                         @endforeach

@@ -19,7 +19,7 @@
                             <a href="{{ route('home') }}"><i class="fa-solid fa-house"></i> {{ ui('হোম') }}</a>
                         </li>
                         <li class="breadcrumb-item">
-                            <a href="{{ $activeOrganization ? route('frontend.org-details', $activeOrganization) : route('frontend.associate-orgs') }}">
+                            <a href="{{ $activeOrganization ? route('frontend.org-details', ['organization' => $activeOrganization->slug]) : route('frontend.associate-orgs') }}">
                                 {{ $activeOrganization ? $activeOrganization->displayName() : ui('সংগঠন') }}
                             </a>
                         </li>
@@ -135,7 +135,7 @@
                                         onchange="this.form.submit()">
                                         <option value="">{{ ui('সব সংগঠন') }}</option>
                                         @foreach ($organizations as $organization)
-                                            <option value="{{ $organization->id }}" @selected($organizationId === $organization->id)>
+                                            <option value="{{ $organization->slug }}" @selected($activeOrganization?->id === $organization->id)>
                                                 {{ $organization->displayName() }}@if ($organization->acronym) ({{ $organization->acronym }}) @endif
                                             </option>
                                         @endforeach
@@ -220,7 +220,7 @@
                                                     <i class="fa-regular fa-eye"></i> {{ ui('বিস্তারিত') }}
                                                 </a>
                                                 @if ($committee->organization)
-                                                    <a href="{{ route('frontend.org-details', $committee->organization) }}"
+                                                    <a href="{{ route('frontend.org-details', ['organization' => $committee->organization->slug]) }}"
                                                         class="btn btn-outline-primary btn-sm">
                                                         <i class="fa-solid fa-sitemap"></i> {{ ui('সংগঠন') }}
                                                     </a>

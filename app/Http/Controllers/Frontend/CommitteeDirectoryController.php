@@ -20,7 +20,7 @@ class CommitteeDirectoryController extends Controller
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'type' => ['nullable', 'integer'],
-            'organization' => ['nullable', 'integer'],
+            'organization' => ['nullable', 'string', 'max:255'],
             'district' => ['nullable', 'integer'],
             'year' => ['nullable', 'integer', 'min:1900', 'max:2100'],
             'status' => ['nullable', Rule::in(array_keys(Committee::STATUSES))],
@@ -29,7 +29,14 @@ class CommitteeDirectoryController extends Controller
 
         $search = trim((string) ($validated['search'] ?? ''));
         $typeId = isset($validated['type']) ? (int) $validated['type'] : null;
-        $organizationId = isset($validated['organization']) ? (int) $validated['organization'] : null;
+        $activeOrganization = isset($validated['organization'])
+            ? Organization::withoutGlobalScope('user-access')
+                ->where('slug', $validated['organization'])
+                ->where('status', 'active')
+                ->where('show_on_website', true)
+                ->firstOrFail()
+            : null;
+        $organizationId = $activeOrganization?->id;
         $districtId = isset($validated['district']) ? (int) $validated['district'] : null;
         $year = isset($validated['year']) ? (int) $validated['year'] : null;
         $status = (string) ($validated['status'] ?? '');
@@ -51,10 +58,6 @@ class CommitteeDirectoryController extends Controller
             ->orderBy(app()->getLocale() === 'en' ? 'name_en' : 'name_bn')
             ->orderBy('id')
             ->get();
-
-        $activeOrganization = $organizationId !== null
-            ? $organizations->firstWhere('id', $organizationId)
-            : null;
 
         $districts = GeographicArea::withoutGlobalScope('user-access')
             ->where('type', 'district')
@@ -208,14 +211,21 @@ class CommitteeDirectoryController extends Controller
     {
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'organization' => ['nullable', 'integer'],
+            'organization' => ['nullable', 'string', 'max:255'],
             'type' => ['nullable', 'integer'],
             'district' => ['nullable', 'integer'],
             'status' => ['nullable', Rule::in(array_keys(Committee::STATUSES))],
         ]);
 
         $search = trim((string) ($validated['search'] ?? ''));
-        $organizationId = isset($validated['organization']) ? (int) $validated['organization'] : null;
+        $activeOrganization = isset($validated['organization'])
+            ? Organization::withoutGlobalScope('user-access')
+                ->where('slug', $validated['organization'])
+                ->where('status', 'active')
+                ->where('show_on_website', true)
+                ->firstOrFail()
+            : null;
+        $organizationId = $activeOrganization?->id;
         $typeId = isset($validated['type']) ? (int) $validated['type'] : null;
         $districtId = isset($validated['district']) ? (int) $validated['district'] : null;
         $status = (string) ($validated['status'] ?? '');
@@ -226,10 +236,6 @@ class CommitteeDirectoryController extends Controller
             ->orderBy(app()->getLocale() === 'en' ? 'name_en' : 'name_bn')
             ->orderBy('id')
             ->get();
-
-        $activeOrganization = $organizationId !== null
-            ? $organizations->firstWhere('id', $organizationId)
-            : null;
 
         $committeeTypes = CommitteeType::query()
             ->where('is_active', true)

@@ -79,7 +79,7 @@ class AppServiceProvider extends ServiceProvider
                 'navOrganizations' => Organization::where('status', 'active')
                     ->where('show_on_website', 1)
                     ->orderBy('id')
-                    ->get(['id', 'name_bn', 'name_en', 'acronym', 'code']),
+                    ->get(['id', 'name_bn', 'name_en', 'acronym', 'code', 'slug']),
 
                 'pratyusherAloLink' => PublicationsLink::orderBy('id')->value('link'),
             ]);
@@ -88,7 +88,7 @@ class AppServiceProvider extends ServiceProvider
             $login = $request->input('login');
             $identifier = is_string($login) ? Str::lower(trim($login)) : '';
 
-            return Limit::perMinute(5)->by(hash('sha256', $identifier . '|' . $request->ip()));
+            return Limit::perMinute(5)->by(hash('sha256', $identifier.'|'.$request->ip()));
         });
     }
 }

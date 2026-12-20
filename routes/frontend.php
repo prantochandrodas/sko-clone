@@ -57,7 +57,7 @@ Route::view('/news-details', 'frontend.news-details')->name('frontend.news-detai
 Route::get('/notices', [NoticeController::class, 'index'])->name('frontend.notices');
 Route::get('/notices/{notice}', [NoticeController::class, 'show'])->whereNumber('notice')->name('frontend.notices.show');
 Route::get('/oath', OathController::class)->name('frontend.oath');
-Route::get('/org-details/{organization?}', [AssociateOrganizationController::class, 'show'])->whereNumber('organization')->name('frontend.org-details');
+Route::get('/org-details/{organization:slug?}', [AssociateOrganizationController::class, 'show'])->name('frontend.org-details');
 Route::get('/org-structure', OrganizationStructureController::class)->name('frontend.org-structure');
 Route::get('/publications', [PublicationController::class, 'index'])->name('frontend.publications');
 Route::post('/publications/subscribe', [PublicationController::class, 'subscribe'])->middleware('throttle:5,1')->name('frontend.publications.subscribe');

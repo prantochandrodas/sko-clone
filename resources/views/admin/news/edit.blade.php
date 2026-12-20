@@ -172,6 +172,21 @@
 
                         <div class="website-card-body">
                             <div class="md-field">
+                                <label class="website-field-label" for="news-organization">{{ ui('Organization') }}</label>
+                                <select id="news-organization" name="organization_id" class="js-select2">
+                                    <option value="">{{ ui('Central SKO') }}</option>
+                                    @foreach ($organizations as $organization)
+                                        <option value="{{ $organization->id }}" @selected((string) old('organization_id', $news->organization_id) === (string) $organization->id)>
+                                            {{ $organization->displayName() }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('organization_id')
+                                    <small class="md-error">{{ $message }}</small>
+                                @enderror
+                            </div>
+
+                            <div class="md-field">
                                 <label class="website-field-label" for="news-status">{{ ui('Status') }}</label>
                                 <select id="news-status" name="is_active" class="js-select2">
                                     <option value="1" @selected((string) old('is_active', (int) $news->is_active) === '1')>{{ ui('Active') }}</option>

@@ -89,4 +89,19 @@ class WebsiteItem extends Model
 
         return $id !== null && $id !== '' ? (int) $id : null;
     }
+
+    public function leaderOrganizationSlug(): ?string
+    {
+        $slug = $this->settings['organization_slug'] ?? null;
+
+        if (is_string($slug) && $slug !== '') {
+            return $slug;
+        }
+
+        $organizationId = $this->leaderOrganizationId();
+
+        return $organizationId !== null
+            ? Organization::withoutGlobalScope('user-access')->whereKey($organizationId)->value('slug')
+            : null;
+    }
 }

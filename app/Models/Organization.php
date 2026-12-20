@@ -10,8 +10,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
-#[Fillable(['name_bn', 'name_en', 'acronym', 'code', 'type', 'established_at', 'registration_number', 'address', 'description_bn', 'description_en', 'email', 'phone', 'website', 'logo_path', 'status', 'show_on_website', 'settings', 'status_history'])]
+#[Fillable(['name_bn', 'name_en', 'acronym', 'code', 'slug', 'type', 'established_at', 'registration_number', 'address', 'description_bn', 'description_en', 'email', 'phone', 'website', 'logo_path', 'status', 'show_on_website', 'settings', 'status_history'])]
 class Organization extends Model
 {
     public const array STATUSES = ['active', 'pending', 'suspended', 'inactive', 'archived'];
@@ -27,6 +28,26 @@ class Organization extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (Organization $organization): void {
+            if (filled($organization->slug)) {
+                return;
+            }
+
+            $baseSlug = Str::slug($organization->name_en) ?: (Str::slug($organization->code) ?: 'organization');
+            $slug = $baseSlug;
+            $suffix = 2;
+
+            while (static::withoutGlobalScope('user-access')
+                ->where('slug', $slug)
+                ->when($organization->exists, fn (Builder $query) => $query->whereKeyNot($organization->getKey()))
+                ->exists()) {
+                $slug = $baseSlug.'-'.$suffix;
+                $suffix++;
+            }
+
+            $organization->slug = $slug;
+        });
+
         static::addGlobalScope('user-access', function (Builder $query): void {
             UserAccess::apply($query, auth()->user());
         });

@@ -1,13 +1,12 @@
 @extends('layouts.sko')
 
-@section('title', "SKO - শিক্ষক কর্মচারী ঐক্য জোট")
+@section('title', 'SKO - শিক্ষক কর্মচারী ঐক্য জোট')
 
 @push('styles')
-
 @endpush
 
 @section('content')
-<main class="container py-5">
+    <main class="container py-5">
         <div class="row g-4">
             <div class="col-lg-8 reveal">
                 <div class="card border-0 shadow-sm mb-4">
@@ -42,9 +41,13 @@
                     <div class="card-body p-4">
                         <h4 class="fw-bold text-primary mb-3">সদস্য হওয়ার যোগ্যতা</h4>
                         <ul class="list-unstyled">
-                            <li class="mb-2"><i data-lucide="check-circle" class="text-success me-2" style="width: 16px;"></i> বাংলাদেশের কোনো স্বীকৃত শিক্ষা প্রতিষ্ঠানের শিক্ষক বা কর্মচারী হতে হবে।</li>
-                            <li class="mb-2"><i data-lucide="check-circle" class="text-success me-2" style="width: 16px;"></i> নির্ধারিত সহযোগী সংগঠনের সদস্যপদ থাকতে হবে।</li>
-                            <li><i data-lucide="check-circle" class="text-success me-2" style="width: 16px;"></i> সংগঠনের গঠনতন্ত্র ও উদ্দেশ্যের প্রতি বিশ্বস্ত থাকতে হবে।</li>
+                            <li class="mb-2"><i data-lucide="check-circle" class="text-success me-2"
+                                    style="width: 16px;"></i> বাংলাদেশের কোনো স্বীকৃত শিক্ষা প্রতিষ্ঠানের শিক্ষক বা কর্মচারী
+                                হতে হবে।</li>
+                            <li class="mb-2"><i data-lucide="check-circle" class="text-success me-2"
+                                    style="width: 16px;"></i> নির্ধারিত সহযোগী সংগঠনের সদস্যপদ থাকতে হবে।</li>
+                            <li><i data-lucide="check-circle" class="text-success me-2" style="width: 16px;"></i> সংগঠনের
+                                গঠনতন্ত্র ও উদ্দেশ্যের প্রতি বিশ্বস্ত থাকতে হবে।</li>
                         </ul>
                     </div>
                 </div>
@@ -60,7 +63,8 @@
                             <li class="list-group-item">আবেদন যাচাই</li>
                             <li class="list-group-item">সদস্যপদ অনুমোদন ও স্মার্ট কার্ড</li>
                         </ol>
-                        <a href="{{ route('frontend.registration') }}" class="btn btn-sko-green w-100 mt-3">সদস্য নিবন্ধন করুন</a>
+                        <a href="{{ route('frontend.registration') }}" class="btn btn-sko-green w-100 mt-3">সদস্য নিবন্ধন
+                            করুন</a>
                     </div>
                 </div>
             </div>
@@ -69,5 +73,4 @@
 @endsection
 
 @push('scripts')
-
 @endpush

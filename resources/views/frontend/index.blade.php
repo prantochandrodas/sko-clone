@@ -454,7 +454,7 @@
 
         <section class="section-wrap services-section">
             <div class="container px-lg-4">
-                @if ($services->isNotEmpty())
+                {{-- @if ($services->isNotEmpty())
                     <div class="section-heading">
                         <h2><i class="fa-solid fa-users"></i> {{ ui('Member services') }}</h2><a
                             href="{{ route('frontend.member-services') }}"
@@ -470,35 +470,38 @@
                                         aria-hidden="true"></span></a></div>
                         @endforeach
                     </div>
-                @endif
+                @endif --}}
                 @if ($leaders->isNotEmpty() || $campaign)
                     <div class="row g-3 leadership-row">
                         @if ($leaders->isNotEmpty())
                             <div class="{{ $campaign ? 'col-lg-5' : 'col-lg-12' }}">
                                 <div class="content-panel leadership-panel h-100">
                                     <div class="panel-heading">
-                                        <h2><i class="fa-solid fa-pen-nib"></i> {{ ui('Central leadership') }}</h2><a
-                                            href="{{ route('frontend.leadership') }}"
-                                            class="view-link">{{ ui('View all') }} <i
-                                                class="fa-solid fa-arrow-right"></i></a>
+                                        <h2>
+                                            <i class="fa-solid fa-pen-nib"></i>
+                                            {{ ui('Chairman & Secretary General') }}
+                                        </h2>
+                                        {{-- <a href="{{ route('frontend.leadership') }}" class="view-link">
+                                            {{ ui('View all') }} <i class="fa-solid fa-arrow-right"></i>
+                                        </a> --}}
                                     </div>
+
                                     <div class="row g-3" data-no-translate>
                                         @foreach ($leaders as $leader)
                                             <div class="col-6">
-                                                <article class="leader-card is-clickable" role="button" tabindex="0"
-                                                    aria-haspopup="dialog" data-leader
-                                                    data-bio="{{ $leader->localizedSetting('body') }}"
-                                                    data-phone="{{ $leader->settings['phone'] ?? '' }}"
-                                                    data-email="{{ $leader->settings['email'] ?? '' }}">
+                                                <a href="{{ $leader->subtitle_en === 'Chairman' ? route('frontend.chairman') : route('frontend.secretary-general') }}"
+                                                    class="leader-card is-clickable">
+
                                                     <img src="{{ asset($leader->image_path) }}"
                                                         alt="{{ $leader->localized('title') }}" loading="lazy"
                                                         decoding="async">
+
                                                     <div>
                                                         <h3>{{ $leader->localized('title') }}</h3>
                                                         <p>{{ $leader->localized('subtitle') }}</p>
                                                         <small>{{ $leader->localizedSetting('organization') }}</small>
                                                     </div>
-                                                </article>
+                                                </a>
                                             </div>
                                         @endforeach
                                     </div>
