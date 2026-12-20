@@ -1,0 +1,389 @@
+diff --git a/app/Http/Controllers/Frontend/EducationalResourceController.php b/app/Http/Controllers/Frontend/EducationalResourceController.php
+index 5686bad..04703a4 100644
+--- a/app/Http/Controllers/Frontend/EducationalResourceController.php
++++ b/app/Http/Controllers/Frontend/EducationalResourceController.php
+@@ -4,6 +4,7 @@
+ 
+ use App\Http\Controllers\Controller;
+ use App\Models\WebsiteItem;
++use Illuminate\Http\JsonResponse;
+ use Illuminate\Http\Request;
+ use Illuminate\Validation\Rule;
+ use Illuminate\View\View;
+@@ -72,4 +73,21 @@ public function __invoke(Request $request): View
+             'selectedLevel' => $selectedLevel,
+         ]);
+     }
++
++    public function more(Request $request): JsonResponse
++    {
++        $data = $request->validate(['offset' => ['required', 'integer', 'min:0']]);
++        $limit = 10;
++        $offset = (int) $data['offset'];
++
++        $items = WebsiteItem::educationalResources()->skip($offset)->take($limit + 1)->get();
++        $hasMore = $items->count() > $limit;
++        $items = $items->take($limit);
++
++        return response()->json([
++            'html' => $items->map(fn (WebsiteItem $resource): string => view('partials.sko.edu-resource-card', ['resource' => $resource])->render())->implode(''),
++            'next_offset' => $offset + $items->count(),
++            'has_more' => $hasMore,
++        ]);
++    }
+ }
+diff --git a/app/Http/Controllers/Frontend/HomeController.php b/app/Http/Controllers/Frontend/HomeController.php
+index 0053240..3c7cabc 100644
+--- a/app/Http/Controllers/Frontend/HomeController.php
++++ b/app/Http/Controllers/Frontend/HomeController.php
+@@ -33,6 +33,9 @@ public function __invoke(): View
+         WebsiteStatistics::apply($statistics, $organizations->count());
+         $notices = Notice::published()
+             ->orderByDesc('published_date')->orderBy('sort_order')->orderByDesc('id')->limit(10)->get();
+-        return view('home', ['services' => $items->get('service', collect()), 'notices' => $notices, 'leaders' => $items->get('leader', collect())->take(2), 'campaign' => $items->get('campaign', collect())->first(), 'news' => $news, 'events' => $events, 'video' => $video, 'statistics' => $statistics, 'organizations' => $organizations, 'banners' => $items->get('banner', collect()), 'shortcuts' => $items->get('shortcut', collect())]);
++        $eduResourceTotal = WebsiteItem::educationalResources()->count();
++        $eduResources = WebsiteItem::educationalResources()->take(10)->get();
++
++        return view('home', ['eduResources' => $eduResources, 'eduResourceTotal' => $eduResourceTotal, 'services' => $items->get('service', collect()), 'notices' => $notices, 'leaders' => $items->get('leader', collect())->take(2), 'campaign' => $items->get('campaign', collect())->first(), 'news' => $news, 'events' => $events, 'video' => $video, 'statistics' => $statistics, 'organizations' => $organizations, 'banners' => $items->get('banner', collect()), 'shortcuts' => $items->get('shortcut', collect())]);
+     }
+ }
+diff --git a/app/Models/WebsiteItem.php b/app/Models/WebsiteItem.php
+index 6dafb51..0d9707b 100644
+--- a/app/Models/WebsiteItem.php
++++ b/app/Models/WebsiteItem.php
+@@ -44,6 +44,15 @@ class WebsiteItem extends Model
+ 
+     protected $fillable = ['type', 'title_bn', 'title_en', 'subtitle_bn', 'subtitle_en', 'image_path', 'icon', 'link', 'settings', 'sort_order', 'is_active'];
+ 
++    public function scopeEducationalResources($query)
++    {
++        return $query->where('type', 'edu-resources')
++            ->where('is_active', true)
++            ->where('settings->group', 'resource')
++            ->orderBy('sort_order')
++            ->orderBy('id');
++    }
++
+     protected function casts(): array
+     {
+         return ['settings' => 'array', 'is_active' => 'boolean', 'sort_order' => 'integer'];
+diff --git a/resources/lang/keywords.json b/resources/lang/keywords.json
+index 6dde2b1..b2b6e78 100644
+--- a/resources/lang/keywords.json
++++ b/resources/lang/keywords.json
+@@ -10278,5 +10278,9 @@
+     "Document marked as pending": {
+         "bn": "নথি অপেক্ষমাণ করা হয়েছে",
+         "en": "Document marked as pending"
++    },
++    "Load more": {
++        "bn": "আরও দেখুন",
++        "en": "Load more"
+     }
+ }
+diff --git a/resources/views/frontend/index.blade.php b/resources/views/frontend/index.blade.php
+index 312bda6..9ece57f 100644
+--- a/resources/views/frontend/index.blade.php
++++ b/resources/views/frontend/index.blade.php
+@@ -49,6 +49,159 @@
+             font-size: 1.5rem;
+         }
+ 
++        .home-res-section {
++            padding: 6px 0 18px;
++        }
++
++        .home-res-head {
++            display: flex;
++            align-items: center;
++            gap: 10px;
++            margin-bottom: 14px;
++        }
++
++        .home-res-head h2 {
++            display: flex;
++            align-items: center;
++            flex-wrap: wrap;
++            gap: 10px;
++            margin: 0;
++            font-size: 1.35rem;
++            font-weight: 800;
++            color: #003399;
++        }
++
++        .home-res-head h2 i {
++            color: #f59e0b;
++        }
++
++        .home-res-count {
++            padding: 2px 11px;
++            border-radius: 999px;
++            background: #fef3c7;
++            color: #92400e;
++            font-size: .8rem;
++            font-weight: 700;
++        }
++
++        .home-res-grid {
++            display: grid;
++            grid-template-columns: repeat(2, minmax(0, 1fr));
++            gap: 14px;
++        }
++
++        @media (min-width: 768px) {
++            .home-res-grid {
++                grid-template-columns: repeat(3, minmax(0, 1fr));
++            }
++        }
++
++        @media (min-width: 992px) {
++            .home-res-grid {
++                grid-template-columns: repeat(5, minmax(0, 1fr));
++            }
++        }
++
++        .home-res-card {
++            display: flex;
++            flex-direction: column;
++            align-items: center;
++            gap: 6px;
++            height: 100%;
++            padding: 20px 12px 14px;
++            border: 1px solid #e2e8f0;
++            border-radius: 16px;
++            background: #fff;
++            text-align: center;
++            text-decoration: none;
++            transition: transform .2s, box-shadow .2s, border-color .2s;
++        }
++
++        .home-res-card:hover {
++            transform: translateY(-3px);
++            border-color: #c7d7f5;
++            box-shadow: 0 18px 32px -20px rgba(0, 51, 153, .45);
++        }
++
++        .home-res-logo {
++            position: relative;
++            display: flex;
++            align-items: center;
++            justify-content: center;
++            width: 64px;
++            height: 64px;
++            margin-bottom: 6px;
++            border-radius: 16px;
++            overflow: hidden;
++            background: linear-gradient(135deg, #eff6ff, #e0e7ff);
++            color: #003399;
++            font-size: 1.6rem;
++            box-shadow: inset 0 0 0 1px rgba(0, 51, 153, .08);
++        }
++
++        .home-res-logo img {
++            position: absolute;
++            inset: 0;
++            width: 100%;
++            height: 100%;
++            padding: 2px;
++            background: #fff;
++            object-fit: contain;
++        }
++
++        .home-res-card h4 {
++            display: flex;
++            align-items: center;
++            justify-content: center;
++            min-height: 2.8em;
++            margin: 0;
++            font-size: .92rem;
++            font-weight: 700;
++            line-height: 1.4;
++            color: #0f172a;
++        }
++
++        .home-res-url {
++            margin-top: auto;
++            padding: 3px 11px;
++            border-radius: 999px;
++            background: #e8f0fe;
++            color: #003399;
++            font-size: .75rem;
++            font-weight: 500;
++            word-break: break-all;
++        }
++
++        .home-res-more {
++            display: flex;
++            justify-content: center;
++            margin-top: 18px;
++        }
++
++        .home-res-more[hidden] {
++            display: none;
++        }
++
++        .home-res-more button {
++            padding: 9px 28px;
++            border: 1px solid #003399;
++            border-radius: 999px;
++            background: #fff;
++            color: #003399;
++            font-weight: 700;
++            transition: background .2s, color .2s;
++        }
++
++        .home-res-more button:hover:not(:disabled) {
++            background: #003399;
++            color: #fff;
++        }
++
++        .home-res-more button:disabled {
++            opacity: .6;
++            cursor: wait;
++        }
++
+         @keyframes development-ticker-scroll {
+             to {
+                 transform: translateX(-50%);
+@@ -159,6 +312,21 @@ class="fa-solid fa-laptop-code"></i><strong>Website under development</strong></
+                 </div>
+             </div>
+         </section>
++        @if ($eduResources->isNotEmpty())
++            <section class="home-res-section container px-lg-4" id="homeResources" aria-label="{{ ui('Important educational and related websites') }}">
++                <div class="home-res-head">
++                    <h2><i class="fa-solid fa-star" aria-hidden="true"></i> {{ ui('Important educational and related websites') }} <span class="home-res-count">{{ system_number($eduResourceTotal) }}</span></h2>
++                </div>
++                <div class="home-res-grid" id="homeResGrid" data-no-translate>
++                    @foreach ($eduResources as $resource)
++                        @include('partials.sko.edu-resource-card', ['resource' => $resource])
++                    @endforeach
++                </div>
++                <div class="home-res-more" id="homeResMore" @if ($eduResourceTotal <= $eduResources->count()) hidden @endif>
++                    <button type="button" id="homeResMoreBtn" data-url="{{ route('frontend.educational-resources.more') }}" data-offset="{{ $eduResources->count() }}">{{ ui('Load more') }}</button>
++                </div>
++            </section>
++        @endif
+         @if ($shortcuts->isNotEmpty())
+             <section class="quick-section container px-lg-4" data-no-translate>
+                 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2 g-lg-3">
+@@ -404,4 +572,29 @@ class="fa-solid fa-xmark"></i></button>
+ @endsection
+ 
+ @push('scripts')
++    <script>
++        (() => {
++            const button = document.getElementById('homeResMoreBtn');
++            const grid = document.getElementById('homeResGrid');
++            if (!button || !grid) return;
++
++            button.addEventListener('click', async () => {
++                button.disabled = true;
++                try {
++                    const response = await fetch(`${button.dataset.url}?offset=${button.dataset.offset}`, {
++                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
++                    });
++                    if (!response.ok) throw new Error('Request failed');
++                    const data = await response.json();
++                    grid.insertAdjacentHTML('beforeend', data.html);
++                    button.dataset.offset = data.next_offset;
++                    if (!data.has_more) document.getElementById('homeResMore').hidden = true;
++                } catch (error) {
++                    console.error(error);
++                } finally {
++                    button.disabled = false;
++                }
++            });
++        })();
++    </script>
+ @endpush
+diff --git a/resources/views/partials/sko/edu-resource-card.blade.php b/resources/views/partials/sko/edu-resource-card.blade.php
+new file mode 100644
+index 0000000..7c0ecaf
+--- /dev/null
++++ b/resources/views/partials/sko/edu-resource-card.blade.php
+@@ -0,0 +1,17 @@
++@php
++    $isExternal = preg_match('~\Ahttps?://~i', (string) $resource->link) === 1;
++    $displayUrl = $isExternal ? (parse_url((string) $resource->link, PHP_URL_HOST) ?: $resource->link) : $resource->link;
++@endphp
++<div class="home-res-col">
++    <a href="{{ $resource->link ?: '#' }}" @if($isExternal) target="_blank" rel="noopener noreferrer" @endif class="home-res-card">
++        <span class="home-res-logo">
++            @if($resource->image_path)
++            <img src="{{ asset($resource->image_path) }}" alt="{{ $resource->localized('title') }}" loading="lazy" decoding="async">
++            @else
++            <i class="{{ $resource->iconClass('fa-landmark') }}"></i>
++            @endif
++        </span>
++        <h4>{{ $resource->localized('title') }}</h4>
++        @if($displayUrl)<span class="home-res-url">{{ preg_replace('/^www\./i', '', (string) $displayUrl) }}</span>@endif
++    </a>
++</div>
+diff --git a/routes/frontend.php b/routes/frontend.php
+index 325066a..9977f39 100644
+--- a/routes/frontend.php
++++ b/routes/frontend.php
+@@ -36,6 +36,7 @@
+ Route::redirect('/event-details', '/events')->name('frontend.event-details');
+ Route::get('/events', [EventController::class, 'index'])->name('frontend.events');
+ Route::get('/educational-resources', EducationalResourceController::class)->name('frontend.educational-resources');
++Route::get('/educational-resources/more', [EducationalResourceController::class, 'more'])->name('frontend.educational-resources.more');
+ 
+ Route::get('/former-committees', [CommitteeDirectoryController::class, 'former'])->name('frontend.former-committees');
+ Route::view('/guidelines', 'frontend.guidelines')->name('frontend.guidelines');
+diff --git a/tests/Feature/HomeEducationalResourcesTest.php b/tests/Feature/HomeEducationalResourcesTest.php
+new file mode 100644
+index 0000000..d3e4c02
+--- /dev/null
++++ b/tests/Feature/HomeEducationalResourcesTest.php
+@@ -0,0 +1,49 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Models\WebsiteItem;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use Tests\TestCase;
++
++class HomeEducationalResourcesTest extends TestCase
++{
++    use RefreshDatabase;
++
++    private function makeResources(int $count): void
++    {
++        foreach (range(1, $count) as $number) {
++            WebsiteItem::create([
++                'type' => 'edu-resources',
++                'title_bn' => "Resource {$number}",
++                'title_en' => "Resource {$number}",
++                'link' => "https://site{$number}.gov.bd",
++                'sort_order' => $number,
++                'is_active' => true,
++                'settings' => ['group' => 'resource'],
++            ]);
++        }
++    }
++
++    public function test_home_page_shows_first_ten_resources_with_load_more(): void
++    {
++        $this->makeResources(12);
++
++        $this->get(route('home'))
++            ->assertOk()
++            ->assertSee('site10.gov.bd')
++            ->assertDontSee('site11.gov.bd')
++            ->assertSee('homeResMoreBtn', false);
++    }
++
++    public function test_load_more_returns_next_resources(): void
++    {
++        $this->makeResources(12);
++
++        $this->getJson(route('frontend.educational-resources.more', ['offset' => 10]))
++            ->assertOk()
++            ->assertJsonPath('has_more', false)
++            ->assertJsonPath('next_offset', 12)
++            ->assertSee('site11.gov.bd', false);
++    }
++}

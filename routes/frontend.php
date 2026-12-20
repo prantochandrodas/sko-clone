@@ -36,6 +36,7 @@ Route::get('/contact', [ContactController::class, 'index'])->name('frontend.cont
 Route::redirect('/event-details', '/events')->name('frontend.event-details');
 Route::get('/events', [EventController::class, 'index'])->name('frontend.events');
 Route::get('/educational-resources', EducationalResourceController::class)->name('frontend.educational-resources');
+Route::get('/educational-resources/more', [EducationalResourceController::class, 'more'])->name('frontend.educational-resources.more');
 
 Route::get('/former-committees', [CommitteeDirectoryController::class, 'former'])->name('frontend.former-committees');
 Route::view('/guidelines', 'frontend.guidelines')->name('frontend.guidelines');

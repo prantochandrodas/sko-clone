@@ -33,6 +33,9 @@ class HomeController extends Controller
         WebsiteStatistics::apply($statistics, $organizations->count());
         $notices = Notice::published()
             ->orderByDesc('published_date')->orderBy('sort_order')->orderByDesc('id')->limit(10)->get();
-        return view('home', ['services' => $items->get('service', collect()), 'notices' => $notices, 'leaders' => $items->get('leader', collect())->take(2), 'campaign' => $items->get('campaign', collect())->first(), 'news' => $news, 'events' => $events, 'video' => $video, 'statistics' => $statistics, 'organizations' => $organizations, 'banners' => $items->get('banner', collect()), 'shortcuts' => $items->get('shortcut', collect())]);
+        $eduResourceTotal = WebsiteItem::educationalResources()->count();
+        $eduResources = WebsiteItem::educationalResources()->take(5)->get();
+
+        return view('home', ['eduResources' => $eduResources, 'eduResourceTotal' => $eduResourceTotal, 'services' => $items->get('service', collect()), 'notices' => $notices, 'leaders' => $items->get('leader', collect())->take(2), 'campaign' => $items->get('campaign', collect())->first(), 'news' => $news, 'events' => $events, 'video' => $video, 'statistics' => $statistics, 'organizations' => $organizations, 'banners' => $items->get('banner', collect()), 'shortcuts' => $items->get('shortcut', collect())]);
     }
 }
