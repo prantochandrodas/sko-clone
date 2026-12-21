@@ -690,11 +690,11 @@
 }
 
 .stat-box {
-    flex: 1 1 180px;
+    flex: 1 1 140px;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 20px;
+    padding: 10px 14px;
     border-right: 1px solid var(--org-border);
 }
 

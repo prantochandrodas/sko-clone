@@ -106,7 +106,7 @@ class PermissionSeeder extends Seeder
                         'create' => 'নতুন সদস্যপদ নির্দেশিকা ব্যানার তৈরি করা',
                         'edit' => 'সদস্যপদ নির্দেশিকা ব্যানার সম্পাদনা করা',
                         'delete' => 'সদস্যপদ নির্দেশিকা ব্যানার মুছে ফেলা',
-                    ]
+                    ],
                 ],
                 'verification-ways' => [
                     'যাচাইকরণ পদ্ধতি ব্যবস্থাপনা',
@@ -115,7 +115,7 @@ class PermissionSeeder extends Seeder
                         'create' => 'নতুন যাচাইকরণ পদ্ধতি তৈরি করা',
                         'edit' => 'যাচাইকরণ পদ্ধতি সম্পাদনা করা',
                         'delete' => 'যাচাইকরণ পদ্ধতি মুছে ফেলা',
-                    ]
+                    ],
                 ],
                 'verify-steps' => [
                     'সদস্য যাচাইয়ের ধাপসমূহ ব্যবস্থাপনা',
@@ -124,7 +124,7 @@ class PermissionSeeder extends Seeder
                         'create' => 'নতুন যাচাইয়ের ধাপ যুক্ত করা',
                         'edit' => 'যাচাইয়ের ধাপের তথ্য সংশোধন করা',
                         'delete' => 'যাচাইয়ের ধাপ মুছে ফেলা',
-                    ]
+                    ],
                 ],
                 'verification-importances' => [
                     'সদস্য যাচাইয়ের গুরুত্ব ব্যবস্থাপনা',
@@ -133,7 +133,7 @@ class PermissionSeeder extends Seeder
                         'create' => 'নতুন সদস্য যাচাইয়ের গুরুত্ব যুক্ত করা',
                         'edit' => 'সদস্য যাচাইয়ের গুরুত্বের তথ্য সংশোধন করা',
                         'delete' => 'সদস্য যাচাইয়ের গুরুত্ব মুছে ফেলা',
-                    ]
+                    ],
                 ],
                 'publication-banners' => [
                     'প্রকাশনা ব্যানার ব্যবস্থাপনা',
@@ -142,7 +142,7 @@ class PermissionSeeder extends Seeder
                         'create' => 'নতুন প্রকাশনা ব্যানার তৈরি করা',
                         'edit' => 'প্রকাশনা ব্যানার সম্পাদনা করা',
                         'delete' => 'প্রকাশনা ব্যানার মুছে ফেলা',
-                    ]
+                    ],
                 ],
                 'notice-banners' => [
                     'নোটিশ ব্যানার ব্যবস্থাপনা',
@@ -151,7 +151,7 @@ class PermissionSeeder extends Seeder
                         'create' => 'নতুন নোটিশ ব্যানার তৈরি করা',
                         'edit' => 'নোটিশ ব্যানার সম্পাদনা করা',
                         'delete' => 'নোটিশ ব্যানার মুছে ফেলা',
-                    ]
+                    ],
                 ],
                 'organization-banners' => [
                     'প্রতিষ্ঠান পরিচিতি ব্যানার ব্যবস্থাপনা',
@@ -160,7 +160,7 @@ class PermissionSeeder extends Seeder
                         'create' => 'নতুন প্রতিষ্ঠান পরিচিতি ব্যানার তৈরি করা',
                         'edit' => 'প্রতিষ্ঠান পরিচিতি ব্যানার সম্পাদনা করা',
                         'delete' => 'প্রতিষ্ঠান পরিচিতি ব্যানার মুছে ফেলা',
-                    ]
+                    ],
                 ],
                 'verify-member-banners' => [
                     'সদস্য যাচাইকরণ ব্যানার ব্যবস্থাপনা',
@@ -169,7 +169,7 @@ class PermissionSeeder extends Seeder
                         'create' => 'নতুন সদস্য যাচাইকরণ ব্যানার তৈরি করা',
                         'edit' => 'সদস্য যাচাইকরণ ব্যানার সম্পাদনা করা',
                         'delete' => 'সদস্য যাচাইকরণ ব্যানার মুছে ফেলা',
-                    ]
+                    ],
                 ],
                 'contacts' => [
                     'যোগাযোগ ব্যবস্থাপনা',
@@ -207,12 +207,31 @@ class PermissionSeeder extends Seeder
                         'delete' => 'কমিটির ধরন মুছে ফেলা',
                     ],
                 ],
+                'committee-levels' => [
+                    'সাংগঠনিক স্তর ব্যবস্থাপনা',
+                    [
+                        'view' => 'সাংগঠনিক স্তরের তালিকা দেখা',
+                        'create' => 'নতুন সাংগঠনিক স্তর তৈরি করা',
+                        'edit' => 'সাংগঠনিক স্তর সম্পাদনা করা',
+                        'delete' => 'সাংগঠনিক স্তর মুছে ফেলা',
+                    ],
+                ],
+                'committee-designations' => [
+                    'কমিটির পদবি ব্যবস্থাপনা',
+                    [
+                        'view' => 'কমিটির পদবির তালিকা দেখা',
+                        'create' => 'নতুন কমিটির পদবি তৈরি করা',
+                        'edit' => 'কমিটির পদবি সম্পাদনা করা',
+                        'delete' => 'কমিটির পদবি মুছে ফেলা',
+                    ],
+                ],
                 'committees' => [
                     'কমিটি ব্যবস্থাপনা',
                     [
                         'view' => 'কমিটির তালিকা দেখা',
                         'create' => 'নতুন কমিটি তৈরি করা',
                         'edit' => 'কমিটির তথ্য সম্পাদনা করা',
+                        'approve' => 'কমিটি অনুমোদন বা প্রত্যাখ্যান করা',
                         'delete' => 'কমিটি মুছে ফেলা',
                     ],
                 ],
@@ -307,7 +326,7 @@ class PermissionSeeder extends Seeder
             ] as $module => [$group, $actions]
         ) {
             foreach ($actions as $action => $label) {
-                $permissions[$module . '.' . $action] = ['group_name' => $group, 'name_bn' => $label, 'details_bn' => $label . ' এবং সংশ্লিষ্ট প্রশাসনিক কার্যক্রম পরিচালনার অনুমতি।'];
+                $permissions[$module.'.'.$action] = ['group_name' => $group, 'name_bn' => $label, 'details_bn' => $label.' এবং সংশ্লিষ্ট প্রশাসনিক কার্যক্রম পরিচালনার অনুমতি।'];
             }
         }
 
@@ -321,7 +340,7 @@ class PermissionSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $legacyPermissions = [
-            ...collect(['view', 'create', 'edit', 'delete'])->mapWithKeys(fn(string $action): array => ['profession-designations.' . $action => ['professions.' . $action, 'designations.' . $action]])->all(),
+            ...collect(['view', 'create', 'edit', 'delete'])->mapWithKeys(fn (string $action): array => ['profession-designations.'.$action => ['professions.'.$action, 'designations.'.$action]])->all(),
             'roles.manage' => ['roles.view', 'roles.create', 'roles.edit', 'roles.delete'],
             'permissions.manage' => ['permissions.view', 'permissions.edit', 'permissions.delete'],
         ];

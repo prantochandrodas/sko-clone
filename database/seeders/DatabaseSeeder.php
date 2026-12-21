@@ -76,7 +76,10 @@ class DatabaseSeeder extends Seeder
             OrganizationStatSeeder::class,
             OrganizationBannerSeeder::class,
             CommitteeTypeSeeder::class,
+            CommitteeLevelSeeder::class,
+            CommitteeDesignationSeeder::class,
             CommitteeSeeder::class,
+            CommitteeDetailsSeeder::class,
         ]);
     }
 }
