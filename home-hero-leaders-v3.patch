@@ -1,0 +1,166 @@
+diff --git a/resources/views/frontend/index.blade.php b/resources/views/frontend/index.blade.php
+index 2fa094a..474ba53 100644
+--- a/resources/views/frontend/index.blade.php
++++ b/resources/views/frontend/index.blade.php
+@@ -241,7 +241,11 @@
+ 
+ @section('content')
+     <main>
+-        <div class="home-hero {{ $banners->isNotEmpty() ? 'has-banner' : '' }}">
++        @php($heroLeaders = $banners->isNotEmpty() && $leaders->isNotEmpty())
++        <div class="home-hero {{ $banners->isNotEmpty() ? 'has-banner' : '' }} {{ $heroLeaders ? 'has-leaders' : '' }}">
++            @if ($heroLeaders)
++                @include('partials.sko.home-leaders')
++            @endif
+             @if ($banners->isNotEmpty())
+                 <section class="hero-section" data-no-translate>
+                     <div class="hero-photo">
+@@ -474,7 +478,7 @@ class="sc-sub">{{ $service->localized('subtitle') }}</span><span class="sc-go"
+                 @if ($leaders->isNotEmpty() || $campaign)
+                     <div class="row g-3 leadership-row">
+                         @if ($leaders->isNotEmpty())
+-                            <div class="{{ $campaign ? 'col-lg-5' : 'col-lg-12' }}">
++                            <div class="{{ $campaign ? 'col-lg-5' : 'col-lg-12' }} {{ $heroLeaders ? 'd-xl-none' : '' }}">
+                                 <div class="content-panel leadership-panel h-100">
+                                     <div class="panel-heading">
+                                         <h2>
+@@ -509,7 +513,7 @@ class="leader-card is-clickable">
+                             </div>
+                         @endif
+                         @if ($campaign)
+-                            <div class="{{ $leaders->isNotEmpty() ? 'col-lg-7' : 'col-lg-12' }}" data-no-translate>
++                            <div class="{{ $leaders->isNotEmpty() ? 'col-lg-7' : 'col-lg-12' }} {{ $heroLeaders ? 'col-xl-12' : '' }}" data-no-translate>
+                                 <a href="{{ $campaign->link }}" class="campaign-card" target="_blank"
+                                     rel="noopener noreferrer" aria-label="{{ $campaign->localized('title') }}">
+                                     <img src="{{ asset($campaign->image_path) }}"
+diff --git a/resources/views/partials/sko/home-leaders.blade.php b/resources/views/partials/sko/home-leaders.blade.php
+new file mode 100644
+index 0000000..0c5bdf5
+--- /dev/null
++++ b/resources/views/partials/sko/home-leaders.blade.php
+@@ -0,0 +1,112 @@
++{{-- Chairman & Secretary General: left column of the home hero (desktop >= 1200px only; smaller screens use the leadership panel lower on the page) --}}
++@push('styles')
++    <style>
++        .home-leaders {
++            display: none;
++        }
++
++        @media (min-width: 1200px) {
++            .home-hero.has-banner.has-leaders {
++                grid-template-columns: clamp(200px, 15vw, 250px) minmax(0, 1fr) clamp(280px, 24vw, 340px);
++            }
++
++            .home-leaders {
++                display: block;
++                position: relative;
++                margin: 8px;
++                min-height: 0;
++                border: 1px solid #dbe3ee;
++                border-radius: 8px;
++                background: #fff;
++                overflow: hidden;
++            }
++
++            /* absolute, so the cards never make the hero row taller */
++            .home-leaders-inner {
++                position: absolute;
++                inset: 0;
++                display: grid;
++                grid-template-rows: repeat(2, minmax(0, 1fr));
++                gap: 8px;
++                padding: 8px;
++            }
++
++            .home-leader {
++                display: flex;
++                flex-direction: column;
++                min-height: 0;
++                border-radius: 10px;
++                background: var(--color-gray-light, #f3f6fa);
++                overflow: hidden;
++                text-align: center;
++                cursor: pointer;
++                box-shadow: 0 2px 7px rgba(6, 45, 104, .08);
++                transition: transform .2s, box-shadow .2s;
++            }
++
++            .home-leader:hover,
++            .home-leader:focus-visible {
++                transform: translateY(-2px);
++                box-shadow: 0 8px 18px rgba(6, 45, 104, .16);
++            }
++
++            .home-leader img {
++                flex: 1 1 auto;
++                min-height: 0;
++                width: 100%;
++                object-fit: cover;
++                object-position: center 20%;
++                border-bottom: 3px solid var(--color-blue, #0754a5);
++                background: #eaf4ff;
++            }
++
++            .home-leader-info {
++                flex: 0 0 auto;
++                padding: 6px 6px 8px;
++            }
++
++            .home-leader-info h3 {
++                margin: 0;
++                font-size: 15px;
++                font-weight: 700;
++                line-height: 1.25;
++            }
++
++            .home-leader-info p {
++                margin: 1px 0 0;
++                font-size: 12px;
++                font-weight: 700;
++                color: var(--color-blue, #0754a5);
++            }
++
++            .home-leader-info small {
++                display: block;
++                font-size: 10px;
++                line-height: 1.3;
++            }
++
++            /* the slider is no longer at the far left, so no logo alignment indent */
++            .home-hero.has-banner.has-leaders .hero-content {
++                padding-left: 28px !important;
++            }
++        }
++    </style>
++@endpush
++
++<aside class="home-leaders" data-no-translate aria-label="{{ ui('Central leadership') }}">
++    <div class="home-leaders-inner">
++        @foreach ($leaders as $leader)
++            <article class="home-leader" role="button" tabindex="0" aria-haspopup="dialog" data-leader
++                data-bio="{{ $leader->localizedSetting('body') }}" data-phone="{{ $leader->settings['phone'] ?? '' }}"
++                data-email="{{ $leader->settings['email'] ?? '' }}">
++                <img src="{{ asset($leader->image_path) }}" alt="{{ $leader->localized('title') }}" loading="lazy"
++                    decoding="async">
++                <div class="home-leader-info">
++                    <h3>{{ $leader->localized('title') }}</h3>
++                    <p>{{ $leader->localized('subtitle') }}</p>
++                    <small>{{ $leader->localizedSetting('organization') }}</small>
++                </div>
++            </article>
++        @endforeach
++    </div>
++</aside>
+diff --git a/resources/views/partials/sko/home-notice-board.blade.php b/resources/views/partials/sko/home-notice-board.blade.php
+index a3aa7f9..ea636d9 100644
+--- a/resources/views/partials/sko/home-notice-board.blade.php
++++ b/resources/views/partials/sko/home-notice-board.blade.php
+@@ -178,7 +178,7 @@
+ 
+         @media (min-width: 992px) {
+             .home-hero.has-banner {
+-                grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 440px);
++                grid-template-columns: minmax(0, 1fr) clamp(280px, 24vw, 340px);
+             }
+ 
+             .has-banner .home-notice {

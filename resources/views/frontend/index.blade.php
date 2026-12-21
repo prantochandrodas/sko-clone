@@ -241,11 +241,7 @@
 
 @section('content')
     <main>
-        @php($heroLeaders = $banners->isNotEmpty() && $leaders->isNotEmpty())
-        <div class="home-hero {{ $banners->isNotEmpty() ? 'has-banner' : '' }} {{ $heroLeaders ? 'has-leaders' : '' }}">
-            @if ($heroLeaders)
-                @include('partials.sko.home-leaders')
-            @endif
+        <div class="home-hero {{ $banners->isNotEmpty() ? 'has-banner' : '' }}">
             @if ($banners->isNotEmpty())
                 <section class="hero-section" data-no-translate>
                     <div class="hero-photo">
@@ -478,7 +474,7 @@
                 @if ($leaders->isNotEmpty() || $campaign)
                     <div class="row g-3 leadership-row">
                         @if ($leaders->isNotEmpty())
-                            <div class="{{ $campaign ? 'col-lg-5' : 'col-lg-12' }} {{ $heroLeaders ? 'd-xl-none' : '' }}">
+                            <div class="{{ $campaign ? 'col-lg-5' : 'col-lg-12' }}">
                                 <div class="content-panel leadership-panel h-100">
                                     <div class="panel-heading">
                                         <h2>
@@ -513,7 +509,7 @@
                             </div>
                         @endif
                         @if ($campaign)
-                            <div class="{{ $leaders->isNotEmpty() ? 'col-lg-7' : 'col-lg-12' }} {{ $heroLeaders ? 'col-xl-12' : '' }}" data-no-translate>
+                            <div class="{{ $leaders->isNotEmpty() ? 'col-lg-7' : 'col-lg-12' }}" data-no-translate>
                                 <a href="{{ $campaign->link }}" class="campaign-card" target="_blank"
                                     rel="noopener noreferrer" aria-label="{{ $campaign->localized('title') }}">
                                     <img src="{{ asset($campaign->image_path) }}"
