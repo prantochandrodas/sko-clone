@@ -1,4 +1,4 @@
-{{-- Chairman & Secretary General: left column of the home hero (desktop >= 1200px only; the leadership panel lower on the page stays as it is) --}}
+{{-- Chairman & Secretary General: left column of the hero on desktop, above the notice board on smaller screens --}}
 @push('styles')
     <style>
         .home-leaders {
@@ -146,10 +146,106 @@
                 height: clamp(660px, 40vw, 780px) !important;
             }
         }
+
+        .home-leaders-title {
+            display: none;
+        }
+
+        /* mobile and tablet: banner, then Chairman & Secretary General, then notice board */
+        @media (max-width: 1199.98px) {
+            .home-hero.has-banner.has-leaders {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .has-leaders .hero-section {
+                order: 1;
+            }
+
+            .home-leaders {
+                display: block;
+                order: 2;
+                margin: 10px 12px 0;
+                padding: 12px;
+                border: 1px solid #dbe3ee;
+                border-radius: 8px;
+                background: #fff;
+            }
+
+            .home-hero.has-banner.has-leaders .home-notice {
+                order: 3;
+                min-height: 400px;
+                margin-top: 10px !important;
+            }
+
+            .home-leaders-title {
+                display: block;
+                margin: 0 0 10px;
+                color: #003399;
+                font-size: 18px;
+                font-weight: 800;
+            }
+
+            .home-leaders-inner {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .home-leader {
+                display: flex;
+                flex-direction: column;
+                border-radius: 10px;
+                background: var(--color-gray-light, #f3f6fa);
+                overflow: hidden;
+                text-align: center;
+                color: inherit;
+                text-decoration: none;
+            }
+
+            .home-leader img {
+                width: 100%;
+                aspect-ratio: 6 / 7;
+                object-fit: contain;
+                object-position: center bottom;
+                border-bottom: 3px solid var(--color-blue, #0754a5);
+                background: #f7f5ee;
+            }
+
+            .home-leader-info {
+                padding: 8px 6px 10px;
+            }
+
+            .home-leader-info h3 {
+                margin: 0;
+                font-size: 14px;
+                font-weight: 700;
+            }
+
+            .home-leader-info p {
+                margin: 2px 0;
+                font-size: 12px;
+                font-weight: 700;
+                color: var(--color-blue, #0754a5);
+            }
+
+            .home-leader-info small {
+                display: block;
+                font-size: 10px;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1199.98px) {
+            .home-leaders,
+            .home-hero.has-banner.has-leaders .home-notice {
+                margin-inline: max(12px, calc((100% - 696px) / 2));
+            }
+        }
     </style>
 @endpush
 
 <aside class="home-leaders" data-no-translate aria-label="{{ ui('Central leadership') }}">
+    <h2 class="home-leaders-title"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i>
+        {{ ui('Chairman & Secretary General') }}</h2>
     <div class="home-leaders-inner">
         @foreach ($leaders as $leader)
             <a class="home-leader"

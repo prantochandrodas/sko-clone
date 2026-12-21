@@ -475,8 +475,9 @@
                         @endforeach
                     </div>
                 @endif --}}
-                @if ($leaders->isNotEmpty() || $campaign)
+                @if ($campaign)
                     <div class="row g-3 leadership-row">
+                        {{-- Chairman & Secretary General: now shown in the home hero (partials/sko/home-leaders)
                         @if ($leaders->isNotEmpty())
                             <div class="{{ $campaign ? 'col-lg-5' : 'col-lg-12' }}">
                                 <div class="content-panel leadership-panel h-100">
@@ -485,9 +486,9 @@
                                             <i class="fa-solid fa-pen-nib"></i>
                                             {{ ui('Chairman & Secretary General') }}
                                         </h2>
-                                        {{-- <a href="{{ route('frontend.leadership') }}" class="view-link">
+                                         <a href="{{ route('frontend.leadership') }}" class="view-link">
                                             {{ ui('View all') }} <i class="fa-solid fa-arrow-right"></i>
-                                        </a> --}}
+                                        </a> 
                                     </div>
 
                                     <div class="row g-3" data-no-translate>
@@ -512,8 +513,9 @@
                                 </div>
                             </div>
                         @endif
+                        --}}
                         @if ($campaign)
-                            <div class="{{ $leaders->isNotEmpty() ? 'col-lg-7' : 'col-lg-12' }}" data-no-translate>
+                            <div class="col-lg-12" data-no-translate>
                                 <a href="{{ $campaign->link }}" class="campaign-card" target="_blank"
                                     rel="noopener noreferrer" aria-label="{{ $campaign->localized('title') }}">
                                     <img src="{{ asset($campaign->image_path) }}"
