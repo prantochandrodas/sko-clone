@@ -192,9 +192,8 @@
         @endif
 
         @if (system_feature_enabled('committee'))
-            @canany(['committees.view', 'committees.create', 'committee-types.view', 'committee-types.create',
-                'committee-types.edit', 'committee-types.delete'])
-                @php($committeeRoutes = ['admin.committee-types.*', 'admin.committees.*'])
+            @canany(['committees.view', 'committees.create', 'committee-types.view', 'committee-levels.view', 'committee-designations.view'])
+                @php($committeeRoutes = ['admin.committee-types.*', 'admin.committee-levels.*', 'admin.committee-designations.*', 'admin.committees.*'])
                 <button class="side-link has-sub {{ request()->routeIs($committeeRoutes) ? 'expanded selected' : '' }}"
                     data-target="committee" aria-controls="committee"
                     aria-expanded="{{ request()->routeIs($committeeRoutes) ? 'true' : 'false' }}"><i
@@ -202,16 +201,40 @@
                     {{ ui('কমিটি ব্যবস্থাপনা') }} <i class="fa-solid fa-chevron-down arrow"></i></button>
                 <div class="submenu {{ request()->routeIs($committeeRoutes) ? '' : 'hidden' }}" id="committee">
                     @can('committees.view')
-                        <a class="{{ request()->routeIs('admin.committees.*') ? 'active' : '' }}"
+                        <a class="{{ request()->routeIs(['admin.committees.index', 'admin.committees.show', 'admin.committees.edit']) ? 'active' : '' }}"
                             href="{{ route('admin.committees.index') }}"
-                            @if (request()->routeIs('admin.committees.*')) aria-current="page" @endif>{{ ui('Committee') }}</a>
+                            @if (request()->routeIs(['admin.committees.index', 'admin.committees.show', 'admin.committees.edit'])) aria-current="page" @endif>কমিটির তালিকা</a>
+                    @endcan
+                    @can('committees.create')
+                        <a class="{{ request()->routeIs('admin.committees.create') ? 'active' : '' }}"
+                            href="{{ route('admin.committees.create') }}"
+                            @if (request()->routeIs('admin.committees.create')) aria-current="page" @endif>নতুন কমিটি তৈরি</a>
+                    @endcan
+                    @can('committees.view')
+                        <a class="{{ request()->routeIs('admin.committees.approvals') ? 'active' : '' }}"
+                            href="{{ route('admin.committees.approvals') }}"
+                            @if (request()->routeIs('admin.committees.approvals')) aria-current="page" @endif>কমিটির অনুমোদন</a>
+                    @endcan
+                    @can('committees.view')
+                        <a class="{{ request()->routeIs('admin.committees.members.index') ? 'active' : '' }}"
+                            href="{{ route('admin.committees.members.index') }}"
+                            @if (request()->routeIs('admin.committees.members.index')) aria-current="page" @endif>কমিটির সদস্য তালিকা</a>
                     @endcan
                     @can('committee-types.view')
                         <a class="{{ request()->routeIs('admin.committee-types.*') ? 'active' : '' }}"
                             href="{{ route('admin.committee-types.index') }}"
                             @if (request()->routeIs('admin.committee-types.*')) aria-current="page" @endif>{{ ui('Committee types') }}</a>
                     @endcan
-                    {{-- পরে এখানে কমিটি তালিকা ইত্যাদি add korbe --}}
+                    @can('committee-levels.view')
+                        <a class="{{ request()->routeIs('admin.committee-levels.*') ? 'active' : '' }}"
+                            href="{{ route('admin.committee-levels.index') }}"
+                            @if (request()->routeIs('admin.committee-levels.*')) aria-current="page" @endif>সাংগঠনিক স্তর</a>
+                    @endcan
+                    @can('committee-designations.view')
+                        <a class="{{ request()->routeIs('admin.committee-designations.*') ? 'active' : '' }}"
+                            href="{{ route('admin.committee-designations.index') }}"
+                            @if (request()->routeIs('admin.committee-designations.*')) aria-current="page" @endif>কমিটির পদবি</a>
+                    @endcan
                 </div>
             @endcanany
         @endif

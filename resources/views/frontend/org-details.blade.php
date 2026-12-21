@@ -118,13 +118,13 @@
                             </div>
                         </div>
 
-                        {{-- Committee type অনুযায়ী dynamic --}}
-                        @foreach ($committeeTypes as $type)
+                        {{-- সাংগঠনিক স্তর অনুযায়ী dynamic --}}
+                        @foreach ($committeeLevels as $level)
                             <div class="stat-box">
-                                <div class="stat-icon"><i class="{{ $type->icon ?: 'fa-solid fa-sitemap' }}"></i></div>
+                                <div class="stat-icon"><i class="{{ $level->icon() }}"></i></div>
                                 <div class="stat-text">
-                                    <h3>{{ system_number((int) $type->committees_count) }}</h3>
-                                    <p>{{ $type->localizedName() }}</p>
+                                    <h3>{{ system_number((int) $level->committees_count) }}</h3>
+                                    <p>{{ $level->localizedName() }}</p>
                                 </div>
                             </div>
                         @endforeach

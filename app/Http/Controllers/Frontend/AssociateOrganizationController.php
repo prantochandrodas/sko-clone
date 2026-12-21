@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Committee;
-use App\Models\CommitteeType;
+use App\Models\CommitteeLevel;
 use App\Models\Member;
 use App\Models\Organization;
 use App\Models\OrganizationBanner;
@@ -131,19 +131,21 @@ class AssociateOrganizationController extends Controller
             $units = Committee::with('committeeType')
                 ->where('organization_id', $organization->id)
                 ->where('is_active', true)
+                ->approved()
                 ->orderBy('committee_type_id')
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->paginate(pagination_per_page())
                 ->withQueryString();
         }
-        $committeeTypes = CommitteeType::where('is_active', true)
+        $committeeLevels = CommitteeLevel::query()
+            ->where('is_active', true)
             ->withCount(['committees' => function ($query) use ($organization) {
                 $query->where('organization_id', $organization?->id)
-                    ->where('is_active', true);
+                    ->where('is_active', true)
+                    ->approved();
             }])
-            ->orderBy('sort_order')
-            ->orderBy('id')
+            ->ordered()
             ->get();
         $leaders = $organization
             ? WebsiteItem::where('type', 'leader')
@@ -188,7 +190,7 @@ class AssociateOrganizationController extends Controller
             'leaders' => $leaders,
             'events' => $events,
             'banner' => $banner,
-            'committeeTypes' => $committeeTypes,
+            'committeeLevels' => $committeeLevels,
         ]);
     }
 }

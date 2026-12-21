@@ -4,14 +4,17 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Committee;
+use App\Models\CommitteeDocument;
 use App\Models\CommitteeType;
 use App\Models\GeographicArea;
 use App\Models\Organization;
 use App\Models\WebsiteItem;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CommitteeDirectoryController extends Controller
 {
@@ -47,6 +50,7 @@ class CommitteeDirectoryController extends Controller
             ->withCount([
                 'committees' => fn (Builder $query) => $query
                     ->where('is_active', true)
+                    ->approved()
                     ->when($organizationId !== null, fn (Builder $sub) => $sub->where('organization_id', $organizationId)),
             ])
             ->ordered()
@@ -68,14 +72,15 @@ class CommitteeDirectoryController extends Controller
 
         $allActive = Committee::query()
             ->where('is_active', true)
+            ->approved()
             ->when($organizationId !== null, fn (Builder $query) => $query->where('organization_id', $organizationId))
             ->get(['id', 'committee_status', 'start_date', 'end_date']);
 
         $totalCommitteesCount = $allActive->count();
         $overallStatusCounts = [
-            'current' => $allActive->where('committee_status', 'current')->count(),
-            'former' => $allActive->where('committee_status', 'former')->count(),
-            'expired' => $allActive->where('committee_status', 'expired')->count(),
+            'current' => $allActive->filter(fn (Committee $c): bool => $c->effectiveStatus() === 'current')->count(),
+            'former' => $allActive->filter(fn (Committee $c): bool => $c->effectiveStatus() === 'former')->count(),
+            'expired' => $allActive->filter(fn (Committee $c): bool => $c->effectiveStatus() === 'expired')->count(),
         ];
 
         $years = $allActive
@@ -96,6 +101,7 @@ class CommitteeDirectoryController extends Controller
 
         $filteredBaseQuery = Committee::query()
             ->where('is_active', true)
+            ->approved()
             ->with(['organization', 'committeeType', 'division', 'district']);
 
         if ($typeId !== null) {
@@ -137,26 +143,21 @@ class CommitteeDirectoryController extends Controller
             });
         }
 
-        $filteredStatusCounts = (clone $filteredBaseQuery)
-            ->selectRaw('committee_status, count(*) as total')
-            ->groupBy('committee_status')
-            ->pluck('total', 'committee_status');
-
         $tabCounts = [
-            'all' => (int) $filteredStatusCounts->sum(),
-            'current' => (int) $filteredStatusCounts->get('current', 0),
-            'former' => (int) $filteredStatusCounts->get('former', 0),
-            'expired' => (int) $filteredStatusCounts->get('expired', 0),
+            'all' => (clone $filteredBaseQuery)->count(),
+            'current' => (clone $filteredBaseQuery)->withEffectiveStatus('current')->count(),
+            'former' => (clone $filteredBaseQuery)->withEffectiveStatus('former')->count(),
+            'expired' => (clone $filteredBaseQuery)->withEffectiveStatus('expired')->count(),
         ];
 
         $query = clone $filteredBaseQuery;
 
         if ($status !== '') {
-            $query->where('committee_status', $status);
+            $query->withEffectiveStatus($status);
         } elseif ($scope === 'current') {
-            $query->where('committee_status', 'current');
+            $query->withEffectiveStatus('current');
         } elseif ($scope === 'former_expired') {
-            $query->whereIn('committee_status', ['former', 'expired']);
+            $query->formerOrExpired();
         }
 
         $committees = $query->ordered()
@@ -193,18 +194,73 @@ class CommitteeDirectoryController extends Controller
 
     public function show(?Committee $committee = null): View
     {
+        $relations = [
+            'organization',
+            'committeeType',
+            'committeeLevel',
+            'division',
+            'district',
+            'upazila',
+            'metropolitan',
+            'committeeMembers' => fn ($query) => $query
+                ->where('status', 'active')
+                ->with(['designation', 'member'])
+                ->orderBy('sort_order')
+                ->orderBy('id'),
+            'documents' => fn ($query) => $query->latest(),
+        ];
+
         if ($committee !== null) {
-            abort_unless($committee->is_active, 404);
-            $committee->load(['organization', 'committeeType', 'division', 'district']);
+            abort_unless($committee->is_active && $committee->isApproved(), 404);
+            $committee->load($relations);
         } else {
             $committee = Committee::query()
                 ->where('is_active', true)
-                ->with(['organization', 'committeeType', 'division', 'district'])
+                ->approved()
+                ->with($relations)
                 ->ordered()
                 ->first();
         }
 
-        return view('frontend.committee-details', compact('committee'));
+        $activeMembers = $committee?->committeeMembers ?? collect();
+        $topLeaders = $activeMembers->where('is_top_leader', true)->values();
+        if ($topLeaders->isEmpty()) {
+            $topLeaders = $activeMembers->filter(fn ($m): bool => $m->designation?->category === 'primary')->values();
+        }
+        $topLeaders = $topLeaders->isNotEmpty()
+            ? $topLeaders->take(4)->values()
+            : $activeMembers->take(2)->values();
+
+        $designations = $activeMembers
+            ->map(fn ($member): string => $member->displayDesignation())
+            ->filter()
+            ->unique()
+            ->values();
+
+        $documents = $committee?->documents ?? collect();
+        $contact = $committee ? $committee->resolvedContact() : ['address' => null, 'phone' => null, 'email' => null, 'website' => null];
+
+        return view('frontend.committee-details', compact(
+            'committee',
+            'activeMembers',
+            'topLeaders',
+            'designations',
+            'documents',
+            'contact',
+        ));
+    }
+
+    public function downloadDocument(Committee $committee, CommitteeDocument $document): BinaryFileResponse
+    {
+        abort_unless($committee->is_active && $committee->isApproved() && $document->committee_id === $committee->id, 404);
+
+        $relativePath = ltrim(preg_replace('#^uploads/#', '', (string) $document->file_path), '/');
+        abort_unless($relativePath !== '' && ! str_contains($relativePath, '..') && Storage::disk('uploads')->exists($relativePath), 404);
+
+        return response()->download(
+            Storage::disk('uploads')->path($relativePath),
+            $document->original_name ?: basename($relativePath)
+        );
     }
 
     public function former(Request $request): View
@@ -251,19 +307,21 @@ class CommitteeDirectoryController extends Controller
 
         $scopedAll = Committee::query()
             ->where('is_active', true)
+            ->approved()
             ->when($organizationId !== null, fn (Builder $query) => $query->where('organization_id', $organizationId))
-            ->get(['id', 'committee_status']);
+            ->get(['id', 'committee_status', 'end_date']);
 
         $statusCounts = [
             'all' => $scopedAll->count(),
-            'current' => $scopedAll->where('committee_status', 'current')->count(),
-            'former' => $scopedAll->where('committee_status', 'former')->count(),
-            'expired' => $scopedAll->where('committee_status', 'expired')->count(),
-            'former_expired' => $scopedAll->whereIn('committee_status', ['former', 'expired'])->count(),
+            'current' => $scopedAll->filter(fn (Committee $c): bool => $c->effectiveStatus() === 'current')->count(),
+            'former' => $scopedAll->filter(fn (Committee $c): bool => $c->effectiveStatus() === 'former')->count(),
+            'expired' => $scopedAll->filter(fn (Committee $c): bool => $c->effectiveStatus() === 'expired')->count(),
+            'former_expired' => $scopedAll->filter(fn (Committee $c): bool => in_array($c->effectiveStatus(), ['former', 'expired'], true))->count(),
         ];
 
         $query = Committee::query()
             ->where('is_active', true)
+            ->approved()
             ->with(['organization', 'committeeType', 'division', 'district'])
             ->when($organizationId !== null, fn (Builder $query) => $query->where('organization_id', $organizationId))
             ->when($typeId !== null, fn (Builder $query) => $query->where('committee_type_id', $typeId))
@@ -288,9 +346,9 @@ class CommitteeDirectoryController extends Controller
             });
 
         if ($status !== '') {
-            $query->where('committee_status', $status);
+            $query->withEffectiveStatus($status);
         } else {
-            $query->whereIn('committee_status', ['former', 'expired']);
+            $query->formerOrExpired();
         }
 
         $committees = $query->ordered()

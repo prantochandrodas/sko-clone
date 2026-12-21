@@ -29,6 +29,7 @@ Route::get('/central-instructions', [CentralInstructionController::class, 'index
 Route::get('/central-instructions/{centralInstruction}', [CentralInstructionController::class, 'show'])->whereNumber('centralInstruction')->name('frontend.central-instructions.show');
 Route::get('/chairman', ChairmanController::class)->name('frontend.chairman');
 Route::get('/committee-details/{committee?}', [CommitteeDirectoryController::class, 'show'])->whereNumber('committee')->name('frontend.committee-details');
+Route::get('/committee-details/{committee}/documents/{document}/download', [CommitteeDirectoryController::class, 'downloadDocument'])->whereNumber(['committee', 'document'])->name('frontend.committee-documents.download');
 Route::get('/committee-directory', [CommitteeDirectoryController::class, 'index'])->name('frontend.committee-directory');
 Route::get('/constitution', ConstitutionController::class)->name('frontend.constitution');
 Route::get('/contact', [ContactController::class, 'index'])->name('frontend.contact');
