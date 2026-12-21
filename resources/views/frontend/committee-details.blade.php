@@ -122,9 +122,7 @@
                             @forelse ($topLeaders as $leader)
                                 @php
                                     $leaderPhoto = $leader->photoUrl();
-                                    $leaderFallbackImg = $loop->first
-                                        ? asset('assets/frontend/sko/assets/images/leaders/leader-01.jpg')
-                                        : asset('assets/frontend/sko/assets/images/leaders/leader-02.jpg');
+                                    $leaderFallbackImg = $loop->first ? asset('user.png') : asset('user.png');
                                 @endphp
                                 <div class="col-md-6">
                                     <article class="cd-leader {{ $loop->even ? 'is-green' : '' }}">
