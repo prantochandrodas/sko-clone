@@ -1,4 +1,4 @@
-{{-- Chairman & Secretary General: left column of the home hero (desktop >= 1200px only; smaller screens use the leadership panel lower on the page) --}}
+{{-- Chairman & Secretary General: left column of the home hero (desktop >= 1200px only; the leadership panel lower on the page stays as it is) --}}
 @push('styles')
     <style>
         .home-leaders {
@@ -7,7 +7,7 @@
 
         @media (min-width: 1200px) {
             .home-hero.has-banner.has-leaders {
-                grid-template-columns: clamp(200px, 15vw, 250px) minmax(0, 1fr) clamp(340px, 30vw, 440px);
+                grid-template-columns: clamp(200px, 15vw, 250px) minmax(0, 1fr) clamp(280px, 22vw, 360px);
             }
 
             .home-leaders {
@@ -39,7 +39,8 @@
                 background: var(--color-gray-light, #f3f6fa);
                 overflow: hidden;
                 text-align: center;
-                cursor: pointer;
+                color: inherit;
+                text-decoration: none;
                 box-shadow: 0 2px 7px rgba(6, 45, 104, .08);
                 transition: transform .2s, box-shadow .2s;
             }
@@ -96,9 +97,8 @@
 <aside class="home-leaders" data-no-translate aria-label="{{ ui('Central leadership') }}">
     <div class="home-leaders-inner">
         @foreach ($leaders as $leader)
-            <article class="home-leader" role="button" tabindex="0" aria-haspopup="dialog" data-leader
-                data-bio="{{ $leader->localizedSetting('body') }}" data-phone="{{ $leader->settings['phone'] ?? '' }}"
-                data-email="{{ $leader->settings['email'] ?? '' }}">
+            <a class="home-leader"
+                href="{{ $leader->subtitle_en === 'Chairman' ? route('frontend.chairman') : route('frontend.secretary-general') }}">
                 <img src="{{ asset($leader->image_path) }}" alt="{{ $leader->localized('title') }}" loading="lazy"
                     decoding="async">
                 <div class="home-leader-info">
@@ -106,7 +106,7 @@
                     <p>{{ $leader->localized('subtitle') }}</p>
                     <small>{{ $leader->localizedSetting('organization') }}</small>
                 </div>
-            </article>
+            </a>
         @endforeach
     </div>
 </aside>

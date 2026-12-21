@@ -241,7 +241,11 @@
 
 @section('content')
     <main>
-        <div class="home-hero {{ $banners->isNotEmpty() ? 'has-banner' : '' }}">
+        @php($heroLeaders = $banners->isNotEmpty() && $leaders->isNotEmpty())
+        <div class="home-hero {{ $banners->isNotEmpty() ? 'has-banner' : '' }} {{ $heroLeaders ? 'has-leaders' : '' }}">
+            @if ($heroLeaders)
+                @include('partials.sko.home-leaders')
+            @endif
             @if ($banners->isNotEmpty())
                 <section class="hero-section" data-no-translate>
                     <div class="hero-photo">
