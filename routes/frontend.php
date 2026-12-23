@@ -21,6 +21,8 @@ use App\Http\Controllers\Frontend\OrganizationStructureController;
 use App\Http\Controllers\Frontend\PublicationController;
 use App\Http\Controllers\Frontend\VerifyMemberController;
 use App\Http\Controllers\Frontend\WebsiteContentController;
+use App\Http\Controllers\Member\MemberPaymentController;
+use App\Http\Controllers\Member\MemberPortalController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/about', AboutController::class)->name('frontend.about');
@@ -49,6 +51,29 @@ Route::post('/member-logout', [LoginController::class, 'memberDestroy'])->middle
 Route::get('/member-profile/correction', [MemberProfileController::class, 'edit'])->middleware(['auth:member', 'active'])->name('frontend.profile.edit');
 Route::put('/member-profile/correction', [MemberProfileController::class, 'update'])->middleware(['auth:member', 'active'])->name('frontend.profile.update');
 Route::get('/member-profile', [MemberProfileController::class, 'show'])->middleware(['auth:member', 'active'])->name('frontend.profile');
+
+Route::prefix('member')->name('member.')->middleware(['auth:member', 'active'])->group(function (): void {
+    Route::get('/dashboard', [MemberPortalController::class, 'dashboard'])->name('dashboard');
+    Route::get('/profile', [MemberPortalController::class, 'profile'])->name('profile');
+    Route::get('/edit-profile', [MemberPortalController::class, 'editProfile'])->name('edit-profile');
+    Route::put('/edit-profile', [MemberPortalController::class, 'updateProfile'])->name('edit-profile.update');
+    Route::get('/membership', [MemberPortalController::class, 'membership'])->name('membership');
+    Route::get('/tracking', [MemberPortalController::class, 'tracking'])->name('tracking');
+    Route::get('/committee', [MemberPortalController::class, 'committee'])->name('committee');
+    Route::get('/events', [MemberPortalController::class, 'events'])->name('events');
+    Route::get('/id-card', [MemberPortalController::class, 'idCard'])->name('id-card');
+    Route::get('/notifications', [MemberPortalController::class, 'notifications'])->name('notifications');
+    Route::get('/renewal', [MemberPortalController::class, 'renewal'])->name('renewal');
+    Route::get('/application', [MemberPortalController::class, 'application'])->name('application');
+    Route::get('/services', [MemberPortalController::class, 'services'])->name('services');
+    Route::get('/requests', [MemberPortalController::class, 'requests'])->name('requests');
+    Route::post('/requests', [MemberPortalController::class, 'storeRequest'])->name('requests.store');
+    Route::get('/security', [MemberPortalController::class, 'security'])->name('security');
+    Route::put('/security/password', [MemberPortalController::class, 'updatePassword'])->name('security.password');
+    Route::get('/payment', [MemberPaymentController::class, 'create'])->name('payment');
+    Route::post('/payment', [MemberPaymentController::class, 'store'])->name('payment.store');
+    Route::get('/payment-history', [MemberPaymentController::class, 'history'])->name('payment-history');
+});
 Route::get('/member-services', [WebsiteContentController::class, 'index'])->defaults('content_type', 'service')->name('frontend.member-services');
 Route::get('/membership-guidelines', [MembershipGuidelineController::class, 'index'])
     ->name('frontend.membership-guidelines');

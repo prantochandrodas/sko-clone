@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Helpers\MemberRegistrationOptions;
 use App\Helpers\UploadHelper;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Member\MemberPortalController;
 use App\Http\Requests\Frontend\CorrectMemberRequest;
 use App\Models\Member;
 use App\Models\MembershipApplication;
@@ -37,9 +38,7 @@ class MemberProfileController extends Controller
             return view('frontend.member-status', compact('member', 'applications', 'canCorrect') + ['statusOnly' => true]);
         }
 
-        $member->load($relations);
-
-        return view('frontend.profile', compact('member'));
+        return view('frontend.profile', MemberPortalController::dashboardData($member));
     }
 
     public function edit(Request $request): View

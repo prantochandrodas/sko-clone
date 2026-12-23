@@ -169,9 +169,9 @@
         @endif
         @if (system_feature_enabled('membership'))
             {{-- the review page (membership-applications.show) belongs to the member group, not to this one --}}
-            @php($approvalMenuRoutes = ['admin.membership-applications.index', 'admin.membership-applications.decision', 'admin.membership-applications.bulk', 'admin.membership-applications.update', 'admin.membership-payments.*', 'admin.memberships.status'])
+            @php($approvalMenuRoutes = ['admin.membership-applications.index', 'admin.membership-applications.decision', 'admin.membership-applications.bulk', 'admin.membership-applications.update', 'admin.membership-payments.*', 'admin.memberships.status', 'admin.member-requests.*'])
             @php($menuScreens = collect(\App\Http\Controllers\Admin\MemberController::SCREENS)->only(['applications', 'payments', 'approval', 'membership-status']))
-            @canany($menuScreens->pluck('permission')->all())
+            @canany([...$menuScreens->pluck('permission')->all(), 'member-requests.view'])
                 <button
                     class="side-link has-sub {{ request()->routeIs($approvalMenuRoutes) ? 'expanded selected' : '' }}"
                     data-target="approval" aria-controls="approval"
@@ -187,6 +187,11 @@
                                 @if (request()->routeIs('admin.' . $menuScreen['route'])) aria-current="page" @endif>{{ ui($menuScreen['title']) }}</a>
                         @endcan
                     @endforeach
+                    @can('member-requests.view')
+                        <a class="{{ request()->routeIs('admin.member-requests.*') ? 'active' : '' }}"
+                            href="{{ route('admin.member-requests.index') }}"
+                            @if (request()->routeIs('admin.member-requests.*')) aria-current="page" @endif>{{ ui('Member service requests') }}</a>
+                    @endcan
                 </div>
             @endcanany
         @endif

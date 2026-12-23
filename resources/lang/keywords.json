@@ -4771,9 +4771,9 @@
         "bn": "পদ্ধতি",
         "en": "Method"
     },
-    "Name / designation": {
+    "Name \/ designation": {
         "bn": "নাম ও পদবি",
-        "en": "Name / designation"
+        "en": "Name \/ designation"
     },
     "National ID": {
         "bn": "জাতীয় পরিচয়পত্র",
@@ -4863,9 +4863,9 @@
         "bn": "শুধু নমুনা কোড",
         "en": "Preview code only"
     },
-    "Print / PDF": {
+    "Print \/ PDF": {
         "bn": "প্রিন্ট বা পিডিএফ",
-        "en": "Print / PDF"
+        "en": "Print \/ PDF"
     },
     "Print card preview": {
         "bn": "কার্ডের প্রিভিউ প্রিন্ট",
@@ -5111,9 +5111,9 @@
         "bn": "বছর",
         "en": "Years"
     },
-    "Add / Import Person": {
+    "Add \/ Import Person": {
         "bn": "ব্যক্তি যোগ ও আমদানি",
-        "en": "Add / Import Person"
+        "en": "Add \/ Import Person"
     },
     "Person Profile Details": {
         "bn": "ব্যক্তির প্রোফাইলের বিস্তারিত",
@@ -5143,9 +5143,9 @@
         "bn": "আবেদন পর্যালোচনার বিস্তারিত",
         "en": "Application Review Details"
     },
-    "Membership Approval / Rejection": {
+    "Membership Approval \/ Rejection": {
         "bn": "সদস্যপদ অনুমোদন ও প্রত্যাখ্যান",
-        "en": "Membership Approval / Rejection"
+        "en": "Membership Approval \/ Rejection"
     },
     "Membership Status & Expiry Management": {
         "bn": "সদস্যপদের অবস্থা ও মেয়াদ ব্যবস্থাপনা",
@@ -5191,9 +5191,9 @@
         "bn": "স্থগিত সদস্য",
         "en": "Suspended members"
     },
-    "Canceled / inactive": {
+    "Canceled \/ inactive": {
         "bn": "বাতিল বা নিষ্ক্রিয়",
-        "en": "Canceled / inactive"
+        "en": "Canceled \/ inactive"
     },
     "Expired memberships": {
         "bn": "মেয়াদোত্তীর্ণ সদস্যপদ",
@@ -5815,9 +5815,9 @@
         "bn": "সাংগঠনিক পদবী (পূর্বের)",
         "en": "Previous organizational position"
     },
-    "ওয়ার্ড / গ্রাম": {
-        "bn": "ওয়ার্ড / গ্রাম",
-        "en": "Ward / village"
+    "ওয়ার্ড \/ গ্রাম": {
+        "bn": "ওয়ার্ড \/ গ্রাম",
+        "en": "Ward \/ village"
     },
     "ডাকঘর": {
         "bn": "ডাকঘর",
@@ -6443,9 +6443,9 @@
         "bn": "শিক্ষা ও পেশা",
         "en": "Education and profession"
     },
-    "Ward / village": {
+    "Ward \/ village": {
         "bn": "ওয়ার্ড গ্রাম",
-        "en": "Ward / village"
+        "en": "Ward \/ village"
     },
     "Post office": {
         "bn": "ডাকঘর",
@@ -8199,9 +8199,9 @@
         "bn": "প্রকাশিত সকল নোটিশ SKO ও সহযোগী সংগঠনের অফিসিয়াল নির্দেশনা হিসেবে গণ্য হবে।",
         "en": "All published notices shall be treated as official directives of SKO and its associate organizations."
     },
-    "প্রয়োজনীয় নথি ডাউনলোড করে সংরক্ষণ করুন এবং সংশ্লিষ্ট কমিটি/ইউনিটকে অবহিত করুন।": {
-        "bn": "প্রয়োজনীয় নথি ডাউনলোড করে সংরক্ষণ করুন এবং সংশ্লিষ্ট কমিটি/ইউনিটকে অবহিত করুন।",
-        "en": "Download and preserve the required documents and inform the concerned committee/unit."
+    "প্রয়োজনীয় নথি ডাউনলোড করে সংরক্ষণ করুন এবং সংশ্লিষ্ট কমিটি\/ইউনিটকে অবহিত করুন।": {
+        "bn": "প্রয়োজনীয় নথি ডাউনলোড করে সংরক্ষণ করুন এবং সংশ্লিষ্ট কমিটি\/ইউনিটকে অবহিত করুন।",
+        "en": "Download and preserve the required documents and inform the concerned committee\/unit."
     },
     "Publication categories": {
         "bn": "প্রকাশনা ক্যাটাগরি",
@@ -8267,9 +8267,9 @@
         "bn": "প্রচ্ছদ ছবি ও ফাইল",
         "en": "Cover image and file"
     },
-    "Upload a cover image and PDF/document file": {
+    "Upload a cover image and PDF\/document file": {
         "bn": "প্রচ্ছদ ছবি এবং পিডিএফ বা ডকুমেন্ট ফাইল আপলোড করুন",
-        "en": "Upload a cover image and PDF/document file"
+        "en": "Upload a cover image and PDF\/document file"
     },
     "Cover image": {
         "bn": "প্রচ্ছদ ছবি",
@@ -8307,9 +8307,9 @@
         "bn": "সাবস্ক্রাইব",
         "en": "Subscribe"
     },
-    "Newspaper / Publications": {
+    "Newspaper \/ Publications": {
         "bn": "পত্রিকা ও প্রকাশনা",
-        "en": "Newspaper / Publications"
+        "en": "Newspaper \/ Publications"
     },
     "SKO-এর নিয়মিত পত্রিকা, ম্যাগাজিন, বিশেষ সংখ্যা ও অন্যান্য প্রকাশনা": {
         "bn": "SKO-এর নিয়মিত পত্রিকা, ম্যাগাজিন, বিশেষ সংখ্যা ও অন্যান্য প্রকাশনা",
@@ -8860,7 +8860,7 @@
         "en": "Specific organization"
     },
     "Reference number": {
-        "bn": "স্মারক / রেফারেন্স নম্বর",
+        "bn": "স্মারক \/ রেফারেন্স নম্বর",
         "en": "Reference number"
     },
     "Issued date": {
@@ -9619,9 +9619,9 @@
         "bn": "জেলা ফিল্টার করতে প্রথমে বিভাগ নির্বাচন করুন, এরপর কার্যকাল ও মেয়াদ নির্ধারণ করুন",
         "en": "Select division first to filter districts, then set committee term and expiry status"
     },
-    "Central / All divisions": {
-        "bn": "কেন্দ্রীয় / সকল বিভাগ",
-        "en": "Central / All divisions"
+    "Central \/ All divisions": {
+        "bn": "কেন্দ্রীয় \/ সকল বিভাগ",
+        "en": "Central \/ All divisions"
     },
     "Select district": {
         "bn": "জেলা নির্বাচন করুন",
@@ -9651,9 +9651,9 @@
         "bn": "সব অবস্থা",
         "en": "All states"
     },
-    "Division / District": {
-        "bn": "বিভাগ / জেলা",
-        "en": "Division / District"
+    "Division \/ District": {
+        "bn": "বিভাগ \/ জেলা",
+        "en": "Division \/ District"
     },
     "Selected division is invalid": {
         "bn": "নির্বাচিত বিভাগটি সঠিক নয়",
@@ -9731,9 +9731,9 @@
         "bn": "কমিটির নাম",
         "en": "Committee Name"
     },
-    "জেলা / বিভাগ": {
-        "bn": "জেলা / বিভাগ",
-        "en": "District / Division"
+    "জেলা \/ বিভাগ": {
+        "bn": "জেলা \/ বিভাগ",
+        "en": "District \/ Division"
     },
     "কার্যকাল": {
         "bn": "কার্যকাল",
@@ -9963,9 +9963,9 @@
         "bn": "ওয়েবসাইটে দেখানো প্রকাশনার লিংক সংরক্ষণ করুন",
         "en": "Save the publication link shown on the website"
     },
-    "Enter the full address, starting with https://": {
-        "bn": "https:// দিয়ে শুরু করে পূর্ণ ঠিকানা লিখুন",
-        "en": "Enter the full address, starting with https://"
+    "Enter the full address, starting with https:\/\/": {
+        "bn": "https:\/\/ দিয়ে শুরু করে পূর্ণ ঠিকানা লিখুন",
+        "en": "Enter the full address, starting with https:\/\/"
     },
     "Open current link": {
         "bn": "বর্তমান লিংক খুলুন",
@@ -10163,9 +10163,9 @@
         "bn": "নথি সম্পাদনা",
         "en": "Edit document"
     },
-    "Document history / Activity log": {
-        "bn": "নথির ইতিহাস / কার্যক্রম লগ",
-        "en": "Document history / Activity log"
+    "Document history \/ Activity log": {
+        "bn": "নথির ইতিহাস \/ কার্যক্রম লগ",
+        "en": "Document history \/ Activity log"
     },
     "Performed by": {
         "bn": "করেছেন",
@@ -10263,9 +10263,9 @@
         "bn": "শিক্ষাগত সনদ",
         "en": "Educational certificate"
     },
-    "Appointment letter / service certificate": {
-        "bn": "নিয়োগপত্র / সেবা সনদ",
-        "en": "Appointment letter / service certificate"
+    "Appointment letter \/ service certificate": {
+        "bn": "নিয়োগপত্র \/ সেবা সনদ",
+        "en": "Appointment letter \/ service certificate"
     },
     "Teacher registration (NTRCA)": {
         "bn": "শিক্ষক নিবন্ধন (NTRCA)",
@@ -10286,5 +10286,1545 @@
     "চেয়ারম্যান ও মহাসচিব": {
         "bn": "চেয়ারম্যান ও মহাসচিব",
         "en": "Chairman & Secretary General"
+    },
+    "verified": {
+        "bn": "যাচাইকৃত",
+        "en": "Verified"
+    },
+    "নতুন সদস্যপদের আবেদন": {
+        "bn": "নতুন সদস্যপদের আবেদন",
+        "en": "New Membership Application"
+    },
+    "সদস্য পোর্টাল": {
+        "bn": "সদস্য পোর্টাল",
+        "en": "Member Portal"
+    },
+    "অতিরিক্ত সংগঠনে সদস্যপদ আবেদন": {
+        "bn": "অতিরিক্ত সংগঠনে সদস্যপদ আবেদন",
+        "en": "Additional Organization Membership Application"
+    },
+    "ডিজাইন প্রিভিউ": {
+        "bn": "ডিজাইন প্রিভিউ",
+        "en": "Design Preview"
+    },
+    "সদস্য পোর্টালের ভেতর থেকে অন্যান্য সহযোগী সংগঠনে সদস্যপদ আবেদন ডিজাইন এখানে প্রস্তুত রাখা হয়েছে।": {
+        "bn": "সদস্য পোর্টালের ভেতর থেকে অন্যান্য সহযোগী সংগঠনে সদস্যপদ আবেদন ডিজাইন এখানে প্রস্তুত রাখা হয়েছে।",
+        "en": "The UI design for applying to additional associate organizations inside the member portal is ready here."
+    },
+    "ডিজাইন প্রস্তুত (ডাটাবেজ সাবমিশন পরবর্তী ধাপে)।": {
+        "bn": "ডিজাইন প্রস্তুত (ডাটাবেজ সাবমিশন পরবর্তী ধাপে)।",
+        "en": "Design ready (database submission in next phase)."
+    },
+    "ডাটাবেজে থাকা সংগঠনসমূহ নিচে প্রদর্শিত হচ্ছে। বিদ্যমান লগইনকৃত সদস্যের নতুন সহযোগী সংগঠনে আবেদন জমা নেওয়ার এন্ডপয়েন্ট পরবর্তী ধাপে যুক্ত হবে।": {
+        "bn": "ডাটাবেজে থাকা সংগঠনসমূহ নিচে প্রদর্শিত হচ্ছে। বিদ্যমান লগইনকৃত সদস্যের নতুন সহযোগী সংগঠনে আবেদন জমা নেওয়ার এন্ডপয়েন্ট পরবর্তী ধাপে যুক্ত হবে।",
+        "en": "Organizations from the database are shown below. The endpoint for existing logged-in members to submit additional applications will be added in the next phase."
+    },
+    "সংগঠন নির্বাচন করুন": {
+        "bn": "সংগঠন নির্বাচন করুন",
+        "en": "Select Organization"
+    },
+    "যে সংগঠনগুলোতে আপনি যুক্ত হতে চান সেগুলোর তালিকা নিচে দেখুন।": {
+        "bn": "যে সংগঠনগুলোতে আপনি যুক্ত হতে চান সেগুলোর তালিকা নিচে দেখুন।",
+        "en": "View the list of organizations you can join below."
+    },
+    "যুক্ত \/ আবেদনকৃত": {
+        "bn": "যুক্ত \/ আবেদনকৃত",
+        "en": "Joined \/ Applied"
+    },
+    "কোনো সংগঠন পাওয়া যায়নি।": {
+        "bn": "কোনো সংগঠন পাওয়া যায়নি।",
+        "en": "No organizations found."
+    },
+    "আবেদনকারীর তথ্য (প্রোফাইল থেকে)": {
+        "bn": "আবেদনকারীর তথ্য (প্রোফাইল থেকে)",
+        "en": "Applicant Information (From Profile)"
+    },
+    "সদস্য আইডি": {
+        "bn": "সদস্য আইডি",
+        "en": "Member ID"
+    },
+    "প্রতিষ্ঠান": {
+        "bn": "প্রতিষ্ঠান",
+        "en": "Institution"
+    },
+    "অতিরিক্ত সংগঠনে সদস্যপদ আবেদন সাবমিশন পরবর্তী ধাপে চালু হবে।": {
+        "bn": "অতিরিক্ত সংগঠনে সদস্যপদ আবেদন সাবমিশন পরবর্তী ধাপে চালু হবে।",
+        "en": "Additional organization membership submission will be enabled in the next phase."
+    },
+    "আবেদন দাখিল (ডিজাইন)": {
+        "bn": "আবেদন দাখিল (ডিজাইন)",
+        "en": "Submit Application (Design)"
+    },
+    "বর্তমান আবেদনসমূহ দেখুন": {
+        "bn": "বর্তমান আবেদনসমূহ দেখুন",
+        "en": "View Current Applications"
+    },
+    "কমিটি ও দায়িত্ব": {
+        "bn": "কমিটি ও দায়িত্ব",
+        "en": "Committees & Roles"
+    },
+    "সংগঠনের কমিটি ও সাংগঠনিক দায়িত্ব": {
+        "bn": "সংগঠনের কমিটি ও সাংগঠনিক দায়িত্ব",
+        "en": "Organization Committees & Organizational Roles"
+    },
+    "আপনার বর্তমান ও পূর্ববর্তী সাংগঠনিক পদবি এবং সংশ্লিষ্ট সংগঠনসমূহের চলমান অনুমোদিত কমিটির তালিকা এখানে দেখুন।": {
+        "bn": "আপনার বর্তমান ও পূর্ববর্তী সাংগঠনিক পদবি এবং সংশ্লিষ্ট সংগঠনসমূহের চলমান অনুমোদিত কমিটির তালিকা এখানে দেখুন।",
+        "en": "View your current and previous organizational roles along with approved committees of your organizations."
+    },
+    "একসাথে গড়ি সংগঠনের শক্তি": {
+        "bn": "একসাথে গড়ি সংগঠনের শক্তি",
+        "en": "Together We Build Organizational Strength"
+    },
+    "কমিটির সারসংক্ষেপ": {
+        "bn": "কমিটির সারসংক্ষেপ",
+        "en": "Committee Overview"
+    },
+    "সক্রিয় সদস্য": {
+        "bn": "সক্রিয় সদস্য",
+        "en": "Active Member"
+    },
+    "সক্রিয় কমিটি": {
+        "bn": "সক্রিয় কমিটি",
+        "en": "Active Committees"
+    },
+    "বর্তমান পদবি": {
+        "bn": "বর্তমান পদবি",
+        "en": "Current Position"
+    },
+    "পূর্ববর্তী পদবি": {
+        "bn": "পূর্ববর্তী পদবি",
+        "en": "Previous Position"
+    },
+    "আমার সংগঠন": {
+        "bn": "আমার সংগঠন",
+        "en": "My Organizations"
+    },
+    "কমিটি তথ্য বিভাগ": {
+        "bn": "কমিটি তথ্য বিভাগ",
+        "en": "Committee Sections"
+    },
+    "সংশ্লিষ্ট কমিটিসমূহ": {
+        "bn": "সংশ্লিষ্ট কমিটিসমূহ",
+        "en": "Related Committees"
+    },
+    "আমার সাংগঠনিক পদবি": {
+        "bn": "আমার সাংগঠনিক পদবি",
+        "en": "My Organizational Posts"
+    },
+    "কমিটি সনদ ও নথি": {
+        "bn": "কমিটি সনদ ও নথি",
+        "en": "Committee Certificates & Docs"
+    },
+    "ডাটাবেজ থেকে প্রাপ্ত অনুমোদিত কমিটি": {
+        "bn": "ডাটাবেজ থেকে প্রাপ্ত অনুমোদিত কমিটি",
+        "en": "Approved Committees From Database"
+    },
+    "আপনার সংগঠনসমূহের অনুমোদিত কমিটি": {
+        "bn": "আপনার সংগঠনসমূহের অনুমোদিত কমিটি",
+        "en": "Approved Committees of Your Organizations"
+    },
+    "কমিটির নাম ও ধরন": {
+        "bn": "কমিটির নাম ও ধরন",
+        "en": "Committee Name & Type"
+    },
+    "কেন্দ্রীয়": {
+        "bn": "কেন্দ্রীয়",
+        "en": "Central"
+    },
+    "সংশ্লিষ্ট কোনো অনুমোদিত কমিটি পাওয়া যায়নি।": {
+        "bn": "সংশ্লিষ্ট কোনো অনুমোদিত কমিটি পাওয়া যায়নি।",
+        "en": "No related approved committees found."
+    },
+    "বর্তমান সাংগঠনিক পদবি": {
+        "bn": "বর্তমান সাংগঠনিক পদবি",
+        "en": "Current Organizational Post"
+    },
+    "পূর্ববর্তী সাংগঠনিক পদবি": {
+        "bn": "পূর্ববর্তী সাংগঠনিক পদবি",
+        "en": "Previous Organizational Post"
+    },
+    "পরবর্তী ধাপে যুক্ত হবে (Design Preview)": {
+        "bn": "পরবর্তী ধাপে যুক্ত হবে (Design Preview)",
+        "en": "Coming in Next Phase (Design Preview)"
+    },
+    "কমিটি সদস্যভিত্তিক ব্যক্তিগত দায়িত্ব সনদ ও সময়রেখা সংরক্ষণের জন্য পৃথক ডাটাবেজ টেবিল যুক্ত হলে এখানে প্রদর্শিত হবে।": {
+        "bn": "কমিটি সদস্যভিত্তিক ব্যক্তিগত দায়িত্ব সনদ ও সময়রেখা সংরক্ষণের জন্য পৃথক ডাটাবেজ টেবিল যুক্ত হলে এখানে প্রদর্শিত হবে।",
+        "en": "Personal committee role certificates and timelines will appear here once dedicated database tables are added."
+    },
+    "আমার পদবি সংক্ষেপ": {
+        "bn": "আমার পদবি সংক্ষেপ",
+        "en": "My Role Summary"
+    },
+    "সাধারণ সদস্য": {
+        "bn": "সাধারণ সদস্য",
+        "en": "General Member"
+    },
+    "প্রোফাইল সম্পাদনা": {
+        "bn": "প্রোফাইল সম্পাদনা",
+        "en": "Edit Profile"
+    },
+    "আমার প্রোফাইল": {
+        "bn": "আমার প্রোফাইল",
+        "en": "My Profile"
+    },
+    "আপনার যোগাযোগ, পেশাগত ও ঠিকানা সংক্রান্ত তথ্য এখান থেকে হালনাগাদ করুন।": {
+        "bn": "আপনার যোগাযোগ, পেশাগত ও ঠিকানা সংক্রান্ত তথ্য এখান থেকে হালনাগাদ করুন।",
+        "en": "Update your contact, professional, and address information here."
+    },
+    "নাম, জন্ম তারিখ ও জাতীয় পরিচয়পত্র (NID) পরিবর্তনের জন্য প্রশাসনিক অনুমোদন প্রয়োজন।": {
+        "bn": "নাম, জন্ম তারিখ ও জাতীয় পরিচয়পত্র (NID) পরিবর্তনের জন্য প্রশাসনিক অনুমোদন প্রয়োজন।",
+        "en": "Administrative approval is required to modify name, date of birth, or National ID (NID)."
+    },
+    "মোবাইল, হোয়াটসঅ্যাপ, কর্মস্থল, ঠিকানা ও প্রোফাইল ছবি সরাসরি হালনাগাদ করা যাবে।": {
+        "bn": "মোবাইল, হোয়াটসঅ্যাপ, কর্মস্থল, ঠিকানা ও প্রোফাইল ছবি সরাসরি হালনাগাদ করা যাবে।",
+        "en": "Mobile, WhatsApp, workplace, address, and profile photo can be updated directly."
+    },
+    "যাচাইকৃত পরিচয়ের তথ্যসমূহ সংরক্ষিত রয়েছে": {
+        "bn": "যাচাইকৃত পরিচয়ের তথ্যসমূহ সংরক্ষিত রয়েছে",
+        "en": "Verified identity records are preserved"
+    },
+    "পেশাগত ও শিক্ষাগত তথ্য হালনাগাদ করুন": {
+        "bn": "পেশাগত ও শিক্ষাগত তথ্য হালনাগাদ করুন",
+        "en": "Update professional & educational details"
+    },
+    "Present & permanent address": {
+        "bn": "বর্তমান ও স্থায়ী ঠিকানা",
+        "en": "Present & permanent address"
+    },
+    "বর্তমান ও স্থায়ী ঠিকানা": {
+        "bn": "বর্তমান ও স্থায়ী ঠিকানা",
+        "en": "Present & permanent address"
+    },
+    "সংরক্ষণ করুন": {
+        "bn": "সংরক্ষণ করুন",
+        "en": "Save Changes"
+    },
+    "অনুষ্ঠান ও নিবন্ধন": {
+        "bn": "অনুষ্ঠান ও নিবন্ধন",
+        "en": "Events & Registration"
+    },
+    "অনুষ্ঠান ও সম্মেলন": {
+        "bn": "অনুষ্ঠান ও সম্মেলন",
+        "en": "Events & Conferences"
+    },
+    "সংগঠনের আসন্ন, চলমান এবং সম্পন্ন অনুষ্ঠানসমূহের সময়সূচি ও স্থান দেখুন।": {
+        "bn": "সংগঠনের আসন্ন, চলমান এবং সম্পন্ন অনুষ্ঠানসমূহের সময়সূচি ও স্থান দেখুন।",
+        "en": "View schedules and venues of upcoming, ongoing, and completed events."
+    },
+    "পরবর্তী অনুষ্ঠান": {
+        "bn": "পরবর্তী অনুষ্ঠান",
+        "en": "Next Event"
+    },
+    "সময়": {
+        "bn": "সময়",
+        "en": "Time"
+    },
+    "আসন্ন অনুষ্ঠান": {
+        "bn": "আসন্ন অনুষ্ঠান",
+        "en": "Upcoming Events"
+    },
+    "চলমান অনুষ্ঠান": {
+        "bn": "চলমান অনুষ্ঠান",
+        "en": "Ongoing Events"
+    },
+    "সম্পন্ন অনুষ্ঠান": {
+        "bn": "সম্পন্ন অনুষ্ঠান",
+        "en": "Completed Events"
+    },
+    "অনলাইন নিবন্ধন": {
+        "bn": "অনলাইন নিবন্ধন",
+        "en": "Online Registration"
+    },
+    "শীঘ্রই": {
+        "bn": "শীঘ্রই",
+        "en": "Soon"
+    },
+    "অনুষ্ঠান তালিকা লাইভ ডাটাবেজ থেকে প্রদর্শিত হচ্ছে।": {
+        "bn": "অনুষ্ঠান তালিকা লাইভ ডাটাবেজ থেকে প্রদর্শিত হচ্ছে।",
+        "en": "Event listings are loaded live from the database."
+    },
+    "অনলাইন আসন নিবন্ধন ও প্রবেশপত্র সংরক্ষণ সুবিধা পরবর্তী ধাপে event registration ডাটাবেজ যুক্ত হলে সক্রিয় হবে।": {
+        "bn": "অনলাইন আসন নিবন্ধন ও প্রবেশপত্র সংরক্ষণ সুবিধা পরবর্তী ধাপে event registration ডাটাবেজ যুক্ত হলে সক্রিয় হবে।",
+        "en": "Online seat registration and e-pass storage will be enabled once the event registration table is added."
+    },
+    "অনুষ্ঠান ফিল্টার": {
+        "bn": "অনুষ্ঠান ফিল্টার",
+        "en": "Event Filter"
+    },
+    "আসন্ন": {
+        "bn": "আসন্ন",
+        "en": "Upcoming"
+    },
+    "চলমান": {
+        "bn": "চলমান",
+        "en": "Ongoing"
+    },
+    "সম্পন্ন": {
+        "bn": "সম্পন্ন",
+        "en": "Completed"
+    },
+    "অনুষ্ঠান বা স্থান খুঁজুন": {
+        "bn": "অনুষ্ঠান বা স্থান খুঁজুন",
+        "en": "Search events or venues"
+    },
+    "অনুষ্ঠান": {
+        "bn": "অনুষ্ঠান",
+        "en": "Event"
+    },
+    "অনলাইন আসন নিবন্ধন পরবর্তী ধাপে যুক্ত করা হবে।": {
+        "bn": "অনলাইন আসন নিবন্ধন পরবর্তী ধাপে যুক্ত করা হবে।",
+        "en": "Online seat registration will be added in the next phase."
+    },
+    "নিবন্ধন (ডিজাইন)": {
+        "bn": "নিবন্ধন (ডিজাইন)",
+        "en": "Register (Design)"
+    },
+    "বিস্তারিত": {
+        "bn": "বিস্তারিত",
+        "en": "Details"
+    },
+    "নির্বাচিত বিভাগে কোনো অনুষ্ঠান পাওয়া যায়নি।": {
+        "bn": "নির্বাচিত বিভাগে কোনো অনুষ্ঠান পাওয়া যায়নি।",
+        "en": "No events found in the selected category."
+    },
+    "পেমেন্ট ইতিহাস ও রসিদ": {
+        "bn": "পেমেন্ট ইতিহাস ও রসিদ",
+        "en": "Payment History & Receipts"
+    },
+    "আপনার জমাকৃত সকল সদস্য ফি এবং যাচাইয়ের বর্তমান অবস্থান এখানে দেখুন।": {
+        "bn": "আপনার জমাকৃত সকল সদস্য ফি এবং যাচাইয়ের বর্তমান অবস্থান এখানে দেখুন।",
+        "en": "View all your submitted membership fee payments and their verification status."
+    },
+    "পেমেন্ট সারসংক্ষেপ": {
+        "bn": "পেমেন্ট সারসংক্ষেপ",
+        "en": "Payment Summary"
+    },
+    "যাচাইকৃত মোট পরিশোধ": {
+        "bn": "যাচাইকৃত মোট পরিশোধ",
+        "en": "Total Verified Paid"
+    },
+    "যাচাইকৃত লেনদেন": {
+        "bn": "যাচাইকৃত লেনদেন",
+        "en": "Verified Payments"
+    },
+    "বাতিল \/ সংশোধন": {
+        "bn": "বাতিল \/ সংশোধন",
+        "en": "Rejected \/ Correction"
+    },
+    "চলতি বছরের পরিশোধ": {
+        "bn": "চলতি বছরের পরিশোধ",
+        "en": "This Year Paid"
+    },
+    "সকল পেমেন্ট রেকর্ড": {
+        "bn": "সকল পেমেন্ট রেকর্ড",
+        "en": "All Payment Records"
+    },
+    "নতুন পেমেন্ট": {
+        "bn": "নতুন পেমেন্ট",
+        "en": "New Payment"
+    },
+    "ট্রানজেকশন আইডি বা মাধ্যম দিয়ে খুঁজুন…": {
+        "bn": "ট্রানজেকশন আইডি বা মাধ্যম দিয়ে খুঁজুন…",
+        "en": "Search by Transaction ID or method…"
+    },
+    "পেমেন্ট মাধ্যম": {
+        "bn": "পেমেন্ট মাধ্যম",
+        "en": "Payment Method"
+    },
+    "সব মাধ্যম": {
+        "bn": "সব মাধ্যম",
+        "en": "All Methods"
+    },
+    "সব অবস্থা": {
+        "bn": "সব অবস্থা",
+        "en": "All Statuses"
+    },
+    "ফিল্টার": {
+        "bn": "ফিল্টার",
+        "en": "Filter"
+    },
+    "ট্রানজেকশন আইডি": {
+        "bn": "ট্রানজেকশন আইডি",
+        "en": "Transaction ID"
+    },
+    "মাধ্যম": {
+        "bn": "মাধ্যম",
+        "en": "Method"
+    },
+    "পরিমাণ (৳)": {
+        "bn": "পরিমাণ (৳)",
+        "en": "Amount (৳)"
+    },
+    "কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।": {
+        "bn": "কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।",
+        "en": "No payment records found."
+    },
+    "ডিজিটাল পরিচয়পত্র": {
+        "bn": "ডিজিটাল পরিচয়পত্র",
+        "en": "Digital ID Card"
+    },
+    "শিক্ষক কর্মচারী ঐক্যজোট": {
+        "bn": "শিক্ষক কর্মচারী ঐক্যজোট",
+        "en": "Shikkhok Kormochari Oikkajote"
+    },
+    "সক্রিয় সদস্যপদ": {
+        "bn": "সক্রিয় সদস্যপদ",
+        "en": "Active Membership"
+    },
+    "ডিজিটাল পরিচয়পত্র (Digital ID Card)": {
+        "bn": "ডিজিটাল পরিচয়পত্র (Digital ID Card)",
+        "en": "Digital ID Card"
+    },
+    "আপনার অনুমোদিত সদস্যপদের ডিজিটাল পরিচয়পত্র দেখুন, প্রিন্ট করুন অথবা অনলাইন যাচাই পাতায় যান।": {
+        "bn": "আপনার অনুমোদিত সদস্যপদের ডিজিটাল পরিচয়পত্র দেখুন, প্রিন্ট করুন অথবা অনলাইন যাচাই পাতায় যান।",
+        "en": "View, print, or verify your approved membership digital identity card."
+    },
+    "সদস্যপদ মেয়াদ": {
+        "bn": "সদস্যপদ মেয়াদ",
+        "en": "Membership Validity"
+    },
+    "পরিচয়পত্রের সামনের অংশ": {
+        "bn": "পরিচয়পত্রের সামনের অংশ",
+        "en": "ID Card Front"
+    },
+    "শিক্ষক কর্মচারী ঐক্যজোট (SKO)": {
+        "bn": "শিক্ষক কর্মচারী ঐক্যজোট (SKO)",
+        "en": "Shikkhok Kormochari Oikkajote (SKO)"
+    },
+    "সদস্য পরিচয়পত্র": {
+        "bn": "সদস্য পরিচয়পত্র",
+        "en": "Member Identity Card"
+    },
+    "সভাপতি": {
+        "bn": "সভাপতি",
+        "en": "President"
+    },
+    "পরিচয়পত্রের পিছনের অংশ": {
+        "bn": "পরিচয়পত্রের পিছনের অংশ",
+        "en": "ID Card Back"
+    },
+    "সদস্য পরিচয়পত্র (পিছনের অংশ)": {
+        "bn": "সদস্য পরিচয়পত্র (পিছনের অংশ)",
+        "en": "Member ID Card (Back Side)"
+    },
+    "সদস্যপদের মেয়াদ": {
+        "bn": "সদস্যপদের মেয়াদ",
+        "en": "Membership Term"
+    },
+    "ঠিকানা": {
+        "bn": "ঠিকানা",
+        "en": "Address"
+    },
+    "যাচাই করতে ক্লিক \/ স্ক্যান করুন": {
+        "bn": "যাচাই করতে ক্লিক \/ স্ক্যান করুন",
+        "en": "Click \/ Scan to Verify"
+    },
+    "প্রিন্ট \/ PDF সংরক্ষণ": {
+        "bn": "প্রিন্ট \/ PDF সংরক্ষণ",
+        "en": "Print \/ Save PDF"
+    },
+    "অনলাইন যাচাই পাতা": {
+        "bn": "অনলাইন যাচাই পাতা",
+        "en": "Online Verification Page"
+    },
+    "আমার সদস্যপদ": {
+        "bn": "আমার সদস্যপদ",
+        "en": "My Membership"
+    },
+    "সদস্যপদের বিস্তারিত তথ্য": {
+        "bn": "সদস্যপদের বিস্তারিত তথ্য",
+        "en": "Membership Details"
+    },
+    "সদস্যের ধরন": {
+        "bn": "সদস্যের ধরন",
+        "en": "Member Type"
+    },
+    "মেয়াদ": {
+        "bn": "মেয়াদ",
+        "en": "Validity"
+    },
+    "অনলাইন যাচাইকরণ": {
+        "bn": "অনলাইন যাচাইকরণ",
+        "en": "Online Verification"
+    },
+    "সদস্য কোড অথবা সনদপত্র যাচাই পাতা ব্যবহার করে আপনার তথ্য যাচাই করুন।": {
+        "bn": "সদস্য কোড অথবা সনদপত্র যাচাই পাতা ব্যবহার করে আপনার তথ্য যাচাই করুন।",
+        "en": "Verify your membership or certificate online using your member code."
+    },
+    "সদস্য যাচাই পাতা খুলুন": {
+        "bn": "সদস্য যাচাই পাতা খুলুন",
+        "en": "Open Verification Page"
+    },
+    "আমার সংগঠন ও সদস্যপদ": {
+        "bn": "আমার সংগঠন ও সদস্যপদ",
+        "en": "My Organizations & Memberships"
+    },
+    "My Organizations & Memberships": {
+        "bn": "My Organizations & Memberships",
+        "en": "My Organizations & Memberships"
+    },
+    "আপনি বর্তমানে যুক্ত থাকা সংগঠনসমূহের সদস্যপদ, মেয়াদ, পদবি ও নির্ধারিত ফি তালিকা এখানে দেখতে পারবেন।": {
+        "bn": "আপনি বর্তমানে যুক্ত থাকা সংগঠনসমূহের সদস্যপদ, মেয়াদ, পদবি ও নির্ধারিত ফি তালিকা এখানে দেখতে পারবেন।",
+        "en": "View your affiliated organizations, membership terms, posts, and fee schedules."
+    },
+    "সদস্যপদের সারসংক্ষেপ": {
+        "bn": "সদস্যপদের সারসংক্ষেপ",
+        "en": "Membership Summary"
+    },
+    "মোট সংগঠন": {
+        "bn": "মোট সংগঠন",
+        "en": "Total Organizations"
+    },
+    "শীঘ্রই মেয়াদ শেষ": {
+        "bn": "শীঘ্রই মেয়াদ শেষ",
+        "en": "Expiring Soon"
+    },
+    "সাংগঠনিক পদবি": {
+        "bn": "সাংগঠনিক পদবি",
+        "en": "Organizational Post"
+    },
+    "মোট আবেদন": {
+        "bn": "মোট আবেদন",
+        "en": "Total Applications"
+    },
+    "সদস্যপদ বিভাগ": {
+        "bn": "সদস্যপদ বিভাগ",
+        "en": "Membership Sections"
+    },
+    "আমার সদস্যপদসমূহ": {
+        "bn": "আমার সদস্যপদসমূহ",
+        "en": "My Memberships"
+    },
+    "আবেদনসমূহের অবস্থা": {
+        "bn": "আবেদনসমূহের অবস্থা",
+        "en": "Application Status"
+    },
+    "নির্ধারিত ফি তালিকা": {
+        "bn": "নির্ধারিত ফি তালিকা",
+        "en": "Fee Schedule"
+    },
+    "কেন্দ্রীয় সংগঠন": {
+        "bn": "কেন্দ্রীয় সংগঠন",
+        "en": "Central Organization"
+    },
+    "কপি করুন": {
+        "bn": "কপি করুন",
+        "en": "Copy"
+    },
+    "অনুমোদন সাপেক্ষে নির্ধারিত হবে": {
+        "bn": "অনুমোদন সাপেক্ষে নির্ধারিত হবে",
+        "en": "To be set upon approval"
+    },
+    "মেয়াদ শেষ": {
+        "bn": "মেয়াদ শেষ",
+        "en": "Expired"
+    },
+    "নবায়ন প্রয়োজন": {
+        "bn": "নবায়ন প্রয়োজন",
+        "en": "Renewal Needed"
+    },
+    "সক্রিয়": {
+        "bn": "সক্রিয়",
+        "en": "Active"
+    },
+    "বিস্তারিত দেখুন": {
+        "bn": "বিস্তারিত দেখুন",
+        "en": "View Details"
+    },
+    "সদস্যপদ কার্ড": {
+        "bn": "সদস্যপদ কার্ড",
+        "en": "ID Card"
+    },
+    "ফি পরিশোধ করুন": {
+        "bn": "ফি পরিশোধ করুন",
+        "en": "Pay Fee"
+    },
+    "পর্যালোচনা তারিখ": {
+        "bn": "পর্যালোচনা তারিখ",
+        "en": "Review Date"
+    },
+    "এখনও কোনো সংগঠন সদস্যপদ রেকর্ড পাওয়া যায়নি।": {
+        "bn": "এখনও কোনো সংগঠন সদস্যপদ রেকর্ড পাওয়া যায়নি।",
+        "en": "No organization membership records found yet."
+    },
+    "সাংগঠনিক অভিজ্ঞতা": {
+        "bn": "সাংগঠনিক অভিজ্ঞতা",
+        "en": "Organizational Experience"
+    },
+    "কোনো আবেদন পাওয়া যায়নি": {
+        "bn": "কোনো আবেদন পাওয়া যায়নি",
+        "en": "No applications found"
+    },
+    "নির্ধারিত ফি": {
+        "bn": "নির্ধারিত ফি",
+        "en": "Fee Amount"
+    },
+    "কোনো নির্ধারিত ফি তালিকা পাওয়া যায়নি।": {
+        "bn": "কোনো নির্ধারিত ফি তালিকা পাওয়া যায়নি।",
+        "en": "No fee schedule entries found."
+    },
+    "সদস্য ফি পরিশোধ": {
+        "bn": "সদস্য ফি পরিশোধ",
+        "en": "Pay Membership Fee"
+    },
+    "আবেদন ট্র্যাকিং": {
+        "bn": "আবেদন ট্র্যাকিং",
+        "en": "Application Tracking"
+    },
+    "ডিজিটাল আইডি কার্ড": {
+        "bn": "ডিজিটাল আইডি কার্ড",
+        "en": "Digital ID Card"
+    },
+    "পেমেন্ট ইতিহাস": {
+        "bn": "পেমেন্ট ইতিহাস",
+        "en": "Payment History"
+    },
+    "বিজ্ঞপ্তি ও বার্তা": {
+        "bn": "বিজ্ঞপ্তি ও বার্তা",
+        "en": "Notifications & Notices"
+    },
+    "বিজ্ঞপ্তি, নির্দেশনা ও আপডেট": {
+        "bn": "বিজ্ঞপ্তি, নির্দেশনা ও আপডেট",
+        "en": "Notices, Instructions & Updates"
+    },
+    "কেন্দ্রীয় নোটিশ, নির্দেশনা, সংবাদ এবং আপনার আবেদন ও পেমেন্ট সংক্রান্ত সাম্প্রতিক আপডেট এখানে দেখুন।": {
+        "bn": "কেন্দ্রীয় নোটিশ, নির্দেশনা, সংবাদ এবং আপনার আবেদন ও পেমেন্ট সংক্রান্ত সাম্প্রতিক আপডেট এখানে দেখুন।",
+        "en": "View central notices, instructions, news, and recent updates for your applications and payments."
+    },
+    "বিজ্ঞপ্তির সারসংক্ষেপ": {
+        "bn": "বিজ্ঞপ্তির সারসংক্ষেপ",
+        "en": "Notifications Summary"
+    },
+    "বিজ্ঞপ্তি": {
+        "bn": "বিজ্ঞপ্তি",
+        "en": "Notice"
+    },
+    "কেন্দ্রীয় নির্দেশনা": {
+        "bn": "কেন্দ্রীয় নির্দেশনা",
+        "en": "Central Instructions"
+    },
+    "আবেদন আপডেট": {
+        "bn": "আবেদন আপডেট",
+        "en": "Application Updates"
+    },
+    "সংবাদ": {
+        "bn": "সংবাদ",
+        "en": "News"
+    },
+    "পেমেন্ট আপডেট": {
+        "bn": "পেমেন্ট আপডেট",
+        "en": "Payment Updates"
+    },
+    "নোটিশ, নির্দেশনা, আবেদন ও পেমেন্ট আপডেট ডাটাবেজ থেকে প্রদর্শিত হচ্ছে।": {
+        "bn": "নোটিশ, নির্দেশনা, আবেদন ও পেমেন্ট আপডেট ডাটাবেজ থেকে প্রদর্শিত হচ্ছে।",
+        "en": "Notices, instructions, application and payment updates are loaded from the database."
+    },
+    "পঠিত\/অপঠিত সংরক্ষণ এবং ব্যক্তিগত মেসেজিং ইনবক্স পরবর্তী ধাপে যুক্ত করা হবে।": {
+        "bn": "পঠিত\/অপঠিত সংরক্ষণ এবং ব্যক্তিগত মেসেজিং ইনবক্স পরবর্তী ধাপে যুক্ত করা হবে।",
+        "en": "Read\/unread persistence and personal messaging inbox will be added in the next phase."
+    },
+    "বিজ্ঞপ্তি বোর্ড": {
+        "bn": "বিজ্ঞপ্তি বোর্ড",
+        "en": "Notice Board"
+    },
+    "নির্দেশনা": {
+        "bn": "নির্দেশনা",
+        "en": "Instruction"
+    },
+    "সদস্যপদ আবেদন অবস্থা হালনাগাদ": {
+        "bn": "সদস্যপদ আবেদন অবস্থা হালনাগাদ",
+        "en": "Membership application status update"
+    },
+    "আবেদন": {
+        "bn": "আবেদন",
+        "en": "Application"
+    },
+    "কোনো বিজ্ঞপ্তি বা আপডেট পাওয়া যায়নি": {
+        "bn": "কোনো বিজ্ঞপ্তি বা আপডেট পাওয়া যায়নি",
+        "en": "No notifications or updates found"
+    },
+    "সাম্প্রতিক সংবাদ": {
+        "bn": "সাম্প্রতিক সংবাদ",
+        "en": "Latest News"
+    },
+    "কোনো সংবাদ পাওয়া যায়নি।": {
+        "bn": "কোনো সংবাদ পাওয়া যায়নি।",
+        "en": "No news found."
+    },
+    "আপনার সংগঠন ও সদস্যের ধরন অনুযায়ী পেমেন্টের তথ্য জমা দিন। অ্যাডমিন যাচাইয়ের পর রসিদ সক্রিয় হবে।": {
+        "bn": "আপনার সংগঠন ও সদস্যের ধরন অনুযায়ী পেমেন্টের তথ্য জমা দিন। অ্যাডমিন যাচাইয়ের পর রসিদ সক্রিয় হবে।",
+        "en": "Submit payment details according to your organization and member type. Receipt becomes active after admin verification."
+    },
+    "সদস্য ও সদস্যপদের তথ্য": {
+        "bn": "সদস্য ও সদস্যপদের তথ্য",
+        "en": "Member & Membership Information"
+    },
+    "যাচাইকৃত সদস্য": {
+        "bn": "যাচাইকৃত সদস্য",
+        "en": "Verified Member"
+    },
+    "সাধারণ": {
+        "bn": "সাধারণ",
+        "en": "General"
+    },
+    "ফি সংক্রান্ত তথ্য": {
+        "bn": "ফি সংক্রান্ত তথ্য",
+        "en": "Fee Information"
+    },
+    "প্রযোজ্য পরিমাণ লিখুন": {
+        "bn": "প্রযোজ্য পরিমাণ লিখুন",
+        "en": "Enter applicable amount"
+    },
+    "পেমেন্টের তথ্য জমা দিন": {
+        "bn": "পেমেন্টের তথ্য জমা দিন",
+        "en": "Submit Payment Details"
+    },
+    "মাধ্যম নির্বাচন করুন": {
+        "bn": "মাধ্যম নির্বাচন করুন",
+        "en": "Select Method"
+    },
+    "টাকার পরিমাণ (৳)": {
+        "bn": "টাকার পরিমাণ (৳)",
+        "en": "Amount (৳)"
+    },
+    "ট্রানজেকশন আইডি (Transaction ID)": {
+        "bn": "ট্রানজেকশন আইডি (Transaction ID)",
+        "en": "Transaction ID"
+    },
+    "পেমেন্টের তারিখ": {
+        "bn": "পেমেন্টের তারিখ",
+        "en": "Payment Date"
+    },
+    "পেমেন্ট জমা দিন": {
+        "bn": "পেমেন্ট জমা দিন",
+        "en": "Submit Payment"
+    },
+    "পেমেন্ট ইতিহাস দেখুন": {
+        "bn": "পেমেন্ট ইতিহাস দেখুন",
+        "en": "View Payment History"
+    },
+    "আপনার ব্যক্তিগত, পেশাগত ও সাংগঠনিক তথ্য দেখুন ও হালনাগাদ করুন।": {
+        "bn": "আপনার ব্যক্তিগত, পেশাগত ও সাংগঠনিক তথ্য দেখুন ও হালনাগাদ করুন।",
+        "en": "View and update your personal, professional, and organizational details."
+    },
+    "প্রোফাইল সম্পূর্ণতা": {
+        "bn": "প্রোফাইল সম্পূর্ণতা",
+        "en": "Profile Completeness"
+    },
+    "প্রোফাইল সম্পূর্ণতার হার": {
+        "bn": "প্রোফাইল সম্পূর্ণতার হার",
+        "en": "Profile Completeness Rate"
+    },
+    "আপনার প্রোফাইলের প্রয়োজনীয় সকল তথ্য সম্পূর্ণ হয়েছে।": {
+        "bn": "আপনার প্রোফাইলের প্রয়োজনীয় সকল তথ্য সম্পূর্ণ হয়েছে।",
+        "en": "All essential fields in your profile are complete."
+    },
+    "সকল তথ্য সম্পূর্ণ করতে প্রোফাইল সম্পাদনা করুন।": {
+        "bn": "সকল তথ্য সম্পূর্ণ করতে প্রোফাইল সম্পাদনা করুন।",
+        "en": "Edit your profile to complete all details."
+    },
+    "প্রোফাইল ছবি পরিবর্তন": {
+        "bn": "প্রোফাইল ছবি পরিবর্তন",
+        "en": "Change Profile Photo"
+    },
+    "সদস্য আইডি:": {
+        "bn": "সদস্য আইডি:",
+        "en": "Member ID:"
+    },
+    "Copy": {
+        "bn": "কপি",
+        "en": "Copy"
+    },
+    "ডিজিটাল পরিচয়পত্র": {
+        "bn": "ডিজিটাল পরিচয়পত্র",
+        "en": "Digital ID Card"
+    },
+    "সদস্যপদ নম্বর": {
+        "bn": "সদস্যপদ নম্বর",
+        "en": "Membership Code"
+    },
+    "মেয়াদ শুরু": {
+        "bn": "মেয়াদ শুরু",
+        "en": "Valid From"
+    },
+    "সংযুক্ত ডকুমেন্টসমূহ": {
+        "bn": "সংযুক্ত ডকুমেন্টসমূহ",
+        "en": "Attached Documents"
+    },
+    "কোনো ডকুমেন্ট আপলোড করা হয়নি": {
+        "bn": "কোনো ডকুমেন্ট আপলোড করা হয়নি",
+        "en": "No documents uploaded"
+    },
+    "সদস্যপদ নবায়ন": {
+        "bn": "সদস্যপদ নবায়ন",
+        "en": "Membership Renewal"
+    },
+    "Membership Renewal": {
+        "bn": "সদস্যপদ নবায়ন",
+        "en": "Membership Renewal"
+    },
+    "ডাটাবেজ + ডিজাইন প্রিভিউ": {
+        "bn": "ডাটাবেজ + ডিজাইন প্রিভিউ",
+        "en": "Database + Design Preview"
+    },
+    "আপনার সংগঠনভিত্তিক সদস্যপদের বর্তমান মেয়াদ ও নির্ধারিত নবায়ন ফি এখানে দেখুন এবং পেমেন্ট পাতা থেকে ফি পরিশোধ করুন।": {
+        "bn": "আপনার সংগঠনভিত্তিক সদস্যপদের বর্তমান মেয়াদ ও নির্ধারিত নবায়ন ফি এখানে দেখুন এবং পেমেন্ট পাতা থেকে ফি পরিশোধ করুন।",
+        "en": "Review your membership validity and applicable renewal fee, then pay via the payment page."
+    },
+    "নবায়ন": {
+        "bn": "নবায়ন",
+        "en": "Renewal"
+    },
+    "মেয়াদ ও ফি তালিকা ডাটাবেজ থেকে প্রদর্শিত হচ্ছে।": {
+        "bn": "মেয়াদ ও ফি তালিকা ডাটাবেজ থেকে প্রদর্শিত হচ্ছে।",
+        "en": "Validity and fee schedules are loaded from the database."
+    },
+    "স্বতন্ত্র নবায়ন আবেদন অনুমোদন ও অটো-মেয়াদ বৃদ্ধির ওয়ার্কফ্লো পরবর্তী ধাপে যুক্ত হবে। ফি পরিশোধের জন্য সরাসরি \"ফি পরিশোধ\" পাতা ব্যবহার করতে পারবেন।": {
+        "bn": "স্বতন্ত্র নবায়ন আবেদন অনুমোদন ও অটো-মেয়াদ বৃদ্ধির ওয়ার্কফ্লো পরবর্তী ধাপে যুক্ত হবে। ফি পরিশোধের জন্য সরাসরি \"ফি পরিশোধ\" পাতা ব্যবহার করতে পারবেন।",
+        "en": "Dedicated renewal approval and auto-extension workflows will be added next. Use the Fee Payment page to pay now."
+    },
+    "নবায়নের ধাপ": {
+        "bn": "নবায়নের ধাপ",
+        "en": "Renewal Steps"
+    },
+    "সদস্যপদ নির্বাচন": {
+        "bn": "সদস্যপদ নির্বাচন",
+        "en": "Select Membership"
+    },
+    "তথ্য যাচাই": {
+        "bn": "তথ্য যাচাই",
+        "en": "Verify Information"
+    },
+    "নবায়ন সম্পন্ন": {
+        "bn": "নবায়ন সম্পন্ন",
+        "en": "Renewal Complete"
+    },
+    "সদস্যের সংক্ষিপ্ত তথ্য": {
+        "bn": "সদস্যের সংক্ষিপ্ত তথ্য",
+        "en": "Member Brief"
+    },
+    "আপনার সদস্যপদের অবস্থা": {
+        "bn": "আপনার সদস্যপদের অবস্থা",
+        "en": "Your Membership Status"
+    },
+    "বর্তমান মেয়াদ": {
+        "bn": "বর্তমান মেয়াদ",
+        "en": "Current Validity"
+    },
+    "মেয়াদ শেষ তারিখ": {
+        "bn": "মেয়াদ শেষ তারিখ",
+        "en": "Expiry Date"
+    },
+    "দিন বাকি": {
+        "bn": "দিন বাকি",
+        "en": "Days Left"
+    },
+    "আমার সংগঠনভিত্তিক সদস্যপদসমূহ": {
+        "bn": "আমার সংগঠনভিত্তিক সদস্যপদসমূহ",
+        "en": "My Organization Memberships"
+    },
+    "নবায়ন ফি দিন": {
+        "bn": "নবায়ন ফি দিন",
+        "en": "Pay Renewal Fee"
+    },
+    "কোনো সদস্যপদ রেকর্ড পাওয়া যায়নি।": {
+        "bn": "কোনো সদস্যপদ রেকর্ড পাওয়া যায়নি।",
+        "en": "No membership records found."
+    },
+    "সেবা আবেদন ও অভিযোগ": {
+        "bn": "সেবা আবেদন ও অভিযোগ",
+        "en": "Service Requests & Complaints"
+    },
+    "ভবিষ্যতে দাখিলকৃত সেবা আবেদন এবং অভিযোগসমূহের অবস্থান ও অগ্রগতি এখানে প্রদর্শিত হবে।": {
+        "bn": "ভবিষ্যতে দাখিলকৃত সেবা আবেদন এবং অভিযোগসমূহের অবস্থান ও অগ্রগতি এখানে প্রদর্শিত হবে।",
+        "en": "Submitted service requests and complaints tracking will appear here in the next phase."
+    },
+    "এই মডিউলটি বর্তমানে শুধুমাত্র ডিজাইন প্রিভিউ (No DB Table Yet)।": {
+        "bn": "এই মডিউলটি বর্তমানে শুধুমাত্র ডিজাইন প্রিভিউ (No DB Table Yet)।",
+        "en": "This module is currently Design Preview only (No DB Table Yet)."
+    },
+    "সার্ভিস রিকোয়েস্ট ও অভিযোগ ব্যবস্থাপনার জন্য ডাটাবেজ টেবিল তৈরি হলে আপনার প্রকৃত আবেদন ও অভিযোগের তালিকা এখানে দেখানো হবে।": {
+        "bn": "সার্ভিস রিকোয়েস্ট ও অভিযোগ ব্যবস্থাপনার জন্য ডাটাবেজ টেবিল তৈরি হলে আপনার প্রকৃত আবেদন ও অভিযোগের তালিকা এখানে দেখানো হবে।",
+        "en": "Once service request and complaint database tables are added, your real submissions will appear here."
+    },
+    "আবেদনের সারসংক্ষেপ": {
+        "bn": "আবেদনের সারসংক্ষেপ",
+        "en": "Requests Summary"
+    },
+    "চলমান আবেদন": {
+        "bn": "চলমান আবেদন",
+        "en": "Ongoing Requests"
+    },
+    "সম্পন্ন \/ অনুমোদিত": {
+        "bn": "সম্পন্ন \/ অনুমোদিত",
+        "en": "Completed \/ Approved"
+    },
+    "মোট অভিযোগ": {
+        "bn": "মোট অভিযোগ",
+        "en": "Total Complaints"
+    },
+    "সেবা আবেদনসমূহ": {
+        "bn": "সেবা আবেদনসমূহ",
+        "en": "Service Requests"
+    },
+    "অভিযোগসমূহ": {
+        "bn": "অভিযোগসমূহ",
+        "en": "Complaints"
+    },
+    "নতুন সেবা আবেদন": {
+        "bn": "নতুন সেবা আবেদন",
+        "en": "New Service Request"
+    },
+    "সেবা আবেদন ও অভিযোগ তালিকা": {
+        "bn": "সেবা আবেদন ও অভিযোগ তালিকা",
+        "en": "Service Requests & Complaints List"
+    },
+    "সেবার নাম": {
+        "bn": "সেবার নাম",
+        "en": "Service Name"
+    },
+    "ডাটাবেজ যুক্ত হলে আপনার জমাকৃত সেবা আবেদন ও অভিযোগ এখানে দেখা যাবে। সদস্যপদ আবেদন দেখতে \"আবেদন ট্র্যাকিং\" পাতা ব্যবহার করুন।": {
+        "bn": "ডাটাবেজ যুক্ত হলে আপনার জমাকৃত সেবা আবেদন ও অভিযোগ এখানে দেখা যাবে। সদস্যপদ আবেদন দেখতে \"আবেদন ট্র্যাকিং\" পাতা ব্যবহার করুন।",
+        "en": "Your service requests and complaints will appear here once database tables are added. Use Application Tracking to view membership applications."
+    },
+    "অ্যাকাউন্ট ও নিরাপত্তা": {
+        "bn": "অ্যাকাউন্ট ও নিরাপত্তা",
+        "en": "Account & Security"
+    },
+    "অ্যাকাউন্ট ও নিরাপত্তা সেটিংস": {
+        "bn": "অ্যাকাউন্ট ও নিরাপত্তা সেটিংস",
+        "en": "Account & Security Settings"
+    },
+    "আপনার পাসওয়ার্ড পরিবর্তন করুন এবং অ্যাকাউন্ট নিরাপত্তা তথ্য পর্যালোচনা করুন।": {
+        "bn": "আপনার পাসওয়ার্ড পরিবর্তন করুন এবং অ্যাকাউন্ট নিরাপত্তা তথ্য পর্যালোচনা করুন।",
+        "en": "Change your password and review your account security information."
+    },
+    "পাসওয়ার্ড পরিবর্তন (Change Password)": {
+        "bn": "পাসওয়ার্ড পরিবর্তন (Change Password)",
+        "en": "Change Password"
+    },
+    "সক্রিয় অ্যাকাউন্ট": {
+        "bn": "সক্রিয় অ্যাকাউন্ট",
+        "en": "Active Account"
+    },
+    "বর্তমান পাসওয়ার্ড": {
+        "bn": "বর্তমান পাসওয়ার্ড",
+        "en": "Current Password"
+    },
+    "বর্তমান পাসওয়ার্ড লিখুন": {
+        "bn": "বর্তমান পাসওয়ার্ড লিখুন",
+        "en": "Enter current password"
+    },
+    "পাসওয়ার্ড দেখান": {
+        "bn": "পাসওয়ার্ড দেখান",
+        "en": "Show password"
+    },
+    "নতুন পাসওয়ার্ড": {
+        "bn": "নতুন পাসওয়ার্ড",
+        "en": "New Password"
+    },
+    "কমপক্ষে ৮ অক্ষরের নতুন পাসওয়ার্ড": {
+        "bn": "কমপক্ষে ৮ অক্ষরের নতুন পাসওয়ার্ড",
+        "en": "Minimum 8 character new password"
+    },
+    "নতুন পাসওয়ার্ড পুনরায় লিখুন": {
+        "bn": "নতুন পাসওয়ার্ড পুনরায় লিখুন",
+        "en": "Confirm new password"
+    },
+    "নতুন পাসওয়ার্ড আবার লিখুন": {
+        "bn": "নতুন পাসওয়ার্ড আবার লিখুন",
+        "en": "Re-enter new password"
+    },
+    "পাসওয়ার্ড পরিবর্তন করুন": {
+        "bn": "পাসওয়ার্ড পরিবর্তন করুন",
+        "en": "Update Password"
+    },
+    "অ্যাকাউন্ট তথ্য": {
+        "bn": "অ্যাকাউন্ট তথ্য",
+        "en": "Account Information"
+    },
+    "লগইন ইমেইল": {
+        "bn": "লগইন ইমেইল",
+        "en": "Login Email"
+    },
+    "সদস্য অবস্থা": {
+        "bn": "সদস্য অবস্থা",
+        "en": "Member Status"
+    },
+    "অ্যাকাউন্ট তৈরির তারিখ": {
+        "bn": "অ্যাকাউন্ট তৈরির তারিখ",
+        "en": "Account Created"
+    },
+    "প্রোফাইল তথ্য সম্পাদনা": {
+        "bn": "প্রোফাইল তথ্য সম্পাদনা",
+        "en": "Edit Profile Info"
+    },
+    "দুই-ধাপ যাচাইকরণ (2FA)": {
+        "bn": "দুই-ধাপ যাচাইকরণ (2FA)",
+        "en": "Two-Factor Authentication (2FA)"
+    },
+    "দুই-ধাপ যাচাইকরণ (OTP \/ Authenticator) এবং ডিভাইস লগইন কার্যক্রম সংরক্ষণ পরবর্তী আপডেটে যুক্ত করা হবে।": {
+        "bn": "দুই-ধাপ যাচাইকরণ (OTP \/ Authenticator) এবং ডিভাইস লগইন কার্যক্রম সংরক্ষণ পরবর্তী আপডেটে যুক্ত করা হবে।",
+        "en": "Two-factor authentication and login device history will be added in a future update."
+    },
+    "লগইন কার্যক্রম": {
+        "bn": "লগইন কার্যক্রম",
+        "en": "Login Activity"
+    },
+    "ডিভাইস ও আইপি লগইন ইতিহাস টেবিল যুক্ত হলে এখানে বিস্তারিত লগ প্রদর্শিত হবে।": {
+        "bn": "ডিভাইস ও আইপি লগইন ইতিহাস টেবিল যুক্ত হলে এখানে বিস্তারিত লগ প্রদর্শিত হবে।",
+        "en": "Detailed login logs will appear here once device and IP history tracking is added."
+    },
+    "সেবার আবেদন": {
+        "bn": "সেবার আবেদন",
+        "en": "Service Application"
+    },
+    "সদস্য সেবা ও কল্যাণ আবেদন": {
+        "bn": "সদস্য সেবা ও কল্যাণ আবেদন",
+        "en": "Member Services & Welfare Application"
+    },
+    "ডাটাবেজ ক্যাটালগ + ডিজাইন ফর্ম": {
+        "bn": "ডাটাবেজ ক্যাটালগ + ডিজাইন ফর্ম",
+        "en": "Database Catalog + Design Form"
+    },
+    "সদস্যদের জন্য প্রাপ্য সেবাসমূহ দেখুন এবং সেবা আবেদনের ডিজাইন ফর্ম পর্যালোচনা করুন।": {
+        "bn": "সদস্যদের জন্য প্রাপ্য সেবাসমূহ দেখুন এবং সেবা আবেদনের ডিজাইন ফর্ম পর্যালোচনা করুন।",
+        "en": "Browse available member services and preview the service application form."
+    },
+    "সেবার আবেদন ফর্মটি ডিজাইন প্রিভিউ হিসেবে রাখা হয়েছে।": {
+        "bn": "সেবার আবেদন ফর্মটি ডিজাইন প্রিভিউ হিসেবে রাখা হয়েছে।",
+        "en": "The service application form is currently provided as a design preview."
+    },
+    "ডাটাবেজে থাকা সেবা ক্যাটালগ এখানে প্রদর্শিত হচ্ছে; সেবা আবেদন ও নথি আপলোডের ডাটাবেজ টেবিল পরবর্তী ধাপে যুক্ত হবে।": {
+        "bn": "ডাটাবেজে থাকা সেবা ক্যাটালগ এখানে প্রদর্শিত হচ্ছে; সেবা আবেদন ও নথি আপলোডের ডাটাবেজ টেবিল পরবর্তী ধাপে যুক্ত হবে।",
+        "en": "The service catalog from the database is displayed here; submission and upload tables will be added next."
+    },
+    "উপলব্ধ সেবাসমূহ": {
+        "bn": "উপলব্ধ সেবাসমূহ",
+        "en": "Available Services"
+    },
+    "সেবার আবেদন ফর্ম (ডিজাইন)": {
+        "bn": "সেবার আবেদন ফর্ম (ডিজাইন)",
+        "en": "Service Application Form (Design)"
+    },
+    "সেবার ধরন": {
+        "bn": "সেবার ধরন",
+        "en": "Service Type"
+    },
+    "আবেদনের বিষয়": {
+        "bn": "আবেদনের বিষয়",
+        "en": "Request Subject"
+    },
+    "আবেদনের বিষয় লিখুন": {
+        "bn": "আবেদনের বিষয় লিখুন",
+        "en": "Enter request subject"
+    },
+    "বিস্তারিত বিবরণ": {
+        "bn": "বিস্তারিত বিবরণ",
+        "en": "Details"
+    },
+    "আবেদনের বিস্তারিত বিবরণ লিখুন": {
+        "bn": "আবেদনের বিস্তারিত বিবরণ লিখুন",
+        "en": "Enter request details"
+    },
+    "সেবা আবেদন সংরক্ষণের জন্য ডাটাবেজ টেবিল পরবর্তী ধাপে যুক্ত হবে।": {
+        "bn": "সেবা আবেদন সংরক্ষণের জন্য ডাটাবেজ টেবিল পরবর্তী ধাপে যুক্ত হবে।",
+        "en": "Database tables for saving service requests will be added in the next phase."
+    },
+    "আবেদন জমা দিন (ডিজাইন)": {
+        "bn": "আবেদন জমা দিন (ডিজাইন)",
+        "en": "Submit Request (Design)"
+    },
+    "সদস্যপদ আবেদন ট্র্যাকিং": {
+        "bn": "সদস্যপদ আবেদন ট্র্যাকিং",
+        "en": "Membership Application Tracking"
+    },
+    "আপনার সংগঠনভিত্তিক সদস্যপদ আবেদনের বর্তমান অবস্থা, পর্যালোচনা মন্তব্য এবং অনুমোদন ইতিহাস এখানে দেখুন।": {
+        "bn": "আপনার সংগঠনভিত্তিক সদস্যপদ আবেদনের বর্তমান অবস্থা, পর্যালোচনা মন্তব্য এবং অনুমোদন ইতিহাস এখানে দেখুন।",
+        "en": "Track your organization-wise membership application status, review notes, and approval history."
+    },
+    "আবেদনের পরিসংখ্যান": {
+        "bn": "আবেদনের পরিসংখ্যান",
+        "en": "Application Statistics"
+    },
+    "সংশোধন প্রয়োজন": {
+        "bn": "সংশোধন প্রয়োজন",
+        "en": "Correction Needed"
+    },
+    "নির্বাচিত আবেদনের বর্তমান অবস্থা": {
+        "bn": "নির্বাচিত আবেদনের বর্তমান অবস্থা",
+        "en": "Selected Application Status"
+    },
+    "আবেদনের বর্তমান অবস্থা": {
+        "bn": "আবেদনের বর্তমান অবস্থা",
+        "en": "Current Application Status"
+    },
+    "আবেদনের তারিখ": {
+        "bn": "আবেদনের তারিখ",
+        "en": "Submitted Date"
+    },
+    "আবেদনের অগ্রগতির ধাপসমূহ": {
+        "bn": "আবেদনের অগ্রগতির ধাপসমূহ",
+        "en": "Application Progress Steps"
+    },
+    "আবেদন জমা": {
+        "bn": "আবেদন জমা",
+        "en": "Submitted"
+    },
+    "সদস্যপদ প্রদান": {
+        "bn": "সদস্যপদ প্রদান",
+        "en": "Membership Issued"
+    },
+    "পর্যালোচনা মন্তব্য": {
+        "bn": "পর্যালোচনা মন্তব্য",
+        "en": "Review Note"
+    },
+    "আবেদনের সংক্ষিপ্ত তথ্য": {
+        "bn": "আবেদনের সংক্ষিপ্ত তথ্য",
+        "en": "Application Summary"
+    },
+    "আবেদনকারী": {
+        "bn": "আবেদনকারী",
+        "en": "Applicant"
+    },
+    "পর্যালোচনার ইতিহাস": {
+        "bn": "পর্যালোচনার ইতিহাস",
+        "en": "Review History"
+    },
+    "আমার সকল আবেদনসমূহ": {
+        "bn": "আমার সকল আবেদনসমূহ",
+        "en": "All My Applications"
+    },
+    "সংগঠনভিত্তিক সব সদস্যপদ আবেদনের তালিকা": {
+        "bn": "সংগঠনভিত্তিক সব সদস্যপদ আবেদনের তালিকা",
+        "en": "List of all organization-wise membership applications"
+    },
+    "নতুন আবেদন": {
+        "bn": "নতুন আবেদন",
+        "en": "New Application"
+    },
+    "বর্তমান অবস্থা": {
+        "bn": "বর্তমান অবস্থা",
+        "en": "Current Status"
+    },
+    "কোনো আবেদন পাওয়া যায়নি।": {
+        "bn": "কোনো আবেদন পাওয়া যায়নি।",
+        "en": "No applications found."
+    },
+    "Quick navigation": {
+        "bn": "দ্রুত নেভিগেশন",
+        "en": "Quick navigation"
+    },
+    "ফি": {
+        "bn": "ফি",
+        "en": "Fee"
+    },
+    "আইডি": {
+        "bn": "আইডি",
+        "en": "ID"
+    },
+    "নোটিস": {
+        "bn": "নোটিস",
+        "en": "Notice"
+    },
+    "Open menu": {
+        "bn": "মেনু খুলুন",
+        "en": "Open menu"
+    },
+    "মেনু": {
+        "bn": "মেনু",
+        "en": "Menu"
+    },
+    "স্বাগতম,": {
+        "bn": "স্বাগতম,",
+        "en": "Welcome,"
+    },
+    "SKO সদস্য পোর্টালে আপনাকে স্বাগতম। আপনার সদস্যসংক্রান্ত তথ্য, সেবা, আবেদন ও সংগঠনের সকল কার্যক্রম এখানে দেখুন ও পরিচালনা করুন।": {
+        "bn": "SKO সদস্য পোর্টালে আপনাকে স্বাগতম। আপনার সদস্যসংক্রান্ত তথ্য, সেবা, আবেদন ও সংগঠনের সকল কার্যক্রম এখানে দেখুন ও পরিচালনা করুন।",
+        "en": "Welcome to the SKO Member Portal. View and manage your membership, fees, applications, and organizational activities."
+    },
+    "নিবন্ধনের তারিখ": {
+        "bn": "নিবন্ধনের তারিখ",
+        "en": "Registration Date"
+    },
+    "মেয়াদ উত্তীর্ণ": {
+        "bn": "মেয়াদ উত্তীর্ণ",
+        "en": "Expired"
+    },
+    "আবেদনসমূহ": {
+        "bn": "আবেদনসমূহ",
+        "en": "Applications"
+    },
+    "দ্রুত সেবাসমূহ": {
+        "bn": "দ্রুত সেবাসমূহ",
+        "en": "Quick Services"
+    },
+    "সব সেবা দেখুন": {
+        "bn": "সব সেবা দেখুন",
+        "en": "View All Services"
+    },
+    "সদস্যপদ নবায়ন": {
+        "bn": "সদস্যপদ নবায়ন",
+        "en": "Membership Renewal"
+    },
+    "অনুষ্ঠানসমূহ": {
+        "bn": "অনুষ্ঠানসমূহ",
+        "en": "Events"
+    },
+    "আবেদনের অবস্থা": {
+        "bn": "আবেদনের অবস্থা",
+        "en": "Application Status"
+    },
+    "সাম্প্রতিক পেমেন্ট": {
+        "bn": "সাম্প্রতিক পেমেন্ট",
+        "en": "Recent Payments"
+    },
+    "আমার আবেদনসমূহ": {
+        "bn": "আমার আবেদনসমূহ",
+        "en": "My Applications"
+    },
+    "এখনো কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি": {
+        "bn": "এখনো কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি",
+        "en": "No payment records found yet"
+    },
+    "সব পেমেন্ট ইতিহাস দেখুন": {
+        "bn": "সব পেমেন্ট ইতিহাস দেখুন",
+        "en": "View All Payment History"
+    },
+    "কোনো আবেদন পাওয়া যায়নি": {
+        "bn": "কোনো আবেদন পাওয়া যায়নি",
+        "en": "No applications found"
+    },
+    "সব আবেদনের অবস্থা দেখুন": {
+        "bn": "সব আবেদনের অবস্থা দেখুন",
+        "en": "View All Application Status"
+    },
+    "সর্বশেষ নোটিশ": {
+        "bn": "সর্বশেষ নোটিশ",
+        "en": "Latest Notices"
+    },
+    "কোনো নোটিশ পাওয়া যায়নি": {
+        "bn": "কোনো নোটিশ পাওয়া যায়নি",
+        "en": "No notices found"
+    },
+    "আসন্ন অনুষ্ঠান ও কর্মসূচি": {
+        "bn": "আসন্ন অনুষ্ঠান ও কর্মসূচি",
+        "en": "Upcoming Events & Programs"
+    },
+    "অনুষ্ঠানের বিস্তারিত দেখুন": {
+        "bn": "অনুষ্ঠানের বিস্তারিত দেখুন",
+        "en": "View Event Details"
+    },
+    "এই মুহূর্তে কোনো আসন্ন অনুষ্ঠান নির্ধারিত নেই": {
+        "bn": "এই মুহূর্তে কোনো আসন্ন অনুষ্ঠান নির্ধারিত নেই",
+        "en": "No upcoming events scheduled at the moment"
+    },
+    "সব অনুষ্ঠান দেখুন": {
+        "bn": "সব অনুষ্ঠান দেখুন",
+        "en": "View All Events"
+    },
+    "সদস্যদের জন্য": {
+        "bn": "সদস্যদের জন্য",
+        "en": "For Members"
+    },
+    "পেশাগত অধিকার ও প্রয়োজনীয় বিষয়ে সহযোগিতা": {
+        "bn": "পেশাগত অধিকার ও প্রয়োজনীয় বিষয়ে সহযোগিতা",
+        "en": "Support on professional rights and essential needs"
+    },
+    "আপনার মতামত অথবা পরামর্শ দিন": {
+        "bn": "আপনার মতামত অথবা পরামর্শ দিন",
+        "en": "Share your feedback or suggestions"
+    },
+    "মতামত পাঠান": {
+        "bn": "মতামত পাঠান",
+        "en": "Send Feedback"
+    },
+    "Sidebar menu": {
+        "bn": "সাইডবার মেনু",
+        "en": "Sidebar menu"
+    },
+    "Close menu": {
+        "bn": "মেনু বন্ধ করুন",
+        "en": "Close menu"
+    },
+    "সদস্যপদ ও ফি": {
+        "bn": "সদস্যপদ ও ফি",
+        "en": "Membership & Fees"
+    },
+    "সদস্যপদ তথ্য": {
+        "bn": "সদস্যপদ তথ্য",
+        "en": "Membership Info"
+    },
+    "সেবাসমূহের আবেদন": {
+        "bn": "সেবাসমূহের আবেদন",
+        "en": "Service Applications"
+    },
+    "সেবা আবেদন": {
+        "bn": "সেবা আবেদন",
+        "en": "Service Request"
+    },
+    "সদস্যপদ আবেদন": {
+        "bn": "সদস্যপদ আবেদন",
+        "en": "Membership Application"
+    },
+    "আমার সেবা অনুরোধ": {
+        "bn": "আমার সেবা অনুরোধ",
+        "en": "My Service Requests"
+    },
+    "সনদপত্র ও ডকুমেন্ট": {
+        "bn": "সনদপত্র ও ডকুমেন্ট",
+        "en": "Certificates & Documents"
+    },
+    "প্রকাশনা (পত্রিকা)": {
+        "bn": "প্রকাশনা (পত্রিকা)",
+        "en": "Publications"
+    },
+    "সহযোগী সংগঠন ও কমিটি": {
+        "bn": "সহযোগী সংগঠন ও কমিটি",
+        "en": "Associate Orgs & Committees"
+    },
+    "নিরাপত্তা সেটিংস": {
+        "bn": "নিরাপত্তা সেটিংস",
+        "en": "Security Settings"
+    },
+    "মূল ওয়েবসাইট": {
+        "bn": "মূল ওয়েবসাইট",
+        "en": "Main Website"
+    },
+    "শিক্ষক-কর্মচারীর ঐক্য, অধিকার ও কল্যাণ": {
+        "bn": "শিক্ষক-কর্মচারীর ঐক্য, অধিকার ও কল্যাণ",
+        "en": "Unity, Rights & Welfare of Teachers and Employees"
+    },
+    "পেজ খুঁজুন…": {
+        "bn": "পেজ খুঁজুন…",
+        "en": "Search page…"
+    },
+    "Profile": {
+        "bn": "প্রোফাইল",
+        "en": "Profile"
+    },
+    "SKO সদস্য": {
+        "bn": "SKO সদস্য",
+        "en": "SKO Member"
+    },
+    "Member dashboard": {
+        "bn": "সদস্য ড্যাশবোর্ড",
+        "en": "Member dashboard"
+    },
+    "শিক্ষক কর্মচারী ঐক্য জোট (SKO)। সর্বস্বত্ব সংরক্ষিত।": {
+        "bn": "শিক্ষক কর্মচারী ঐক্য জোট (SKO)। সর্বস্বত্ব সংরক্ষিত।",
+        "en": "Shikkhok Kormochari Oikkajote (SKO). All rights reserved."
+    },
+    "নিরাপদ ও নির্ভরযোগ্য": {
+        "bn": "নিরাপদ ও নির্ভরযোগ্য",
+        "en": "Safe & Reliable"
+    },
+    "Search page": {
+        "bn": "পেজ খুঁজুন",
+        "en": "Search page"
+    },
+    "কোন পেজে যেতে চান?": {
+        "bn": "কোন পেজে যেতে চান?",
+        "en": "Which page do you want to visit?"
+    },
+    "Profile updated successfully": {
+        "bn": "প্রোফাইল তথ্য সফলভাবে হালনাগাদ হয়েছে।",
+        "en": "Profile updated successfully."
+    },
+    "Current password does not match": {
+        "bn": "বর্তমান পাসওয়ার্ড সঠিক নয়।",
+        "en": "Current password does not match."
+    },
+    "Password updated successfully": {
+        "bn": "পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে।",
+        "en": "Password updated successfully."
+    },
+    "Current photo": {
+        "bn": "Current photo",
+        "en": "Current photo"
+    },
+    "শিরোনাম": {
+        "bn": "শিরোনাম",
+        "en": "শিরোনাম"
+    },
+    "ফি তালিকা": {
+        "bn": "ফি তালিকা",
+        "en": "ফি তালিকা"
+    },
+    "আপনার যুক্ত সংগঠনসমূহের নোটিশ, নির্দেশনা ও সংবাদ এখানে প্রদর্শিত হচ্ছে।": {
+        "bn": "আপনার যুক্ত সংগঠনসমূহের নোটিশ, নির্দেশনা ও সংবাদ এখানে প্রদর্শিত হচ্ছে।",
+        "en": "আপনার যুক্ত সংগঠনসমূহের নোটিশ, নির্দেশনা ও সংবাদ এখানে প্রদর্শিত হচ্ছে।"
+    },
+    "সংগঠন অনুযায়ী দেখুন": {
+        "bn": "সংগঠন অনুযায়ী দেখুন",
+        "en": "সংগঠন অনুযায়ী দেখুন"
+    },
+    "আমার সকল সংগঠন ও কেন্দ্রীয়": {
+        "bn": "আমার সকল সংগঠন ও কেন্দ্রীয়",
+        "en": "আমার সকল সংগঠন ও কেন্দ্রীয়"
+    },
+    "Service requests and complaints": {
+        "bn": "Service requests and complaints",
+        "en": "Service requests and complaints"
+    },
+    "Submit a service request or complaint and follow its review status here.": {
+        "bn": "Submit a service request or complaint and follow its review status here.",
+        "en": "Submit a service request or complaint and follow its review status here."
+    },
+    "Request type": {
+        "bn": "Request type",
+        "en": "Request type"
+    },
+    "Submit request": {
+        "bn": "Submit request",
+        "en": "Submit request"
+    },
+    "My submitted requests": {
+        "bn": "My submitted requests",
+        "en": "My submitted requests"
+    },
+    "Request": {
+        "bn": "Request",
+        "en": "Request"
+    },
+    "Admin note": {
+        "bn": "Admin note",
+        "en": "Admin note"
+    },
+    "No requests submitted yet": {
+        "bn": "No requests submitted yet",
+        "en": "No requests submitted yet"
+    },
+    "Service and welfare request status": {
+        "bn": "Service and welfare request status",
+        "en": "Service and welfare request status"
+    },
+    "Current status": {
+        "bn": "Current status",
+        "en": "Current status"
+    },
+    "No service requests submitted yet": {
+        "bn": "No service requests submitted yet",
+        "en": "No service requests submitted yet"
+    },
+    "Select one of your organizations": {
+        "bn": "Select one of your organizations",
+        "en": "Select one of your organizations"
+    },
+    "Request submitted successfully": {
+        "bn": "Request submitted successfully",
+        "en": "Request submitted successfully"
+    },
+    "All requests": {
+        "bn": "সকল অনুরোধ",
+        "en": "All requests"
+    },
+    "In progress": {
+        "bn": "চলমান",
+        "en": "In progress"
+    },
+    "in-progress": {
+        "bn": "চলমান",
+        "en": "In progress"
+    },
+    "completed": {
+        "bn": "সম্পন্ন",
+        "en": "Completed"
+    },
+    "service": {
+        "bn": "সেবা অনুরোধ",
+        "en": "Service request"
+    },
+    "complaint": {
+        "bn": "অভিযোগ",
+        "en": "Complaint"
+    },
+    "welfare": {
+        "bn": "কল্যাণ সহায়তা",
+        "en": "Welfare assistance"
+    },
+    "other": {
+        "bn": "অন্যান্য",
+        "en": "Other"
+    },
+    "Service": {
+        "bn": "সেবা অনুরোধ",
+        "en": "Service"
+    },
+    "Complaint": {
+        "bn": "অভিযোগ",
+        "en": "Complaint"
+    },
+    "Member service requests": {
+        "bn": "সদস্য সেবা অনুরোধসমূহ",
+        "en": "Member service requests"
+    },
+    "Member Services": {
+        "bn": "সদস্য সেবা",
+        "en": "Member Services"
+    },
+    "Review and update member service, complaint and welfare requests": {
+        "bn": "সদস্যদের সেবা, অভিযোগ ও কল্যাণ অনুরোধ পর্যালোচনা ও হালনাগাদ করুন",
+        "en": "Review and update member service, complaint and welfare requests"
+    },
+    "Request status": {
+        "bn": "অনুরোধের অবস্থা",
+        "en": "Request status"
+    },
+    "Total requests": {
+        "bn": "মোট অনুরোধ",
+        "en": "Total requests"
+    },
+    "Search member, subject or details": {
+        "bn": "সদস্য, বিষয় বা বিবরণ দিয়ে খুঁজুন",
+        "en": "Search member, subject or details"
+    },
+    "Submitted date": {
+        "bn": "জমাদানের তারিখ",
+        "en": "Submitted date"
+    },
+    "Submitted from": {
+        "bn": "শুরুর তারিখ",
+        "en": "Submitted from"
+    },
+    "Submitted to": {
+        "bn": "শেষ তারিখ",
+        "en": "Submitted to"
+    },
+    "Member requests": {
+        "bn": "সদস্য অনুরোধসমূহ",
+        "en": "Member requests"
+    },
+    "Request details": {
+        "bn": "অনুরোধের বিবরণ",
+        "en": "Request details"
+    },
+    "Review and response": {
+        "bn": "পর্যালোচনা ও উত্তর",
+        "en": "Review and response"
+    },
+    "Reply or review note": {
+        "bn": "উত্তর বা পর্যালোচনা মন্তব্য লিখুন",
+        "en": "Reply or review note"
+    },
+    "Save review": {
+        "bn": "পর্যালোচনা সংরক্ষণ করুন",
+        "en": "Save review"
+    },
+    "No member requests found": {
+        "bn": "কোনো সদস্য অনুরোধ পাওয়া যায়নি",
+        "en": "No member requests found"
+    },
+    "Request status updated": {
+        "bn": "অনুরোধের অবস্থা সফলভাবে হালনাগাদ হয়েছে",
+        "en": "Request status updated"
+    },
+    "Service request": {
+        "bn": "সেবা অনুরোধ",
+        "en": "Service request"
+    },
+    "Welfare assistance": {
+        "bn": "কল্যাণ সহায়তা",
+        "en": "Welfare assistance"
     }
 }

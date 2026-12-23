@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\GeographicAreaController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MemberDocumentManagementController;
+use App\Http\Controllers\Admin\MemberServiceRequestController;
 use App\Http\Controllers\Admin\MembershipApplicationController;
 use App\Http\Controllers\Admin\MembershipDocumentController;
 use App\Http\Controllers\Admin\MembershipEligibilityController;
@@ -60,7 +61,7 @@ use App\Http\Controllers\Frontend\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
-require __DIR__.'/frontend.php';
+require __DIR__ . '/frontend.php';
 Route::post('/locale', [TranslationController::class, 'locale'])->name('locale.update');
 
 Route::middleware('guest:web')->group(function (): void {
@@ -372,6 +373,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
 
     Route::post('/membership-applications/bulk-decision', [MembershipApplicationController::class, 'bulk'])->middleware(['can:membership-applications.view', 'can:membership-applications.decide'])->name('membership-applications.bulk');
     Route::get('/membership-applications', [MembershipApplicationController::class, 'index'])->middleware('can:membership-applications.view')->name('membership-applications.index');
+    Route::get('/member-requests', [MemberServiceRequestController::class, 'index'])->middleware('can:member-requests.view')->name('member-requests.index');
+    Route::put('/member-requests/{memberRequest}', [MemberServiceRequestController::class, 'update'])->middleware('can:member-requests.update')->name('member-requests.update');
     Route::get('/membership-applications/{person}/review', [MembershipApplicationController::class, 'show'])->whereNumber('person')->middleware('can:membership-applications.review')->name('membership-applications.show');
     Route::get('/membership-applications/{person}/decision', [MembershipApplicationController::class, 'show'])->whereNumber('person')->middleware('can:membership-applications.review')->name('membership-applications.decision');
     Route::post('/membership-applications/{person}/{organization}/decision', [MembershipApplicationController::class, 'decide'])->whereNumber(['person', 'organization'])->middleware('can:membership-applications.decide')->name('membership-applications.update');
@@ -399,8 +402,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
         if (in_array($screen, ['directory', 'memberships', 'member-details', 'documents', 'verification', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
             continue;
         }
-        Route::get('/'.$definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:'.$definition['permission'])->name($definition['route']);
-        Route::post('/membership-preview/'.$screen, [MemberController::class, 'preview'])->defaults('screen', $screen)->middleware('can:'.$definition['permission'])->name('member-design.'.$screen.'.preview');
+        Route::get('/' . $definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:' . $definition['permission'])->name($definition['route']);
+        Route::post('/membership-preview/' . $screen, [MemberController::class, 'preview'])->defaults('screen', $screen)->middleware('can:' . $definition['permission'])->name('member-design.' . $screen . '.preview');
     }
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard');

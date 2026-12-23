@@ -458,7 +458,7 @@
 
         <section class="section-wrap services-section">
             <div class="container px-lg-4">
-                {{-- @if ($services->isNotEmpty())
+                @if ($services->isNotEmpty())
                     <div class="section-heading">
                         <h2><i class="fa-solid fa-users"></i> {{ ui('Member services') }}</h2><a
                             href="{{ route('frontend.member-services') }}"
@@ -467,15 +467,14 @@
                     <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3" data-no-translate>
                         @foreach ($services as $service)
                             <div class="col"><a
-                                    class="service-card service-{{ $service->settings['color'] ?? 'green' }}"
-                                    href="{{ $service->link ?: route('frontend.services.show', $service) }}"><i
+                                    class="service-card service-{{ $service->settings['color'] ?? 'green' }}"><i
                                         class="{{ $service->iconClass('fa-hand-holding-heart') }}"></i><strong>{{ $service->localized('title') }}</strong><span
                                         class="sc-sub">{{ $service->localized('subtitle') }}</span><span class="sc-go"
                                         aria-hidden="true"></span></a></div>
                         @endforeach
                     </div>
-                @endif --}}
-                @if ($campaign)
+                @endif
+                @if ($leaders->isNotEmpty() || $campaign)
                     <div class="row g-3 leadership-row">
                         {{-- Chairman & Secretary General: now shown in the home hero (partials/sko/home-leaders)
                         @if ($leaders->isNotEmpty())
@@ -488,7 +487,7 @@
                                         </h2>
                                          <a href="{{ route('frontend.leadership') }}" class="view-link">
                                             {{ ui('View all') }} <i class="fa-solid fa-arrow-right"></i>
-                                        </a> 
+                                        </a>
                                     </div>
 
                                     <div class="row g-3" data-no-translate>
