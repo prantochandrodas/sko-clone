@@ -1,0 +1,26 @@
+diff --git a/resources/views/frontend/pratyusher-alo.blade.php b/resources/views/frontend/pratyusher-alo.blade.php
+index 76f3588..aea750b 100644
+--- a/resources/views/frontend/pratyusher-alo.blade.php
++++ b/resources/views/frontend/pratyusher-alo.blade.php
+@@ -13,18 +13,18 @@
+             class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-4">
+             @if ($previousDate)
+                 <a class="btn btn-outline-primary" href="{{ route('frontend.pratyusher-alo', ['date' => $previousDate]) }}">
+-                    <i class="fa-solid fa-chevron-left"></i> আগের সংখ্যা
++                    <i class="fa-solid fa-chevron-left"></i> আগের তারিখ
+                 </a>
+             @endif
+             <label for="alo-date" class="visually-hidden">তারিখ নির্বাচন করুন</label>
+             <input id="alo-date" type="date" name="date" value="{{ $date }}" max="{{ $today }}" class="form-control w-auto">
+             <button type="submit" class="btn btn-primary">দেখুন</button>
+             @if ($date !== $today)
+-                <a class="btn btn-outline-secondary" href="{{ route('frontend.pratyusher-alo') }}">আজকের সংখ্যা</a>
++                <a class="btn btn-outline-secondary" href="{{ route('frontend.pratyusher-alo') }}">আজকের তারিখ</a>
+             @endif
+             @if ($nextDate)
+                 <a class="btn btn-outline-primary" href="{{ route('frontend.pratyusher-alo', ['date' => $nextDate]) }}">
+-                    পরের সংখ্যা <i class="fa-solid fa-chevron-right"></i>
++                    পরের তারিখ <i class="fa-solid fa-chevron-right"></i>
+                 </a>
+             @endif
+         </form>
