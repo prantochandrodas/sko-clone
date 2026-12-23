@@ -47,8 +47,8 @@
                     </div>
                 </div>
                 {{-- মোবাইল ব্রাউজারে এমবেডেড পিডিএফ ঠিকমতো দেখায় না, তাই শুধু বড় স্ক্রিনে --}}
-                <iframe class="d-none d-md-block w-100 border-0" style="height:80vh" loading="lazy"
-                    src="{{ asset($document->file_path) }}" title="{{ $document->displayTitle() }}"></iframe>
+                <iframe class="d-none d-md-block w-100 border-0" style="aspect-ratio:2/3" loading="lazy"
+                    src="{{ asset($document->file_path) }}#view=Fit" title="{{ $document->displayTitle() }}"></iframe>
             </section>
         @empty
             <div class="alert alert-info text-center">এই তারিখে কোনো প্রকাশনা পাওয়া যায়নি।</div>
