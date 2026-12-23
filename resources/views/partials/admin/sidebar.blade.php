@@ -22,6 +22,11 @@
                     @if (request()->routeIs('admin.dashboard.analytics')) aria-current="page" @endif>{{ ui('Membership and financial analytics') }}</a>
             </div>
         @endcan
+        @canany(['pratyusher-alo.view', 'pratyusher-alo.create'])
+            <a class="side-link {{ request()->routeIs('admin.pratyusher-alo.*') ? 'selected' : '' }}"
+                href="{{ auth('web')->user()->can('pratyusher-alo.view') ? route('admin.pratyusher-alo.index') : route('admin.pratyusher-alo.create') }}"><i
+                    class="fa-solid fa-file-pdf"></i> প্রত্যুষের আলো</a>
+        @endcanany
         @canany(['organizations.view', 'organizations.create', 'organizations.edit', 'organizations.delete',
             'organizations.status', 'organization-types.view', 'organization-types.create', 'organization-types.edit',
             'organization-types.delete', 'organization-banners.view', 'organization-banners.create',

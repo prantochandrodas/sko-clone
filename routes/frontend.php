@@ -18,6 +18,7 @@ use App\Http\Controllers\Frontend\NewsController;
 use App\Http\Controllers\Frontend\NoticeController;
 use App\Http\Controllers\Frontend\OathController;
 use App\Http\Controllers\Frontend\OrganizationStructureController;
+use App\Http\Controllers\Frontend\PratyusherAloController;
 use App\Http\Controllers\Frontend\PublicationController;
 use App\Http\Controllers\Frontend\VerifyMemberController;
 use App\Http\Controllers\Frontend\WebsiteContentController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\Member\MemberPortalController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/about', AboutController::class)->name('frontend.about');
+Route::get('/pratyusher-alo', PratyusherAloController::class)->name('frontend.pratyusher-alo');
 Route::get('/associate-orgs', [AssociateOrganizationController::class, 'index'])->name('frontend.associate-orgs');
 Route::get('/central-instructions', [CentralInstructionController::class, 'index'])->name('frontend.central-instructions');
 Route::get('/central-instructions/{centralInstruction}', [CentralInstructionController::class, 'show'])->whereNumber('centralInstruction')->name('frontend.central-instructions.show');

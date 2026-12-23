@@ -41,6 +41,7 @@ use App\Http\Controllers\Admin\OrganizationTypeController;
 use App\Http\Controllers\Admin\OrganizationUnitController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\ProfessionController;
+use App\Http\Controllers\Admin\PratyusherAloController;
 use App\Http\Controllers\Admin\PublicationBannerController;
 use App\Http\Controllers\Admin\PublicationCategoryController;
 use App\Http\Controllers\Admin\PublicationController;
@@ -134,6 +135,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
         ->middlewareFor(['create', 'store'], 'can:oath-contents.create')
         ->middlewareFor(['edit', 'update'], 'can:oath-contents.edit')
         ->middlewareFor('destroy', 'can:oath-contents.delete');
+    Route::resource('pratyusher-alo', PratyusherAloController::class)->except('show')
+        ->parameters(['pratyusher-alo' => 'document'])
+        ->middlewareFor('index', 'can:pratyusher-alo.view')
+        ->middlewareFor(['create', 'store'], 'can:pratyusher-alo.create')
+        ->middlewareFor(['edit', 'update'], 'can:pratyusher-alo.edit')
+        ->middlewareFor('destroy', 'can:pratyusher-alo.delete');
     Route::resource('publication-categories', PublicationCategoryController::class)->except('show')
         ->middlewareFor('index', 'can:publication-categories.view')
         ->middlewareFor(['create', 'store'], 'can:publication-categories.create')
