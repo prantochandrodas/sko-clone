@@ -91,14 +91,39 @@
         </form>
 
         <section class="cm-panel">
-            <div class="cm-panel-header">
+            <div class="cm-panel-header flex-wrap gap-2">
                 <h2><i class="fa-regular fa-circle-check"></i> অনুমোদন তালিকা ({{ system_number($items->total()) }} টি)</h2>
+                @can('committees.approve')
+                    <div class="cm-panel-tools align-items-center" id="cm-bulk-approval-bar">
+                        <span class="small fw-semibold text-primary me-1" data-bulk-selected-count>নির্বাচিত: ০ টি</span>
+                        <button type="button" class="cm-btn cm-btn-sm cm-btn-green" disabled
+                            data-bulk-decision-btn data-decision="approve"
+                            data-action="{{ route('admin.committees.approval.bulk-decide') }}">
+                            <i class="fa-solid fa-check-double"></i> নির্বাচিত অনুমোদন
+                        </button>
+                        <button type="button" class="cm-btn cm-btn-sm cm-btn-soft-red" disabled
+                            data-bulk-decision-btn data-decision="reject"
+                            data-action="{{ route('admin.committees.approval.bulk-decide') }}">
+                            <i class="fa-solid fa-xmark"></i> নির্বাচিত প্রত্যাখ্যান
+                        </button>
+                        <button type="button" class="cm-btn cm-btn-sm cm-btn-light" disabled
+                            data-bulk-decision-btn data-decision="pending"
+                            data-action="{{ route('admin.committees.approval.bulk-decide') }}">
+                            <i class="fa-solid fa-rotate-left"></i> অপেক্ষমাণ করুন
+                        </button>
+                    </div>
+                @endcan
             </div>
 
             <div class="cm-table-wrap">
                 <table class="cm-table">
                     <thead>
                         <tr>
+                            @can('committees.approve')
+                                <th width="34" class="text-center">
+                                    <input type="checkbox" id="cm-approval-select-all" aria-label="সব নির্বাচন করুন">
+                                </th>
+                            @endcan
                             <th width="34">#</th>
                             <th>কমিটির নাম</th>
                             <th>সংগঠন</th>
@@ -112,10 +137,15 @@
                     <tbody>
                         @forelse ($items as $idx => $item)
                             <tr>
+                                @can('committees.approve')
+                                    <td class="text-center">
+                                        <input type="checkbox" class="cm-approval-checkbox" value="{{ $item->id }}" aria-label="{{ $item->displayNameWithOrganization('bn') }}">
+                                    </td>
+                                @endcan
                                 <td><strong>{{ system_number(($items->firstItem() ?? 1) + $idx) }}</strong></td>
                                 <td class="cm-name-cell">
-                                    <strong>{{ $item->name_bn }}</strong>
-                                    <small>{{ $item->reference_no ?: ($item->name_en ?: '') }}</small>
+                                    <strong>{{ $item->displayNameWithOrganization('bn') }}</strong>
+                                    <small>{{ $item->reference_no ?: $item->displayNameWithOrganization('en') }}</small>
                                 </td>
                                 <td>{{ $item->organization?->acronym ?: ($item->organization?->displayName() ?? '—') }}</td>
                                 <td>
@@ -150,7 +180,7 @@
                                                     data-bs-toggle="modal" data-bs-target="#cmApprovalModal"
                                                     data-action="{{ route('admin.committees.approval.decide', $item) }}"
                                                     data-decision="approve"
-                                                    data-committee-name="{{ $item->name_bn }}"
+                                                    data-committee-name="{{ $item->displayNameWithOrganization('bn') }}"
                                                     data-approval-no="{{ $item->approval_no }}">
                                                     <i class="fa-solid fa-check"></i> অনুমোদন
                                                 </button>
@@ -160,7 +190,7 @@
                                                     data-bs-toggle="modal" data-bs-target="#cmApprovalModal"
                                                     data-action="{{ route('admin.committees.approval.decide', $item) }}"
                                                     data-decision="reject"
-                                                    data-committee-name="{{ $item->name_bn }}">
+                                                    data-committee-name="{{ $item->displayNameWithOrganization('bn') }}">
                                                     <i class="fa-solid fa-xmark"></i> প্রত্যাখ্যান
                                                 </button>
                                             @endif
@@ -179,7 +209,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-5 text-muted">এই তালিকায় কোনো কমিটি নেই।</td>
+                                <td colspan="{{ auth()->user()?->can('committees.approve') ? 9 : 8 }}" class="text-center py-5 text-muted">এই তালিকায় কোনো কমিটি নেই।</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -219,6 +249,33 @@
                         <button type="button" class="cm-btn cm-btn-sm cm-btn-light" data-bs-dismiss="modal">বাতিল</button>
                         <button type="submit" class="cm-btn cm-btn-sm cm-btn-green" data-approval-submit-btn>
                             <i class="fa-solid fa-check"></i> নিশ্চিত করুন
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal fade cm-modal" id="cmBulkApprovalModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form class="modal-content" method="POST" action="{{ route('admin.committees.approval.bulk-decide') }}">
+                    @csrf
+                    <input type="hidden" name="decision" value="approve">
+                    <div data-bulk-id-inputs></div>
+                    <div class="modal-header">
+                        <h5 class="modal-title" data-bulk-modal-title>একাধিক কমিটি অনুমোদন</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="small mb-3"><strong data-bulk-modal-summary></strong></p>
+                        <div class="cm-field">
+                            <label>মন্তব্য (ঐচ্ছিক — সব নির্বাচিত কমিটির জন্য প্রযোজ্য)</label>
+                            <textarea name="approval_note" maxlength="1000" placeholder="অনুমোদন বা প্রত্যাখ্যানের কারণ/মন্তব্য..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="cm-btn cm-btn-sm cm-btn-light" data-bs-dismiss="modal">বাতিল</button>
+                        <button type="submit" class="cm-btn cm-btn-sm cm-btn-green" data-bulk-submit-btn>
+                            <i class="fa-solid fa-check-double"></i> নিশ্চিত করুন
                         </button>
                     </div>
                 </form>

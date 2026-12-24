@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\UpdateOrganizationStatusRequest;
 use App\Models\Member;
 use App\Models\Organization;
 use App\Models\OrganizationType;
+use App\Services\CommitteeGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -114,6 +115,26 @@ class OrganizationController extends Controller
         });
 
         return redirect()->route('admin.organizations.activation', ['selected' => $organization->getKey()])->with('success', ui('Status updated successfully'));
+    }
+
+    public function generateCommittees(Organization $organization, CommitteeGenerator $generator): RedirectResponse
+    {
+        $result = $generator->generateForOrganization($organization);
+
+        $message = $result['created'] > 0
+            ? sprintf(
+                '%s — %s টি কমিটি সফলভাবে তৈরি হয়েছে (অপেক্ষমাণ অবস্থায়)। বিদ্যমান ছিল: %s টি।',
+                $organization->displayName(),
+                system_number($result['created']),
+                system_number($result['skipped']),
+            )
+            : sprintf(
+                '%s — সকল কমিটি (%s টি) ইতিমধ্যেই তৈরি করা আছে।',
+                $organization->displayName(),
+                system_number($result['skipped']),
+            );
+
+        return redirect()->back()->with('success', $message);
     }
 
     public function destroy(Organization $organization): RedirectResponse

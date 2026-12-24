@@ -184,6 +184,19 @@ class Committee extends Model
         return $this->{$primary} ?: $this->{$fallback};
     }
 
+    public function displayNameWithOrganization(?string $locale = null): string
+    {
+        $isEn = ($locale ?? app()->getLocale()) === 'en';
+        $name = trim((string) ($isEn ? ($this->name_en ?: $this->name_bn) : ($this->name_bn ?: $this->name_en)));
+        $orgName = trim((string) ($isEn ? ($this->organization?->name_en ?: $this->organization?->name_bn) : ($this->organization?->name_bn ?: $this->organization?->name_en)));
+
+        if ($orgName !== '' && $name !== '' && ! str_contains($name, $orgName)) {
+            return $name.' ('.$orgName.')';
+        }
+
+        return $name !== '' ? $name : ($orgName !== '' ? $orgName : '—');
+    }
+
     public function localizedTenure(): string
     {
         if ($this->start_date && $this->end_date) {

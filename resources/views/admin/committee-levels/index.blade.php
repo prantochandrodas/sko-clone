@@ -37,6 +37,7 @@
                             <th>নাম (বাংলা)</th>
                             <th>নাম (English)</th>
                             <th>কোড</th>
+                            <th>সদস্যপদ চার্জ (৳)</th>
                             <th>কমিটি সংখ্যা</th>
                             <th>অবস্থা</th>
                             <th>কার্যক্রম</th>
@@ -49,6 +50,7 @@
                                 <td><strong>{{ $item->name_bn }}</strong></td>
                                 <td>{{ $item->name_en }}</td>
                                 <td><code>{{ $item->code }}</code></td>
+                                <td class="fw-semibold text-nowrap">{{ system_number(number_format((float) $item->membership_charge, 2)) }} ৳</td>
                                 <td>{{ system_number($item->committees_count) }}</td>
                                 <td>{{ ui($item->is_active ? 'Active' : 'Inactive') }}</td>
                                 <td>
@@ -70,7 +72,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="7" class="design-empty">{{ ui('No records found') }}</td></tr>
+                            <tr><td colspan="8" class="design-empty">{{ ui('No records found') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>

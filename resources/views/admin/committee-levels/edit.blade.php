@@ -21,8 +21,11 @@
     @include('admin.design.assets')
     @push('scripts')
         <script>
-            jQuery(function ($) {
-                $('.js-select2').select2({ width: '100%', language: document.documentElement.lang === 'bn' ? 'bn' : 'en' });
+            jQuery(function($) {
+                $('.js-select2').select2({
+                    width: '100%',
+                    language: document.documentElement.lang === 'bn' ? 'bn' : 'en'
+                });
             });
         </script>
     @endpush

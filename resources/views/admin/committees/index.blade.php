@@ -23,6 +23,17 @@
         @include('admin.committees._top-tabs', ['activeTab' => 'list'])
         @include('admin.committees._stats', ['stats' => $stats])
 
+        @if (session('import_errors'))
+            <div class="alert alert-warning mb-3" role="alert">
+                <strong><i class="fa-solid fa-triangle-exclamation"></i> কিছু সারি ইমপোর্ট করা যায়নি:</strong>
+                <ul class="mb-0 mt-2 small">
+                    @foreach (session('import_errors') as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form method="GET" action="{{ route('admin.committees.index') }}" class="cm-filter-bar">
             <input type="hidden" name="per_page" value="{{ pagination_per_page() }}">
 
@@ -166,6 +177,9 @@
                             <i class="fa-solid fa-print"></i> প্রিন্ট
                         </a>
                         @can('committees.create')
+                            <button type="button" class="cm-btn cm-btn-sm cm-btn-soft-green" data-bs-toggle="modal" data-bs-target="#cmImportCommitteesModal">
+                                <i class="fa-solid fa-file-import"></i> ইমপোর্ট (Excel)
+                            </button>
                             <a class="cm-btn cm-btn-sm cm-btn-green" href="{{ route('admin.committees.create') }}">
                                 <i class="fa-solid fa-plus"></i> নতুন কমিটি
                             </a>
@@ -196,8 +210,8 @@
                                 <tr data-committee-row="{{ $item->id }}" class="{{ $isSelected ? 'is-selected' : '' }}">
                                     <td><strong>{{ system_number(($items->firstItem() ?? 1) + $index) }}</strong></td>
                                     <td class="cm-name-cell">
-                                        <strong>{{ $item->name_bn }}</strong>
-                                        <small>{{ $item->reference_no ?: ($item->name_en ?: '') }}</small>
+                                        <strong>{{ $item->displayNameWithOrganization('bn') }}</strong>
+                                        <small>{{ $item->reference_no ?: $item->displayNameWithOrganization('en') }}</small>
                                     </td>
                                     <td>{{ $item->organization?->acronym ?: ($item->organization?->displayName() ?? '—') }}</td>
                                     <td><span class="cm-pill {{ $item->levelBadgeClass() }}">{{ $item->levelLabel() }}</span></td>
@@ -340,6 +354,71 @@
             </aside>
         </div>
     </div>
+
+    @can('committees.create')
+        <div class="modal fade cm-modal" id="cmImportCommitteesModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <form class="modal-content" method="POST" action="{{ route('admin.committees.import') }}" enctype="multipart/form-data">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fa-solid fa-file-excel text-success"></i> Excel/CSV থেকে কমিটি ইমপোর্ট</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info small mb-3">
+                            <strong>নির্দেশনা:</strong> টেমপ্লেটে কমিটির <strong>সকল ফিল্ড</strong> রাখা আছে।
+                            শুধু <strong>সহযোগী সংগঠন</strong>, <strong>কমিটির নাম (বাংলা)</strong> এবং <strong>কমিটির নাম (English)</strong> আবশ্যক;
+                            বাকি যেকোনো ফিল্ড আপনার প্রয়োজন অনুযায়ী দিতে পারবেন, আর খালি রাখলে <code>NULL</code> হিসেবে সেভ হবে।
+                        </div>
+
+                        <div class="table-responsive mb-3">
+                            <table class="table table-sm table-bordered mb-0 small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>আবশ্যক কলাম</th>
+                                        <th>ঐচ্ছিক কলাম (খালি রাখলে NULL)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            সহযোগী সংগঠন (কোড/নাম), কমিটির নাম (বাংলা), কমিটির নাম (English)
+                                        </td>
+                                        <td>
+                                            কমিটির ধরন, সাংগঠনিক স্তর, বিভাগ, জেলা, উপজেলা/থানা, মহানগর, স্লাগ,
+                                            কার্যকাল শুরু, মেয়াদ শেষ (<code>YYYY-MM-DD</code>), কমিটির অবস্থা, অনুমোদনের অবস্থা,
+                                            অনুমোদন নং, অনুমোদন মন্তব্য, স্মারক নং, বিবরণ (বাংলা/English),
+                                            অফিসের ঠিকানা, মোবাইল/ফোন, ইমেইল, ওয়েবসাইট, ক্রম, সক্রিয় (1/0)
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <a class="cm-btn cm-btn-sm cm-btn-soft-green" href="{{ route('admin.committees.import-template', 'xlsx') }}">
+                                <i class="fa-solid fa-download"></i> Sample Excel (.xlsx)
+                            </a>
+                            <a class="cm-btn cm-btn-sm cm-btn-light" href="{{ route('admin.committees.import-template', 'csv') }}">
+                                <i class="fa-solid fa-download"></i> Sample CSV (.csv)
+                            </a>
+                        </div>
+
+                        <div class="cm-field">
+                            <label for="committee-import-file">Excel / CSV ফাইল নির্বাচন করুন (সর্বোচ্চ 5 MB) *</label>
+                            <input id="committee-import-file" type="file" name="import_file" class="form-control" accept=".xlsx,.csv,.txt" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="cm-btn cm-btn-sm cm-btn-light" data-bs-dismiss="modal">বাতিল</button>
+                        <button type="submit" class="cm-btn cm-btn-sm cm-btn-green">
+                            <i class="fa-solid fa-upload"></i> ইমপোর্ট করুন
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endcan
 @endsection
 
 @push('scripts')

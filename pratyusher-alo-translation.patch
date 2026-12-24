@@ -1,0 +1,212 @@
+diff --git a/app/Models/PratyusherAloDocument.php b/app/Models/PratyusherAloDocument.php
+index ef81b98..ae57793 100644
+--- a/app/Models/PratyusherAloDocument.php
++++ b/app/Models/PratyusherAloDocument.php
+@@ -20,5 +20,5 @@ protected function casts(): array
+     public function displayTitle(): string
+     {
+-        return $this->title ?: 'প্রত্যুষের আলো';
++        return $this->title ?: ui('প্রত্যুষের আলো');
+     }
+ 
+diff --git a/resources/lang/keywords.json b/resources/lang/keywords.json
+index 71d5bea..2ec42d2 100644
+--- a/resources/lang/keywords.json
++++ b/resources/lang/keywords.json
+@@ -11827,4 +11827,22 @@
+         "bn": "কল্যাণ সহায়তা",
+         "en": "Welfare assistance"
+-    }
++    },
++    "প্রত্যুষের আলো": {"bn": "প্রত্যুষের আলো", "en": "Protyusher Alo"},
++    "আগের তারিখ": {"bn": "আগের তারিখ", "en": "Previous date"},
++    "পরের তারিখ": {"bn": "পরের তারিখ", "en": "Next date"},
++    "আজকের তারিখ": {"bn": "আজকের তারিখ", "en": "Today's date"},
++    "তারিখ নির্বাচন করুন": {"bn": "তারিখ নির্বাচন করুন", "en": "Select date"},
++    "পড়ুন": {"bn": "পড়ুন", "en": "Read"},
++    "এই তারিখে কোনো প্রকাশনা পাওয়া যায়নি": {"bn": "এই তারিখে কোনো প্রকাশনা পাওয়া যায়নি", "en": "No publication found for this date"},
++    "তারিখ অনুযায়ী পিডিএফ প্রকাশনা ব্যবস্থাপনা": {"bn": "তারিখ অনুযায়ী পিডিএফ প্রকাশনা ব্যবস্থাপনা", "en": "Manage PDF publications by date"},
++    "সাইজ": {"bn": "সাইজ", "en": "Size"},
++    "পিডিএফ আপলোড": {"bn": "পিডিএফ আপলোড", "en": "Upload PDF"},
++    "পিডিএফ সম্পাদনা": {"bn": "পিডিএফ সম্পাদনা", "en": "Edit PDF"},
++    "সর্বোচ্চ ফাইল সাইজ :size MB (প্রতিটি)": {"bn": "সর্বোচ্চ ফাইল সাইজ :size MB (প্রতিটি)", "en": "Maximum file size :size MB (each)"},
++    "শিরোনাম (ঐচ্ছিক)": {"bn": "শিরোনাম (ঐচ্ছিক)", "en": "Title (optional)"},
++    "নতুন পিডিএফ (পরিবর্তন করতে চাইলে)": {"bn": "নতুন পিডিএফ (পরিবর্তন করতে চাইলে)", "en": "New PDF (only to replace)"},
++    "বর্তমান ফাইল দেখুন": {"bn": "বর্তমান ফাইল দেখুন", "en": "View current file"},
++    "পিডিএফ ফাইল": {"bn": "পিডিএফ ফাইল", "en": "PDF file"},
++    "একসাথে সর্বোচ্চ :count টি ফাইল নির্বাচন করা যাবে": {"bn": "একসাথে সর্বোচ্চ :count টি ফাইল নির্বাচন করা যাবে", "en": "You can select up to :count files at once"},
++    "প্রকাশনার শিরোনাম": {"bn": "শিরোনাম", "en": "Title"}
+ }
+diff --git a/resources/views/admin/pratyusher-alo/form.blade.php b/resources/views/admin/pratyusher-alo/form.blade.php
+index 777a3fd..57978d0 100644
+--- a/resources/views/admin/pratyusher-alo/form.blade.php
++++ b/resources/views/admin/pratyusher-alo/form.blade.php
+@@ -1,4 +1,4 @@
+ @extends('layouts.admin')
+-@section('title', 'প্রত্যুষের আলো')
++@section('title', ui('প্রত্যুষের আলো'))
+ 
+ @section('content')
+@@ -32,6 +32,6 @@
+                     <span class="website-section-icon"><i class="fa-solid fa-file-pdf"></i></span>
+                     <div>
+-                        <h2>{{ $document->exists ? 'পিডিএফ সম্পাদনা' : 'পিডিএফ আপলোড' }}</h2>
+-                        <p>সর্বোচ্চ ফাইল সাইজ {{ system_number(config('uploads.max_size') / 1024) }} MB (প্রতিটি)</p>
++                        <h2>{{ $document->exists ? ui('পিডিএফ সম্পাদনা') : ui('পিডিএফ আপলোড') }}</h2>
++                        <p>{{ ui('সর্বোচ্চ ফাইল সাইজ :size MB (প্রতিটি)', ['size' => system_number(config('uploads.max_size') / 1024)]) }}</p>
+                     </div>
+                 </header>
+@@ -39,5 +39,5 @@
+                 <div class="website-card-body">
+                     <label class="md-field" for="publish-date">
+-                        <span class="website-field-label">প্রকাশের তারিখ <em>*</em></span>
++                        <span class="website-field-label">{{ ui('প্রকাশের তারিখ') }} <em>*</em></span>
+                         <input id="publish-date" type="date" name="publish_date" required
+                             value="{{ old('publish_date', $document->publish_date?->toDateString() ?? system_now()->toDateString()) }}">
+@@ -45,5 +45,5 @@
+ 
+                     <label class="md-field" for="title">
+-                        <span class="website-field-label">শিরোনাম (ঐচ্ছিক)</span>
++                        <span class="website-field-label">{{ ui('শিরোনাম (ঐচ্ছিক)') }}</span>
+                         <input id="title" name="title" maxlength="255" value="{{ old('title', $document->title) }}">
+                     </label>
+@@ -51,7 +51,7 @@
+                     @if ($document->exists)
+                         <label class="md-field" for="file">
+-                            <span class="website-field-label">নতুন পিডিএফ (পরিবর্তন করতে চাইলে)</span>
++                            <span class="website-field-label">{{ ui('নতুন পিডিএফ (পরিবর্তন করতে চাইলে)') }}</span>
+                             <input id="file" type="file" name="file" accept="application/pdf,.pdf">
+-                            <small><a href="{{ asset($document->file_path) }}" target="_blank" rel="noopener">বর্তমান ফাইল দেখুন</a></small>
++                            <small><a href="{{ asset($document->file_path) }}" target="_blank" rel="noopener">{{ ui('বর্তমান ফাইল দেখুন') }}</a></small>
+                         </label>
+ 
+@@ -65,7 +65,7 @@
+                     @else
+                         <label class="md-field" for="files">
+-                            <span class="website-field-label">পিডিএফ ফাইল <em>*</em></span>
++                            <span class="website-field-label">{{ ui('পিডিএফ ফাইল') }} <em>*</em></span>
+                             <input id="files" type="file" name="files[]" accept="application/pdf,.pdf" multiple required>
+-                            <small>একসাথে সর্বোচ্চ ১০টি ফাইল নির্বাচন করা যাবে</small>
++                            <small>{{ ui('একসাথে সর্বোচ্চ :count টি ফাইল নির্বাচন করা যাবে', ['count' => system_number(10)]) }}</small>
+                         </label>
+                     @endif
+@@ -73,5 +73,5 @@
+                     <div>
+                         <button type="submit" class="design-button green">
+-                            <i class="fa-solid fa-check"></i> সংরক্ষণ করুন
++                            <i class="fa-solid fa-check"></i> {{ ui('সংরক্ষণ করুন') }}
+                         </button>
+                         @can('pratyusher-alo.view')
+diff --git a/resources/views/admin/pratyusher-alo/index.blade.php b/resources/views/admin/pratyusher-alo/index.blade.php
+index 12d539f..c7a5780 100644
+--- a/resources/views/admin/pratyusher-alo/index.blade.php
++++ b/resources/views/admin/pratyusher-alo/index.blade.php
+@@ -1,4 +1,4 @@
+ @extends('layouts.admin')
+-@section('title', 'প্রত্যুষের আলো')
++@section('title', ui('প্রত্যুষের আলো'))
+ 
+ @section('content')
+@@ -12,9 +12,9 @@
+ 
+     <form method="GET" action="{{ route('admin.pratyusher-alo.index') }}" class="design-toolbar">
+-        <input type="date" name="date" value="{{ $date }}" aria-label="তারিখ">
++        <input type="date" name="date" value="{{ $date }}" aria-label="{{ ui('তারিখ') }}">
+         <button class="design-button" type="submit">{{ ui('Search') }}</button>
+         <a class="design-button light" href="{{ route('admin.pratyusher-alo.index') }}">{{ ui('Reset') }}</a>
+         @can('pratyusher-alo.create')
+-            <a class="design-button green" href="{{ route('admin.pratyusher-alo.create') }}">+ পিডিএফ আপলোড</a>
++            <a class="design-button green" href="{{ route('admin.pratyusher-alo.create') }}">+ {{ ui('পিডিএফ আপলোড') }}</a>
+         @endcan
+     </form>
+@@ -25,7 +25,7 @@
+                 <thead>
+                     <tr>
+-                        <th>তারিখ</th>
+-                        <th>শিরোনাম</th>
+-                        <th>সাইজ</th>
++                        <th>{{ ui('তারিখ') }}</th>
++                        <th>{{ ui('প্রকাশনার শিরোনাম') }}</th>
++                        <th>{{ ui('সাইজ') }}</th>
+                         <th>{{ ui('Status') }}</th>
+                         <th>{{ ui('Actions') }}</th>
+diff --git a/resources/views/frontend/pratyusher-alo.blade.php b/resources/views/frontend/pratyusher-alo.blade.php
+index aea750b..61bea1a 100644
+--- a/resources/views/frontend/pratyusher-alo.blade.php
++++ b/resources/views/frontend/pratyusher-alo.blade.php
+@@ -1,10 +1,10 @@
+ @extends('layouts.sko')
+ 
+-@section('title', 'প্রত্যুষের আলো - SKO')
++@section('title', ui('প্রত্যুষের আলো') . ' - SKO')
+ 
+ @section('content')
+     <main class="container px-lg-4 py-4" data-no-translate>
+         <div class="text-center mb-4">
+-            <h1 class="fw-bold mb-1">প্রত্যুষের আলো</h1>
++            <h1 class="fw-bold mb-1">{{ ui('প্রত্যুষের আলো') }}</h1>
+             <p class="text-muted mb-0">{{ system_date($date) }}</p>
+         </div>
+@@ -14,16 +14,16 @@ class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-4">
+             @if ($previousDate)
+                 <a class="btn btn-outline-primary" href="{{ route('frontend.pratyusher-alo', ['date' => $previousDate]) }}">
+-                    <i class="fa-solid fa-chevron-left"></i> আগের তারিখ
++                    <i class="fa-solid fa-chevron-left"></i> {{ ui('আগের তারিখ') }}
+                 </a>
+             @endif
+-            <label for="alo-date" class="visually-hidden">তারিখ নির্বাচন করুন</label>
++            <label for="alo-date" class="visually-hidden">{{ ui('তারিখ নির্বাচন করুন') }}</label>
+             <input id="alo-date" type="date" name="date" value="{{ $date }}" max="{{ $today }}" class="form-control w-auto">
+-            <button type="submit" class="btn btn-primary">দেখুন</button>
++            <button type="submit" class="btn btn-primary">{{ ui('দেখুন') }}</button>
+             @if ($date !== $today)
+-                <a class="btn btn-outline-secondary" href="{{ route('frontend.pratyusher-alo') }}">আজকের তারিখ</a>
++                <a class="btn btn-outline-secondary" href="{{ route('frontend.pratyusher-alo') }}">{{ ui('আজকের তারিখ') }}</a>
+             @endif
+             @if ($nextDate)
+                 <a class="btn btn-outline-primary" href="{{ route('frontend.pratyusher-alo', ['date' => $nextDate]) }}">
+-                    পরের তারিখ <i class="fa-solid fa-chevron-right"></i>
++                    {{ ui('পরের তারিখ') }} <i class="fa-solid fa-chevron-right"></i>
+                 </a>
+             @endif
+@@ -39,9 +39,9 @@ class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-4">
+                     <div class="d-flex gap-2">
+                         <a class="btn btn-sm btn-primary" href="{{ asset($document->file_path) }}" target="_blank" rel="noopener">
+-                            <i class="fa-solid fa-eye"></i> পড়ুন
++                            <i class="fa-solid fa-eye"></i> {{ ui('পড়ুন') }}
+                         </a>
+                         <a class="btn btn-sm btn-success" href="{{ asset($document->file_path) }}"
+                             download="pratyusher-alo-{{ $date }}-{{ $loop->iteration }}.pdf">
+-                            <i class="fa-solid fa-download"></i> ডাউনলোড
++                            <i class="fa-solid fa-download"></i> {{ ui('ডাউনলোড') }}
+                         </a>
+                     </div>
+@@ -52,5 +52,5 @@ class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-4">
+             </section>
+         @empty
+-            <div class="alert alert-info text-center">এই তারিখে কোনো প্রকাশনা পাওয়া যায়নি।</div>
++            <div class="alert alert-info text-center">{{ ui('এই তারিখে কোনো প্রকাশনা পাওয়া যায়নি') }}</div>
+         @endforelse
+     </main>
+diff --git a/resources/views/partials/admin/sidebar.blade.php b/resources/views/partials/admin/sidebar.blade.php
+index 43e52c2..ed238d3 100644
+--- a/resources/views/partials/admin/sidebar.blade.php
++++ b/resources/views/partials/admin/sidebar.blade.php
+@@ -26,5 +26,5 @@ class="{{ request()->routeIs('admin.dashboard.analytics') ? 'active' : '' }}"
+             <a class="side-link {{ request()->routeIs('admin.pratyusher-alo.*') ? 'selected' : '' }}"
+                 href="{{ auth('web')->user()->can('pratyusher-alo.view') ? route('admin.pratyusher-alo.index') : route('admin.pratyusher-alo.create') }}"><i
+-                    class="fa-solid fa-file-pdf"></i> প্রত্যুষের আলো</a>
++                    class="fa-solid fa-file-pdf"></i> {{ ui('প্রত্যুষের আলো') }}</a>
+         @endcanany
+         @canany(['organizations.view', 'organizations.create', 'organizations.edit', 'organizations.delete',
+diff --git a/resources/views/partials/sko/header.blade.php b/resources/views/partials/sko/header.blade.php
+index 913c02f..2767da9 100644
+--- a/resources/views/partials/sko/header.blade.php
++++ b/resources/views/partials/sko/header.blade.php
+@@ -247,5 +247,5 @@ class="nav-link {{ request()->routeIs('frontend.contact') ? 'active' : '' }}"
+                     <li class="nav-item">
+                         <a class="nav-link {{ request()->routeIs('frontend.pratyusher-alo') ? 'active' : '' }}"
+-                            href="{{ route('frontend.pratyusher-alo') }}">প্রত্যুষের আলো</a>
++                            href="{{ route('frontend.pratyusher-alo') }}">{{ ui('প্রত্যুষের আলো') }}</a>
+                     </li>
+                     <li class="nav-item ms-xl-2">

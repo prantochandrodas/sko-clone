@@ -21,6 +21,7 @@ class CommitteeLevel extends Model
         'name_en',
         'code',
         'badge_color',
+        'membership_charge',
         'sort_order',
         'is_active',
     ];
@@ -28,6 +29,7 @@ class CommitteeLevel extends Model
     protected function casts(): array
     {
         return [
+            'membership_charge' => 'decimal:2',
             'sort_order' => 'integer',
             'is_active' => 'boolean',
         ];

@@ -22,6 +22,11 @@
                     @if (request()->routeIs('admin.dashboard.analytics')) aria-current="page" @endif>{{ ui('Membership and financial analytics') }}</a>
             </div>
         @endcan
+        @canany(['pratyusher-alo.view', 'pratyusher-alo.create'])
+            <a class="side-link {{ request()->routeIs('admin.pratyusher-alo.*') ? 'selected' : '' }}"
+                href="{{ auth('web')->user()->can('pratyusher-alo.view') ? route('admin.pratyusher-alo.index') : route('admin.pratyusher-alo.create') }}"><i
+                    class="fa-solid fa-file-pdf"></i> {{ ui('প্রত্যুষের আলো') }}</a>
+        @endcanany
         @canany(['organizations.view', 'organizations.create', 'organizations.edit', 'organizations.delete',
             'organizations.status', 'organization-types.view', 'organization-types.create', 'organization-types.edit',
             'organization-types.delete', 'organization-banners.view', 'organization-banners.create',
@@ -66,14 +71,14 @@
                 @endcan
             </div>
         @endcanany
-        @canany(['geography.view', 'units.view'])
+        @canany(['geography.view'])
             <button
-                class="side-link has-sub {{ request()->routeIs(['admin.geography.*', 'admin.units.*']) ? 'expanded selected' : '' }}"
+                class="side-link has-sub {{ request()->routeIs(['admin.geography.*']) ? 'expanded selected' : '' }}"
                 data-target="geo" aria-controls="geo"
-                aria-expanded="{{ request()->routeIs(['admin.geography.*', 'admin.units.*']) ? 'true' : 'false' }}"><i
+                aria-expanded="{{ request()->routeIs(['admin.geography.*']) ? 'true' : 'false' }}"><i
                     class="fa-solid fa-location-dot"></i> {{ ui('Geography and units') }} <i
                     class="fa-solid fa-chevron-down arrow"></i></button>
-            <div class="submenu {{ request()->routeIs(['admin.geography.*', 'admin.units.*']) ? '' : 'hidden' }}"
+            <div class="submenu {{ request()->routeIs(['admin.geography.*']) ? '' : 'hidden' }}"
                 id="geo">
                 @can('geography.view')
                     @foreach (['division' => 'Division management', 'district' => 'District management', 'upazila' => 'Upazila management', 'metropolitan' => 'Metropolitan management'] as $areaType => $label)
@@ -82,6 +87,7 @@
                             @if (request()->routeIs('admin.geography.*') && request()->route('type') === $areaType) aria-current="page" @endif>{{ ui($label) }}</a>
                     @endforeach
                 @endcan
+                {{-- Temporarily hidden: Organization unit management & Unit hierarchy and parent mapping
                 @can('units.view')
                     <a class="{{ request()->routeIs('admin.units.index') ? 'active' : '' }}"
                         href="{{ route('admin.units.index') }}"
@@ -90,6 +96,7 @@
                         href="{{ route('admin.units.hierarchy') }}"
                         @if (request()->routeIs('admin.units.hierarchy')) aria-current="page" @endif>{{ ui('Unit hierarchy and parent mapping') }}</a>
                 @endcan
+                --}}
             </div>
         @endcanany
         <button
@@ -224,6 +231,11 @@
                         <a class="{{ request()->routeIs('admin.committees.members.index') ? 'active' : '' }}"
                             href="{{ route('admin.committees.members.index') }}"
                             @if (request()->routeIs('admin.committees.members.index')) aria-current="page" @endif>কমিটির সদস্য তালিকা</a>
+                    @endcan
+                    @can('committees.view')
+                        <a class="{{ request()->routeIs('admin.committees.member-applications.*') ? 'active' : '' }}"
+                            href="{{ route('admin.committees.member-applications.index') }}"
+                            @if (request()->routeIs('admin.committees.member-applications.*')) aria-current="page" @endif>সদস্য আবেদন তালিকা</a>
                     @endcan
                     @can('committee-types.view')
                         <a class="{{ request()->routeIs('admin.committee-types.*') ? 'active' : '' }}"
