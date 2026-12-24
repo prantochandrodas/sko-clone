@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'প্রত্যুষের আলো')
+@section('title', ui('প্রত্যুষের আলো'))
 
 @section('content')
     <div class="design-page website-editor-page" data-no-translate>
@@ -31,28 +31,28 @@
                 <header>
                     <span class="website-section-icon"><i class="fa-solid fa-file-pdf"></i></span>
                     <div>
-                        <h2>{{ $document->exists ? 'পিডিএফ সম্পাদনা' : 'পিডিএফ আপলোড' }}</h2>
-                        <p>সর্বোচ্চ ফাইল সাইজ {{ system_number(config('uploads.max_size') / 1024) }} MB (প্রতিটি)</p>
+                        <h2>{{ $document->exists ? ui('পিডিএফ সম্পাদনা') : ui('পিডিএফ আপলোড') }}</h2>
+                        <p>{{ ui('সর্বোচ্চ ফাইল সাইজ :size MB (প্রতিটি)', ['size' => system_number(config('uploads.max_size') / 1024)]) }}</p>
                     </div>
                 </header>
 
                 <div class="website-card-body">
                     <label class="md-field" for="publish-date">
-                        <span class="website-field-label">প্রকাশের তারিখ <em>*</em></span>
+                        <span class="website-field-label">{{ ui('প্রকাশের তারিখ') }} <em>*</em></span>
                         <input id="publish-date" type="date" name="publish_date" required
                             value="{{ old('publish_date', $document->publish_date?->toDateString() ?? system_now()->toDateString()) }}">
                     </label>
 
                     <label class="md-field" for="title">
-                        <span class="website-field-label">শিরোনাম (ঐচ্ছিক)</span>
+                        <span class="website-field-label">{{ ui('শিরোনাম (ঐচ্ছিক)') }}</span>
                         <input id="title" name="title" maxlength="255" value="{{ old('title', $document->title) }}">
                     </label>
 
                     @if ($document->exists)
                         <label class="md-field" for="file">
-                            <span class="website-field-label">নতুন পিডিএফ (পরিবর্তন করতে চাইলে)</span>
+                            <span class="website-field-label">{{ ui('নতুন পিডিএফ (পরিবর্তন করতে চাইলে)') }}</span>
                             <input id="file" type="file" name="file" accept="application/pdf,.pdf">
-                            <small><a href="{{ asset($document->file_path) }}" target="_blank" rel="noopener">বর্তমান ফাইল দেখুন</a></small>
+                            <small><a href="{{ asset($document->file_path) }}" target="_blank" rel="noopener">{{ ui('বর্তমান ফাইল দেখুন') }}</a></small>
                         </label>
 
                         <label class="md-field" for="is-active">
@@ -64,15 +64,15 @@
                         </label>
                     @else
                         <label class="md-field" for="files">
-                            <span class="website-field-label">পিডিএফ ফাইল <em>*</em></span>
+                            <span class="website-field-label">{{ ui('পিডিএফ ফাইল') }} <em>*</em></span>
                             <input id="files" type="file" name="files[]" accept="application/pdf,.pdf" multiple required>
-                            <small>একসাথে সর্বোচ্চ ১০টি ফাইল নির্বাচন করা যাবে</small>
+                            <small>{{ ui('একসাথে সর্বোচ্চ :count টি ফাইল নির্বাচন করা যাবে', ['count' => system_number(10)]) }}</small>
                         </label>
                     @endif
 
                     <div>
                         <button type="submit" class="design-button green">
-                            <i class="fa-solid fa-check"></i> সংরক্ষণ করুন
+                            <i class="fa-solid fa-check"></i> {{ ui('সংরক্ষণ করুন') }}
                         </button>
                         @can('pratyusher-alo.view')
                             <a class="design-button light" href="{{ route('admin.pratyusher-alo.index') }}">{{ ui('Cancel') }}</a>

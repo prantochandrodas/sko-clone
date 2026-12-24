@@ -19,7 +19,7 @@ class PratyusherAloDocument extends Model
 
     public function displayTitle(): string
     {
-        return $this->title ?: 'প্রত্যুষের আলো';
+        return $this->title ?: ui('প্রত্যুষের আলো');
     }
 
     public function sizeLabel(): string

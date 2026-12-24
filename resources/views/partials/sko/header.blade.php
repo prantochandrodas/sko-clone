@@ -246,7 +246,7 @@
                             href="{{ route('frontend.contact') }}">{{ ui('যোগাযোগ') }}</a></li>
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('frontend.pratyusher-alo') ? 'active' : '' }}"
-                            href="{{ route('frontend.pratyusher-alo') }}">প্রত্যুষের আলো</a>
+                            href="{{ route('frontend.pratyusher-alo') }}">{{ ui('প্রত্যুষের আলো') }}</a>
                     </li>
                     <li class="nav-item ms-xl-2">
                         @auth('member')

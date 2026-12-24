@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'প্রত্যুষের আলো')
+@section('title', ui('প্রত্যুষের আলো'))
 
 @section('content')
 <div class="design-page" data-no-translate>
@@ -11,11 +11,11 @@
     ])
 
     <form method="GET" action="{{ route('admin.pratyusher-alo.index') }}" class="design-toolbar">
-        <input type="date" name="date" value="{{ $date }}" aria-label="তারিখ">
+        <input type="date" name="date" value="{{ $date }}" aria-label="{{ ui('তারিখ') }}">
         <button class="design-button" type="submit">{{ ui('Search') }}</button>
         <a class="design-button light" href="{{ route('admin.pratyusher-alo.index') }}">{{ ui('Reset') }}</a>
         @can('pratyusher-alo.create')
-            <a class="design-button green" href="{{ route('admin.pratyusher-alo.create') }}">+ পিডিএফ আপলোড</a>
+            <a class="design-button green" href="{{ route('admin.pratyusher-alo.create') }}">+ {{ ui('পিডিএফ আপলোড') }}</a>
         @endcan
     </form>
 
@@ -24,9 +24,9 @@
             <table class="design-table">
                 <thead>
                     <tr>
-                        <th>তারিখ</th>
-                        <th>শিরোনাম</th>
-                        <th>সাইজ</th>
+                        <th>{{ ui('তারিখ') }}</th>
+                        <th>{{ ui('প্রকাশনার শিরোনাম') }}</th>
+                        <th>{{ ui('সাইজ') }}</th>
                         <th>{{ ui('Status') }}</th>
                         <th>{{ ui('Actions') }}</th>
                     </tr>

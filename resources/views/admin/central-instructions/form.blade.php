@@ -76,8 +76,8 @@
                                     <div class="md-field">
                                         <label class="website-field-label"
                                             for="description-{{ $locale }}">{{ ui('Description') }}</label>
-                                        <textarea id="description-{{ $locale }}" name="description_{{ $locale }}"
-                                            class="js-summernote" rows="8">{{ old('description_' . $locale, $instruction->{'description_' . $locale}) }}</textarea>
+                                        <textarea id="description-{{ $locale }}" name="description_{{ $locale }}" class="js-summernote"
+                                            rows="8">{{ old('description_' . $locale, $instruction->{'description_' . $locale}) }}</textarea>
                                         @error('description_' . $locale)
                                             <small class="md-error">{{ $message }}</small>
                                         @enderror
@@ -99,7 +99,8 @@
                         <div class="website-card-body">
                             @if ($instruction->file_path)
                                 <p class="mb-2">
-                                    <a class="design-button light" href="{{ asset($instruction->file_path) }}" target="_blank" rel="noopener">
+                                    <a class="design-button light" href="{{ asset($instruction->file_path) }}"
+                                        target="_blank" rel="noopener">
                                         <i class="fa-solid fa-file-pdf text-danger"></i> {{ ui('View current file') }}
                                     </a>
                                 </p>
@@ -134,8 +135,10 @@
 
                         <div class="website-card-body">
                             <div class="md-field">
-                                <label class="website-field-label" for="instruction-category">{{ ui('Category') }} <em>*</em></label>
-                                <select id="instruction-category" name="central_instruction_category_id" class="js-select2" required>
+                                <label class="website-field-label" for="instruction-category">{{ ui('Category') }}
+                                    <em>*</em></label>
+                                <select id="instruction-category" name="central_instruction_category_id" class="js-select2"
+                                    required>
                                     <option value="">{{ ui('Select category') }}</option>
                                     @foreach ($categories as $category)
                                         <option value="{{ $category->id }}" @selected((string) old('central_instruction_category_id', $instruction->central_instruction_category_id) === (string) $category->id)>
@@ -149,7 +152,8 @@
                             </div>
 
                             <div class="md-field">
-                                <label class="website-field-label" for="instruction-target-scope">{{ ui('Target organization') }} <em>*</em></label>
+                                <label class="website-field-label"
+                                    for="instruction-target-scope">{{ ui('Target organization') }} <em>*</em></label>
                                 <select id="instruction-target-scope" name="target_scope" class="js-select2" required>
                                     @foreach ($targetScopes as $scope => $label)
                                         <option value="{{ $scope }}" @selected(old('target_scope', $instruction->target_scope ?: 'central') === $scope)>
@@ -163,7 +167,8 @@
                             </div>
 
                             <div class="md-field">
-                                <label class="website-field-label" for="instruction-organization">{{ ui('Specific organization') }}</label>
+                                <label class="website-field-label"
+                                    for="instruction-organization">{{ ui('Specific organization') }}</label>
                                 <select id="instruction-organization" name="organization_id" class="js-select2">
                                     <option value="">{{ ui('Central SKO') }}</option>
                                     @foreach ($organizations as $organization)
@@ -199,7 +204,8 @@
                             </label>
 
                             <div class="md-field">
-                                <label class="website-field-label" for="instruction-status">{{ ui('Instruction status') }} <em>*</em></label>
+                                <label class="website-field-label"
+                                    for="instruction-status">{{ ui('Instruction status') }} <em>*</em></label>
                                 <select id="instruction-status" name="instruction_status" class="js-select2" required>
                                     @foreach ($statuses as $value => $label)
                                         <option value="{{ $value }}" @selected(old('instruction_status', $instruction->instruction_status ?: 'active') === $value)>
@@ -213,7 +219,8 @@
                             </div>
 
                             <div class="md-field">
-                                <label class="website-field-label" for="instruction-important">{{ ui('Important instruction') }}</label>
+                                <label class="website-field-label"
+                                    for="instruction-important">{{ ui('Important instruction') }}</label>
                                 <select id="instruction-important" name="is_important" class="js-select2">
                                     <option value="0" @selected((string) old('is_important', (int) $instruction->is_important) === '0')>{{ ui('No') }}</option>
                                     <option value="1" @selected((string) old('is_important', (int) $instruction->is_important) === '1')>{{ ui('Yes') }}</option>
@@ -229,7 +236,8 @@
                             </div>
 
                             <div class="md-field">
-                                <label class="website-field-label" for="instruction-visibility">{{ ui('Visibility') }}</label>
+                                <label class="website-field-label"
+                                    for="instruction-visibility">{{ ui('Visibility') }}</label>
                                 <select id="instruction-visibility" name="is_active" class="js-select2">
                                     <option value="1" @selected((string) old('is_active', (int) $instruction->is_active) === '1')>{{ ui('Active') }}</option>
                                     <option value="0" @selected((string) old('is_active', (int) $instruction->is_active) === '0')>{{ ui('Inactive') }}</option>
@@ -244,7 +252,8 @@
                             </label>
 
                             <button class="design-button green website-save-button" type="submit">
-                                <i class="fa-solid fa-check"></i> {{ ui($instruction->exists ? 'Save changes' : 'Create content') }}
+                                <i class="fa-solid fa-check"></i>
+                                {{ ui($instruction->exists ? 'Save changes' : 'Create content') }}
                             </button>
                         </div>
                     </section>
@@ -255,10 +264,12 @@
                 <p><i class="fa-solid fa-circle-info"></i> {{ ui('Review both languages before saving') }}</p>
                 <div>
                     @can('central-instructions.view')
-                        <a class="design-button light" href="{{ route('admin.central-instructions.index') }}">{{ ui('Cancel') }}</a>
+                        <a class="design-button light"
+                            href="{{ route('admin.central-instructions.index') }}">{{ ui('Cancel') }}</a>
                     @endcan
                     <button type="submit" class="design-button green">
-                        <i class="fa-solid fa-check"></i> {{ ui($instruction->exists ? 'Save changes' : 'Create content') }}
+                        <i class="fa-solid fa-check"></i>
+                        {{ ui($instruction->exists ? 'Save changes' : 'Create content') }}
                     </button>
                 </div>
             </div>
