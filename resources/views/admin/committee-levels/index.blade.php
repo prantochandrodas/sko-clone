@@ -50,7 +50,7 @@
                                 <td><strong>{{ $item->name_bn }}</strong></td>
                                 <td>{{ $item->name_en }}</td>
                                 <td><code>{{ $item->code }}</code></td>
-                                <td class="fw-semibold text-nowrap">{{ system_number(number_format((float) $item->membership_charge, 2)) }} ৳</td>
+                                <td class="fw-semibold text-nowrap">{{ system_number((float) $item->membership_charge, 2) }} ৳</td>
                                 <td>{{ system_number($item->committees_count) }}</td>
                                 <td>{{ ui($item->is_active ? 'Active' : 'Inactive') }}</td>
                                 <td>

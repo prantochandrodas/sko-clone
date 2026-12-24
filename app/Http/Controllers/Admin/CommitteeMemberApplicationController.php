@@ -200,7 +200,7 @@ class CommitteeMemberApplicationController extends Controller
             'আবেদন %s সফলভাবে জমা হয়েছে (%s জন সদস্য, মোট প্রদেয়: %s ৳ — অপরিশোধিত)। অনুমোদনের পর সদস্যরা কমিটিতে যুক্ত হবেন।',
             $application->application_no,
             system_number($memberCount),
-            system_number(number_format($totalCharge, 2)),
+            system_number($totalCharge, 2),
         );
 
         return to_route('admin.committees.member-applications.show', $application)->with('success', $message);
