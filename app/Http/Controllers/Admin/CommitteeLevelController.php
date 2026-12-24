@@ -57,6 +57,7 @@ class CommitteeLevelController extends Controller
     {
         $data = $request->validate($this->rules());
         $data['code'] = Str::slug($data['code'] ?: $data['name_en'], '_');
+        $data['membership_charge'] = round((float) ($data['membership_charge'] ?? 0), 2);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
 
         CommitteeLevel::create($data);
@@ -76,6 +77,7 @@ class CommitteeLevelController extends Controller
     {
         $data = $request->validate($this->rules($committeeLevel->id));
         $data['code'] = Str::slug($data['code'] ?: $data['name_en'], '_');
+        $data['membership_charge'] = round((float) ($data['membership_charge'] ?? 0), 2);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
 
         $committeeLevel->update($data);
@@ -102,6 +104,7 @@ class CommitteeLevelController extends Controller
             'name_en' => ['required', 'string', 'max:150'],
             'code' => ['required', 'string', 'max:50', $codeRule],
             'badge_color' => ['required', Rule::in(array_keys(CommitteeLevel::BADGE_COLORS))],
+            'membership_charge' => ['nullable', 'numeric', 'min:0', 'max:9999999.99'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'is_active' => ['required', 'boolean'],
         ];

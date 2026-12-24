@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CentralInstructionController;
 use App\Http\Controllers\Admin\CommitteeController;
 use App\Http\Controllers\Admin\CommitteeDesignationController;
 use App\Http\Controllers\Admin\CommitteeLevelController;
+use App\Http\Controllers\Admin\CommitteeMemberApplicationController;
 use App\Http\Controllers\Admin\CommitteeTypeController;
 use App\Http\Controllers\Admin\ContactBannerController;
 use App\Http\Controllers\Admin\ContactController;
@@ -40,8 +41,8 @@ use App\Http\Controllers\Admin\OrganizationStatController;
 use App\Http\Controllers\Admin\OrganizationTypeController;
 use App\Http\Controllers\Admin\OrganizationUnitController;
 use App\Http\Controllers\Admin\PermissionController;
-use App\Http\Controllers\Admin\ProfessionController;
 use App\Http\Controllers\Admin\PratyusherAloController;
+use App\Http\Controllers\Admin\ProfessionController;
 use App\Http\Controllers\Admin\PublicationBannerController;
 use App\Http\Controllers\Admin\PublicationCategoryController;
 use App\Http\Controllers\Admin\PublicationController;
@@ -62,7 +63,7 @@ use App\Http\Controllers\Frontend\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
-require __DIR__ . '/frontend.php';
+require __DIR__.'/frontend.php';
 Route::post('/locale', [TranslationController::class, 'locale'])->name('locale.update');
 
 Route::middleware('guest:web')->group(function (): void {
@@ -288,15 +289,40 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::get('committees/approvals', [CommitteeController::class, 'approvals'])
         ->middleware('can:committees.view')
         ->name('committees.approvals');
+    Route::post('committees/approvals/bulk-decide', [CommitteeController::class, 'bulkDecideApproval'])
+        ->middleware('can:committees.approve')
+        ->name('committees.approval.bulk-decide');
     Route::post('committees/{committee}/approval', [CommitteeController::class, 'decideApproval'])
         ->middleware('can:committees.approve')
         ->name('committees.approval.decide');
+    Route::get('committees/member-applications', [CommitteeMemberApplicationController::class, 'index'])
+        ->middleware('can:committees.view')
+        ->name('committees.member-applications.index');
+    Route::get('committees/member-applications/create', [CommitteeMemberApplicationController::class, 'create'])
+        ->middleware('can:committees.edit')
+        ->name('committees.member-applications.create');
+    Route::post('committees/member-applications', [CommitteeMemberApplicationController::class, 'store'])
+        ->middleware('can:committees.edit')
+        ->name('committees.member-applications.store');
+    Route::get('committees/member-applications/{application}', [CommitteeMemberApplicationController::class, 'show'])
+        ->middleware('can:committees.view')
+        ->name('committees.member-applications.show');
+    Route::post('committees/member-applications/{application}/decide', [CommitteeMemberApplicationController::class, 'decide'])
+        ->middleware('can:committees.approve')
+        ->name('committees.member-applications.decide');
     Route::get('committees/members', [CommitteeController::class, 'membersIndex'])
         ->middleware('can:committees.view')
         ->name('committees.members.index');
     Route::post('committees/members', [CommitteeController::class, 'storeAnyMember'])
         ->middleware('can:committees.edit')
         ->name('committees.members.quick-store');
+    Route::get('committees/import-template/{format}', [CommitteeController::class, 'downloadImportTemplate'])
+        ->whereIn('format', ['xlsx', 'csv'])
+        ->middleware('can:committees.create')
+        ->name('committees.import-template');
+    Route::post('committees/import', [CommitteeController::class, 'importCommittees'])
+        ->middleware('can:committees.create')
+        ->name('committees.import');
     Route::get('committees/export', [CommitteeController::class, 'exportCsv'])
         ->middleware('can:committees.view')
         ->name('committees.export');
@@ -349,6 +375,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::get('/organizations/activation', [OrganizationController::class, 'index'])->middleware('can:organizations.status')->name('organizations.activation');
     Route::resource('organizations', OrganizationController::class)->middlewareFor(['index', 'show'], 'can:organizations.view')->middlewareFor(['create', 'store'], 'can:organizations.create')->middlewareFor(['edit', 'update'], 'can:organizations.edit')->middlewareFor('destroy', 'can:organizations.delete');
     Route::patch('/organizations/{organization}/status', [OrganizationController::class, 'status'])->middleware('can:organizations.status')->name('organizations.status');
+    Route::post('/organizations/{organization}/generate-committees', [OrganizationController::class, 'generateCommittees'])->middleware('can:committees.create')->name('organizations.generate-committees');
     Route::get('/geography/{type}', [GeographicAreaController::class, 'index'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.view')->name('geography.index');
     Route::post('/geography/{type}', [GeographicAreaController::class, 'store'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.create')->name('geography.store');
     Route::put('/geography/{type}/{area}', [GeographicAreaController::class, 'update'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.edit')->name('geography.update');
@@ -409,8 +436,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
         if (in_array($screen, ['directory', 'memberships', 'member-details', 'documents', 'verification', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
             continue;
         }
-        Route::get('/' . $definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:' . $definition['permission'])->name($definition['route']);
-        Route::post('/membership-preview/' . $screen, [MemberController::class, 'preview'])->defaults('screen', $screen)->middleware('can:' . $definition['permission'])->name('member-design.' . $screen . '.preview');
+        Route::get('/'.$definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:'.$definition['permission'])->name($definition['route']);
+        Route::post('/membership-preview/'.$screen, [MemberController::class, 'preview'])->defaults('screen', $screen)->middleware('can:'.$definition['permission'])->name('member-design.'.$screen.'.preview');
     }
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard');

@@ -14,6 +14,8 @@ use App\Models\CommitteeType;
 use App\Models\GeographicArea;
 use App\Models\Member;
 use App\Models\Organization;
+use App\Services\CommitteeExcelImporter;
+use App\Services\SimpleXlsxService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -230,6 +232,71 @@ class CommitteeController extends Controller
             ]);
             $message = 'কমিটিটি পুনরায় অপেক্ষমাণ তালিকায় পাঠানো হয়েছে।';
         }
+
+        return redirect()->back()->with('success', $message);
+    }
+
+    public function bulkDecideApproval(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'committee_ids' => ['required', 'array', 'min:1'],
+            'committee_ids.*' => ['integer', 'distinct', 'exists:committees,id'],
+            'decision' => ['required', 'in:approve,reject,pending'],
+            'approval_note' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $decision = $validated['decision'];
+        $note = trim((string) ($validated['approval_note'] ?? ''));
+        $noteValue = $note !== '' ? $note : null;
+        $userId = $request->user()?->id;
+        $now = now();
+
+        $count = DB::transaction(function () use ($validated, $decision, $noteValue, $userId, $now): int {
+            $committees = Committee::query()
+                ->with('organization')
+                ->whereIn('id', $validated['committee_ids'])
+                ->get();
+
+            foreach ($committees as $committee) {
+                if ($decision === 'approve') {
+                    $orgPrefix = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($committee->organization?->acronym ?: 'SKO')));
+                    $approvalNo = $committee->approval_no ?: sprintf('%s/APR/%s/%03d', $orgPrefix ?: 'SKO', $now->format('Y'), $committee->id);
+
+                    $committee->update([
+                        'approval_status' => 'approved',
+                        'approval_no' => $approvalNo,
+                        'approved_by' => $userId,
+                        'approved_at' => $now,
+                        'approval_note' => $noteValue,
+                        'is_active' => true,
+                    ]);
+                } elseif ($decision === 'reject') {
+                    $committee->update([
+                        'approval_status' => 'rejected',
+                        'approved_by' => $userId,
+                        'approved_at' => $now,
+                        'approval_note' => $noteValue,
+                        'is_active' => false,
+                    ]);
+                } else {
+                    $committee->update([
+                        'approval_status' => 'pending',
+                        'approved_by' => null,
+                        'approved_at' => null,
+                        'approval_note' => $noteValue,
+                        'is_active' => false,
+                    ]);
+                }
+            }
+
+            return $committees->count();
+        });
+
+        $message = match ($decision) {
+            'approve' => sprintf('%s টি কমিটি সফলভাবে অনুমোদিত হয়েছে এবং ওয়েবসাইটে প্রকাশিত হয়েছে।', system_number($count)),
+            'reject' => sprintf('%s টি কমিটির অনুমোদন প্রস্তাব প্রত্যাখ্যান করা হয়েছে।', system_number($count)),
+            default => sprintf('%s টি কমিটি পুনরায় অপেক্ষমাণ তালিকায় পাঠানো হয়েছে।', system_number($count)),
+        };
 
         return redirect()->back()->with('success', $message);
     }
@@ -675,6 +742,70 @@ class CommitteeController extends Controller
         ]);
     }
 
+    public function downloadImportTemplate(string $format, CommitteeExcelImporter $importer, SimpleXlsxService $xlsx): Response|StreamedResponse
+    {
+        $rows = $importer->sampleRows();
+
+        if ($format === 'xlsx') {
+            $binary = $xlsx->buildXlsx($rows, 'Committees');
+
+            return response($binary, 200, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition' => 'attachment; filename="committees-import-template.xlsx"',
+                'Cache-Control' => 'private, no-store',
+            ]);
+        }
+
+        return response()->streamDownload(function () use ($rows): void {
+            $stream = fopen('php://output', 'w');
+            fwrite($stream, "\xEF\xBB\xBF");
+            foreach ($rows as $row) {
+                fputcsv($stream, $row, escape: '');
+            }
+            fclose($stream);
+        }, 'committees-import-template.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function importCommittees(Request $request, CommitteeExcelImporter $importer): RedirectResponse
+    {
+        $request->validate([
+            'import_file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:5120'],
+        ]);
+
+        $file = $request->file('import_file');
+
+        try {
+            $user = $request->user();
+            $result = $importer->import(
+                $file->getPathname(),
+                $file->getClientOriginalExtension(),
+                (bool) $user?->can('committees.approve'),
+                $user?->id,
+            );
+        } catch (RuntimeException $exception) {
+            return redirect()->back()->withErrors(['import_file' => $exception->getMessage()]);
+        }
+
+        $message = sprintf(
+            'ইমপোর্ট সম্পন্ন: %s টি কমিটি তৈরি হয়েছে (অপেক্ষমাণ অবস্থায়), %s টি বাদ পড়েছে।',
+            system_number($result['imported']),
+            system_number($result['skipped']),
+        );
+
+        $redirect = redirect()->route('admin.committees.index');
+        if ($result['imported'] > 0) {
+            $redirect->with('success', $message);
+        } else {
+            $redirect->with('warning', $message);
+        }
+
+        if ($result['errors'] !== []) {
+            $redirect->with('import_errors', $result['errors']);
+        }
+
+        return $redirect;
+    }
+
     public function exportCsv(Request $request): StreamedResponse
     {
         $filters = $this->normalizeFilters($request->all());
@@ -890,8 +1021,8 @@ class CommitteeController extends Controller
     {
         return [
             'id' => $committee->id,
-            'name_bn' => $committee->name_bn,
-            'name_en' => $committee->name_en,
+            'name_bn' => $committee->displayNameWithOrganization('bn'),
+            'name_en' => $committee->displayNameWithOrganization('en'),
             'acronym' => $committee->organization?->acronym ?: 'SKO',
             'organization' => $committee->organizationDisplayName(),
             'type' => $committee->committeeType?->localizedName() ?? '—',

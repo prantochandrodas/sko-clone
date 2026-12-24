@@ -18,6 +18,15 @@
     </label>
 
     <label>
+        সদস্যপদ চার্জ / ফি (৳) <em>*</em>
+        <input name="membership_charge" type="number" step="0.01" min="0" max="9999999.99"
+            value="{{ old('membership_charge', number_format((float) ($item->membership_charge ?? 0), 2, '.', '')) }}"
+            placeholder="1000.00" required>
+        <small class="text-muted">প্রতি সদস্যের জন্য কমিটি সদস্য আবেদনের ফি</small>
+        @error('membership_charge') <small class="text-danger">{{ $message }}</small> @enderror
+    </label>
+
+    <label>
         ব্যাজ রঙ
         <select name="badge_color" class="js-select2" required>
             @foreach ($badgeColors as $key => $label)

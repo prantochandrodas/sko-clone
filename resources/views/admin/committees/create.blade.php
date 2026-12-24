@@ -205,8 +205,9 @@
                     </div>
                 </section>
 
-                {{-- Right: Members + Contact Info --}}
+                {{-- Right: Contact Info (Members section temporarily commented out) --}}
                 <div>
+                    {{--
                     <section class="cm-panel">
                         <div class="cm-panel-header">
                             <h2><i class="fa-solid fa-users"></i> প্রাথমিক সদস্য তালিকা (Members)</h2>
@@ -245,6 +246,7 @@
                             <strong>শীর্ষ নেতৃত্ব</strong> টিক দেওয়া সদস্যরা ফ্রন্টএন্ড কমিটির বিস্তারিত পেজে “শীর্ষ নেতৃত্ব” কার্ডে প্রদর্শিত হবেন।
                         </div>
                     </section>
+                    --}}
 
                     <section class="cm-panel">
                         <div class="cm-panel-header">
@@ -327,7 +329,7 @@
         </form>
     </div>
 
-    {{-- Create Committee: Add Registered Member Modal --}}
+    {{-- Create Committee: Add Registered Member Modal (temporarily commented out)
     <div class="modal fade cm-modal" id="cmCreateAddMemberModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" id="cm-create-member-modal-form">
@@ -396,6 +398,7 @@
             </div>
         </div>
     </div>
+    --}}
 @endsection
 
 @push('scripts')

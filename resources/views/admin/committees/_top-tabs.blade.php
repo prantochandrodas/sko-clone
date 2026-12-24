@@ -22,6 +22,12 @@
             <span>সদস্য তালিকা<small>(All Members)</small></span>
         </a>
     @endcan
+    @can('committees.view')
+        <a class="cm-tab-btn {{ $activeTab === 'member-applications' ? 'active' : '' }}" href="{{ route('admin.committees.member-applications.index') }}">
+            <i class="fa-solid fa-file-signature"></i>
+            <span>সদস্য আবেদন<small>(Applications)</small></span>
+        </a>
+    @endcan
     @can('committee-types.view')
         <a class="cm-tab-btn" href="{{ route('admin.committee-types.index') }}">
             <i class="fa-solid fa-sitemap"></i>

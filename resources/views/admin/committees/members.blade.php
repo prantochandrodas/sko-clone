@@ -121,9 +121,12 @@
                 <h2><i class="fa-solid fa-users"></i> কমিটিতে যুক্ত সদস্যবৃন্দ ({{ system_number($items->total()) }} জন)</h2>
                 @can('committees.edit')
                     <div class="cm-panel-tools">
-                        <button type="button" class="cm-btn cm-btn-sm cm-btn-green" data-bs-toggle="modal" data-bs-target="#cmQuickAddMemberModal">
-                            <i class="fa-solid fa-user-plus"></i> নতুন সদস্য যোগ করুন
-                        </button>
+                        <a href="{{ route('admin.committees.member-applications.index') }}" class="cm-btn cm-btn-sm cm-btn-light">
+                            <i class="fa-solid fa-file-signature"></i> সদস্য আবেদন তালিকা
+                        </a>
+                        <a href="{{ route('admin.committees.member-applications.create', ['committee_id' => $filters['committee_id']]) }}" class="cm-btn cm-btn-sm cm-btn-green">
+                            <i class="fa-solid fa-user-plus"></i> নতুন সদস্য যোগ করুন (আবেদন)
+                        </a>
                     </div>
                 @endcan
             </div>
@@ -220,82 +223,6 @@
     </div>
 
     @can('committees.edit')
-        {{-- Quick Add Member to any Committee Modal --}}
-        <div class="modal fade cm-modal" id="cmQuickAddMemberModal" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <form class="modal-content" method="POST" action="{{ route('admin.committees.members.quick-store') }}">
-                    @csrf
-                    <div class="modal-header">
-                        <h5 class="modal-title"><i class="fa-solid fa-user-plus me-1"></i> কমিটিতে সদস্য যোগ করুন</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="cm-form-grid">
-                            <div class="cm-field span-2">
-                                <label>কমিটি নির্বাচন করুন <em>*</em></label>
-                                <select name="committee_id" class="js-select2" required>
-                                    <option value="">কমিটি নির্বাচন করুন</option>
-                                    @foreach ($committees as $committee)
-                                        <option value="{{ $committee->id }}" @selected((string) $filters['committee_id'] === (string) $committee->id)>
-                                            {{ $committee->name_bn }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="cm-field span-2">
-                                <label>নিবন্ধিত সদস্য নির্বাচন <em>*</em></label>
-                                <select name="member_id" class="js-member-search" required
-                                    data-search-url="{{ route('admin.committees.member-search') }}"
-                                    data-placeholder="নাম, কোড, মোবাইল বা ইমেইল দিয়ে খুঁজুন...">
-                                    <option value=""></option>
-                                </select>
-                                <small class="text-muted">কমিটির সদস্য হতে অবশ্যই নিবন্ধিত সদস্য হতে হবে।</small>
-                            </div>
-                            <div class="cm-field span-2 d-none" data-member-preview>
-                                <div class="border rounded-3 p-2 bg-light small">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="cm-avatar" data-mp-initial>S</span>
-                                        <div class="flex-grow-1 min-w-0">
-                                            <strong class="d-block text-primary" data-mp-name>—</strong>
-                                            <span class="text-muted" data-mp-code>—</span>
-                                        </div>
-                                    </div>
-                                    <div class="mt-2 d-flex flex-wrap gap-3 text-secondary">
-                                        <span><i class="fa-solid fa-phone me-1"></i><span data-mp-phone>—</span></span>
-                                        <span><i class="fa-regular fa-envelope me-1"></i><span data-mp-email>—</span></span>
-                                    </div>
-                                    <div class="mt-1 text-secondary"><i class="fa-solid fa-building-columns me-1"></i><span data-mp-workplace>—</span></div>
-                                </div>
-                            </div>
-                            <div class="cm-field span-2">
-                                <label>পদবি নির্বাচন <em>*</em></label>
-                                <select name="committee_designation_id" class="js-select2" required>
-                                    <option value="">পদবি নির্বাচন করুন</option>
-                                    @foreach ($designations as $desig)
-                                        <option value="{{ $desig->id }}">{{ $desig->localizedName() }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="cm-field">
-                                <label class="d-flex align-items-center gap-2 mt-1">
-                                    <input type="checkbox" name="is_executive" value="1" checked> কার্যকরী সদস্য
-                                </label>
-                            </div>
-                            <div class="cm-field">
-                                <label class="d-flex align-items-center gap-2 mt-1">
-                                    <input type="checkbox" name="is_top_leader" value="1"> শীর্ষ নেতৃত্ব
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="cm-btn cm-btn-sm cm-btn-light" data-bs-dismiss="modal">বাতিল</button>
-                        <button type="submit" class="cm-btn cm-btn-sm cm-btn-green"><i class="fa-solid fa-check"></i> যুক্ত করুন</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
         {{-- Edit Member Modal --}}
         <div class="modal fade cm-modal" id="cmEditMemberModal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">

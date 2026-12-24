@@ -188,6 +188,12 @@ jQuery(function ($) {
         const idx = draftMemIndex++;
         const $desig = $('#cm-draft-designation');
         const desigId = String($desig.val() || '');
+        if ($('#cm-member-app-form').length && !desigId) {
+            $('#cm-draft-designation-error').removeClass('d-none');
+            $desig.select2('open');
+            return;
+        }
+        $('#cm-draft-designation-error').addClass('d-none');
         const desigLabel = desigId ? $desig.find('option:selected').text().trim() : 'সদস্য';
         const desigColor = desigId ? ($desig.find('option:selected').data('color') || 'bg-blue') : 'bg-blue';
         const isExec = $('#cm-draft-executive').is(':checked');
@@ -231,6 +237,9 @@ jQuery(function ($) {
         $tr.append($actionTd);
 
         $tbody.append($tr);
+        if (typeof updateApplicationChargeSummary === 'function') {
+            updateApplicationChargeSummary();
+        }
 
         // Reset modal
         $memberSelect.val(null).trigger('change');
@@ -259,6 +268,9 @@ jQuery(function ($) {
             $tbody.find('tr').each(function (i) {
                 $(this).find('.row-idx').text(i + 1);
             });
+        }
+        if (typeof updateApplicationChargeSummary === 'function') {
+            updateApplicationChargeSummary();
         }
     });
 
@@ -301,9 +313,10 @@ jQuery(function ($) {
                 delay: 250,
                 data: function (params) {
                     const $comSelect = $modal.find('select[name="committee_id"]');
+                    const $appCommittee = $('#cm-app-committee');
                     return {
                         q: params.term || '',
-                        committee_id: excludeCommittee || ($comSelect.length ? $comSelect.val() : '') || '',
+                        committee_id: excludeCommittee || ($comSelect.length ? $comSelect.val() : '') || ($appCommittee.length ? $appCommittee.val() : '') || '',
                     };
                 },
                 processResults: function (data) { return { results: data.results || [] }; },
@@ -369,4 +382,103 @@ jQuery(function ($) {
                 .html('<i class="fa-solid fa-xmark"></i> প্রত্যাখ্যান নিশ্চিত করুন');
         }
     });
+
+    // Committee Member Application live charge calculator
+    function updateApplicationChargeSummary() {
+        const $appForm = $('#cm-member-app-form');
+        if (!$appForm.length) { return; }
+
+        const toDigits = function (val) {
+            const s = String(val);
+            if (lang !== 'bn') { return s; }
+            return s.replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[Number(d)]; });
+        };
+
+        const $selected = $('#cm-app-committee').find('option:selected');
+        const levelName = $selected.data('level-name') || '—';
+        const unitCharge = parseFloat($selected.data('unit-charge') || '0') || 0;
+        const memberCount = $('#cm-create-members-body tr[data-draft-idx]').length;
+        const totalCharge = unitCharge * memberCount;
+
+        $('[data-app-level-name]').text(levelName);
+        $('[data-app-unit-charge]').text(toDigits(unitCharge.toFixed(2)));
+        $('[data-app-member-count]').text(toDigits(memberCount));
+        $('[data-app-total-charge]').text(toDigits(totalCharge.toFixed(2)));
+    }
+
+    if ($('#cm-member-app-form').length) {
+        updateApplicationChargeSummary();
+        $('#cm-app-committee').on('change', updateApplicationChargeSummary);
+    }
+
+    // Bulk committee approval / rejection on approvals page
+    const $bulkBar = $('#cm-bulk-approval-bar');
+    if ($bulkBar.length) {
+        function toBanglaDigits(num) {
+            if (lang !== 'bn') { return String(num); }
+            return String(num).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[Number(d)]; });
+        }
+
+        function updateBulkSelectionState() {
+            const $boxes = $('.cm-approval-checkbox');
+            const $checked = $boxes.filter(':checked');
+            const count = $checked.length;
+
+            $bulkBar.find('[data-bulk-selected-count]').text('নির্বাচিত: ' + toBanglaDigits(count) + ' টি');
+            $bulkBar.find('[data-bulk-decision-btn]').prop('disabled', count === 0);
+
+            const $selectAll = $('#cm-approval-select-all');
+            $selectAll.prop('checked', $boxes.length > 0 && count === $boxes.length);
+            $selectAll.prop('indeterminate', count > 0 && count < $boxes.length);
+        }
+
+        $(document).on('change', '#cm-approval-select-all', function () {
+            $('.cm-approval-checkbox').prop('checked', $(this).is(':checked'));
+            updateBulkSelectionState();
+        });
+
+        $(document).on('change', '.cm-approval-checkbox', updateBulkSelectionState);
+
+        $(document).on('click', '[data-bulk-decision-btn]', function () {
+            const $btn = $(this);
+            const decision = $btn.data('decision') || 'approve';
+            const ids = $('.cm-approval-checkbox:checked').map(function () { return $(this).val(); }).get();
+            if (!ids.length) { return; }
+
+            const $modal = $('#cmBulkApprovalModal');
+            $modal.find('form').attr('action', $btn.data('action'));
+            $modal.find('input[name="decision"]').val(decision);
+            $modal.find('textarea[name="approval_note"]').val('');
+
+            const $idsContainer = $modal.find('[data-bulk-id-inputs]').empty();
+            ids.forEach(function (id) {
+                $idsContainer.append($('<input>', { type: 'hidden', name: 'committee_ids[]', value: id }));
+            });
+
+            const countText = toBanglaDigits(ids.length);
+            if (decision === 'approve') {
+                $modal.find('[data-bulk-modal-title]').text('একাধিক কমিটি অনুমোদন করুন');
+                $modal.find('[data-bulk-modal-summary]').text('নির্বাচিত ' + countText + ' টি কমিটি অনুমোদন ও ওয়েবসাইটে প্রকাশ করতে চান?');
+                $modal.find('[data-bulk-submit-btn]')
+                    .attr('class', 'cm-btn cm-btn-sm cm-btn-green')
+                    .html('<i class="fa-solid fa-check-double"></i> অনুমোদন নিশ্চিত করুন');
+            } else if (decision === 'reject') {
+                $modal.find('[data-bulk-modal-title]').text('একাধিক কমিটি প্রত্যাখ্যান করুন');
+                $modal.find('[data-bulk-modal-summary]').text('নির্বাচিত ' + countText + ' টি কমিটির প্রস্তাব প্রত্যাখ্যান করতে চান?');
+                $modal.find('[data-bulk-submit-btn]')
+                    .attr('class', 'cm-btn cm-btn-sm cm-btn-soft-red')
+                    .html('<i class="fa-solid fa-xmark"></i> প্রত্যাখ্যান নিশ্চিত করুন');
+            } else {
+                $modal.find('[data-bulk-modal-title]').text('অপেক্ষমাণ তালিকায় পাঠান');
+                $modal.find('[data-bulk-modal-summary]').text('নির্বাচিত ' + countText + ' টি কমিটি পুনরায় অপেক্ষমাণ তালিকায় পাঠাতে চান?');
+                $modal.find('[data-bulk-submit-btn]')
+                    .attr('class', 'cm-btn cm-btn-sm cm-btn-light')
+                    .html('<i class="fa-solid fa-rotate-left"></i> নিশ্চিত করুন');
+            }
+
+            if (window.bootstrap) {
+                window.bootstrap.Modal.getOrCreateInstance($modal[0]).show();
+            }
+        });
+    }
 });
