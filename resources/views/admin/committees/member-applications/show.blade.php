@@ -70,9 +70,9 @@
                 </div>
                 <div class="cm-panel-body">
                     <dl class="cm-kv-list mb-3">
-                        <dt>প্রতি সদস্য চার্জ</dt><dd>{{ system_number(number_format((float) $application->unit_charge, 2)) }} ৳</dd>
+                        <dt>প্রতি সদস্য চার্জ</dt><dd>{{ system_number((float) $application->unit_charge, 2) }} ৳</dd>
                         <dt>মোট সদস্য</dt><dd>{{ system_number($application->member_count) }} জন</dd>
-                        <dt>মোট প্রদেয়</dt><dd class="fw-bold text-primary fs-5">{{ system_number(number_format((float) $application->total_charge, 2)) }} ৳</dd>
+                        <dt>মোট প্রদেয়</dt><dd class="fw-bold text-primary fs-5">{{ system_number((float) $application->total_charge, 2) }} ৳</dd>
                         <dt>পেমেন্ট অবস্থা</dt><dd><span class="cm-pill {{ $application->paymentBadgeClass() }}">{{ $application->paymentLabel() }}</span></dd>
                         <dt>অনুমোদন অবস্থা</dt><dd><span class="cm-pill {{ $application->approvalBadgeClass() }}">{{ $application->approvalLabel() }}</span></dd>
                     </dl>

@@ -49,7 +49,7 @@
                 <i class="fa-solid fa-bangladeshi-taka-sign"></i>
                 <div>
                     <h3>বকেয়া চার্জ</h3>
-                    <strong>{{ system_number(number_format($stats['unpaid_amount'], 0)) }} ৳</strong>
+                    <strong>{{ system_number((float) $stats['unpaid_amount']) }} ৳</strong>
                 </div>
             </a>
         </div>
@@ -164,8 +164,8 @@
                                     @endif
                                 </td>
                                 <td class="text-nowrap fw-semibold">{{ system_number($app->member_count) }} জন</td>
-                                <td class="text-nowrap">{{ system_number(number_format((float) $app->unit_charge, 2)) }} ৳</td>
-                                <td class="text-nowrap fw-bold text-primary">{{ system_number(number_format((float) $app->total_charge, 2)) }} ৳</td>
+                                <td class="text-nowrap">{{ system_number((float) $app->unit_charge, 2) }} ৳</td>
+                                <td class="text-nowrap fw-bold text-primary">{{ system_number((float) $app->total_charge, 2) }} ৳</td>
                                 <td><span class="cm-pill {{ $app->paymentBadgeClass() }}">{{ $app->paymentLabel() }}</span></td>
                                 <td><span class="cm-pill {{ $app->approvalBadgeClass() }}">{{ $app->approvalLabel() }}</span></td>
                                 <td>
