@@ -137,7 +137,7 @@
         @if (system_feature_enabled('membership'))
             @php
                 $menuScreens = collect(\App\Http\Controllers\Admin\MemberController::SCREENS)->only([
-                    'directory',
+                    // 'directory', // কেন্দ্রীয় ব্যক্তি তালিকা (মেনু বন্ধ রাখা হয়েছে)
                     'person-create',
                     // 'person-profile', // ব্যক্তির প্রোফাইলের বিস্তারিত
                     // 'person-edit', // ব্যক্তির প্রোফাইল সম্পাদনা
