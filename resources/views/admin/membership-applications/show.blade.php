@@ -33,7 +33,7 @@
                         <p><i class="fa-solid fa-user-check"></i>{{ ui('Member status') }}: @include('admin.membership-design.badge', ['state' => $member->status])</p>
                         <p><i class="fa-regular fa-id-card"></i>{{ ui('Application ID') }}:
                             <b>{{ $application->code() }}</b>
-                        </p><span class="ma-type">{{ ui('New registration') }}</span>
+                        </p>{{-- <span class="ma-type">{{ ui('New registration') }}</span> --}}
                     </div>
                 </div>
             </section>
@@ -41,7 +41,7 @@
                 <h2 class="ma-panel-heading"><i class="fa-regular fa-calendar-check"></i>{{ ui('Application summary') }}
                 </h2>
                 <dl class="ma-facts">
-                    @foreach (['Organization' => $application->organization->displayName(), 'Application type' => ui('New registration'), 'Membership type' => membership_type_name($application->member_type), 'Submitted at' => system_datetime($application->created_at), 'Start date' => $application->starts_at ? system_date($application->starts_at) : ui('Not provided'), 'Expiry date' => $application->expires_at ? system_date($application->expires_at) : ui('Not provided')] as $label => $value)
+                    @foreach (['Organization' => $application->organization->displayName(), 'Membership type' => membership_type_name($application->member_type), 'Submitted at' => system_datetime($application->created_at), 'Start date' => $application->starts_at ? system_date($application->starts_at) : ui('Not provided'), 'Expiry date' => $application->expires_at ? system_date($application->expires_at) : ui('Not provided')] as $label => $value)
                         <div>
                             <dt>{{ ui($label) }}</dt>
                             <dd>{{ $value }}</dd>
