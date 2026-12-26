@@ -14,7 +14,7 @@
     .cad-page th, .cad-page td { border: 1px solid #333; padding: 4px 6px; vertical-align: middle; color: #000; overflow-wrap: anywhere; }
     .cad-page th { text-align: center; }
     .cad-center { text-align: center; }
-    .cad-signatures { margin-top: auto; display: flex; justify-content: space-between; padding-top: 40px; }
+    .cad-signatures { margin-top: 60px; display: flex; justify-content: space-between; }
     .cad-signatures span { width: 28%; border-top: 1px solid #000; text-align: center; padding-top: 4px; }
     @media print {
         @page { size: A4; margin: 0; }
