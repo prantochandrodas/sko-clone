@@ -41,7 +41,7 @@
 <p>ব্যবহারকারী শুধু নির্বাচিত কমিটির সদস্য আবেদন করতে পারবেন।</p>
 @if($canAssign)
 <div class="user-access-options"><label><input type="radio" name="access_scope" value="all" @checked($accessScope==='all')> সকল সংগঠন ও কমিটি</label><label><input type="radio" name="access_scope" value="selected" @checked($accessScope==='selected')> {{ ui('Selected access') }}</label></div>
-<p class="user-access-hint">সংগঠন নির্বাচন করলে শুধু সেই সংগঠনের কমিটি দেখাবে। “সব নির্বাচন” দিলে ওই স্তরের দেখানো সব কমিটি নির্বাচিত হবে।</p>
+<p class="user-access-hint">সংগঠন নির্বাচন করলে শুধু সেই সংগঠনের কমিটি দেখাবে। কোনো কমিটি নির্বাচন করলে তার সংগঠন ও অধীনস্থ কমিটিগুলো নিজে থেকেই নির্বাচিত হবে। “সব নির্বাচন” দিলে ওই স্তরের দেখানো সব কমিটি নির্বাচিত হবে।</p>
 <div class="user-access-grid" id="scopeAssignments">
 @foreach($accessGroups as $group=>$configuration)
 @php
@@ -49,8 +49,7 @@
     $items = $configuration['items'];
     $selectedIds = $selectionIds[$group];
 @endphp
-<section class="user-access-picker" data-picker="{{ $group }}" data-field="{{ $field }}"><h3>{{ $group==='organizations' ? ui($configuration['label']) : $configuration['label'].' কমিটি' }} <span data-selection-count>0</span></h3>
-@if($group==='organizations')<label class="user-picker-mode">{{ ui('Selection mode') }}<select name="selection_modes[{{ $group }}]" data-selection-mode><option value="single" @selected(old('selection_modes.'.$group,count($selectedIds)>1?'multiple':'single')==='single')>{{ ui('Single selection') }}</option><option value="multiple" @selected(old('selection_modes.'.$group,count($selectedIds)>1?'multiple':'single')==='multiple')>{{ ui('Multiple selections') }}</option></select></label>@endif
+<section class="user-access-picker" data-picker="{{ $group }}" data-field="{{ $field }}" @isset($configuration['level']) data-level-id="{{ $configuration['level'] }}" data-top="{{ $configuration['top'] ? 1 : 0 }}" data-subordinates="{{ implode(',', $configuration['subordinates']) }}" @endisset><h3>{{ $group==='organizations' ? ui($configuration['label']) : $configuration['label'].' কমিটি' }} <span data-selection-count>0</span></h3>
 <label class="user-picker-select-all"><input type="checkbox" data-select-all> {{ ui('Select all') }}</label>
 <input type="search" data-picker-search placeholder="{{ ui('Search name or code') }}" aria-label="{{ ui('Search').' '.ui($configuration['label']) }}">
 <div class="user-access-list" data-options>
@@ -58,7 +57,7 @@
 @include('admin.users.options', ['emptyMessage' => 'No records found'])
 @else
 @forelse($items as $committee)
-<label class="user-access-item" data-item data-organization-id="{{ $committee->organization_id }}"><input type="checkbox" name="committee_ids[]" value="{{ $committee->id }}" @checked(in_array($committee->id, $selectedIds, true))><span><b>{{ $committee->displayNameWithOrganization() }}</b></span></label>
+<label class="user-access-item" data-item data-organization-id="{{ $committee->organization_id }}" data-area="{{ $committeeAreas[$committee->id][0] ?? '' }}" data-areas="{{ implode(' ', $committeeAreas[$committee->id] ?? []) }}"><input type="checkbox" name="committee_ids[]" value="{{ $committee->id }}" @checked(in_array($committee->id, $selectedIds, true))><span><b>{{ $committee->displayNameWithOrganization() }}</b></span></label>
 @empty
 <p class="user-picker-empty">কোনো কমিটি নেই</p>
 @endforelse

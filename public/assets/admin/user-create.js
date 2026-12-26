@@ -41,6 +41,23 @@
         assignments.querySelectorAll('input,select,button').forEach(input => { input.disabled = all; });
         pickers.forEach(refresh);
     };
+    // Choosing a committee also chooses its organization and the committees below it
+    const cascade = chosen => chosen.forEach(row => {
+        const picker = row.closest('[data-picker]');
+        if (!picker.dataset.levelId) { return; }
+        const organization = row.dataset.organizationId;
+        const owner = form.querySelector(`[data-picker=organizations] [data-item] input[value="${organization}"]`);
+        if (owner) { owner.checked = true; }
+        const area = row.dataset.area;
+        // Unknown area below the top level: selecting would grant other areas too
+        if (!area && picker.dataset.top !== '1') { return; }
+        const below = picker.dataset.subordinates.split(',');
+        pickers.filter(other => below.includes(other.dataset.levelId)).forEach(other => rows(other).forEach(child => {
+            if (child.dataset.organizationId === organization && (!area || child.dataset.areas.split(' ').includes(area))) {
+                child.querySelector('input').checked = true;
+            }
+        }));
+    });
     let pending;
     const loadUnits = async () => {
         const picker = form.querySelector('[data-picker=units]');
@@ -74,6 +91,10 @@
         } else if (mode?.value === 'single') {
             const keep = event.target.closest('[data-item]') ? event.target : inputs(picker).find(input => input.checked);
             inputs(picker).forEach(input => { if (input !== keep) { input.checked = false; } });
+        }
+        if (event.target.checked) {
+            if (event.target.matches('[data-select-all]')) { cascade(rows(picker).filter(row => !row.hidden)); }
+            else if (event.target.closest('[data-item]')) { cascade([event.target.closest('[data-item]')]); }
         }
         pickers.forEach(refresh);
         if (picker.dataset.picker !== 'units') { loadUnits(); }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\CommitteeAreas;
 use App\Helpers\UploadHelper;
 use App\Helpers\UserAccess;
 use App\Http\Controllers\Controller;
@@ -77,15 +78,19 @@ class UserController extends Controller
             'organizations' => ['label' => 'Organizations', 'field' => 'organization_ids', 'items' => $organizations, 'selected' => $organizationIds],
         ];
         $committees = Committee::query()->with('organization')->ordered()->get()->groupBy('committee_level_id');
-        foreach (CommitteeLevel::query()->ordered()->get() as $level) {
+        $areas = new CommitteeAreas;
+        $committeeAreas = $committees->flatten()->mapWithKeys(fn (Committee $committee): array => [$committee->id => $areas->chain($committee)])->all();
+        foreach (CommitteeLevel::query()->with('heads')->ordered()->get() as $level) {
             $items = $committees->get($level->id, collect());
-            $accessGroups['level_'.$level->id] = ['label' => $level->localizedName(), 'field' => 'committee_ids', 'items' => $items, 'selected' => array_values(array_intersect($committeeIds, $items->pluck('id')->all()))];
+            $accessGroups['level_'.$level->id] = ['label' => $level->localizedName(), 'field' => 'committee_ids', 'items' => $items, 'selected' => array_values(array_intersect($committeeIds, $items->pluck('id')->all())),
+                'level' => $level->id, 'top' => $level->heads->isEmpty(), 'subordinates' => array_values(array_diff($level->selfAndSubordinateIds(), [$level->id]))];
         }
 
         return [
             'user' => $user,
             'roles' => $roles,
             'accessGroups' => $accessGroups,
+            'committeeAreas' => $committeeAreas,
             'canAssign' => $actor->can('users.assign-roles') && (! $actor->is($user) || $actor->hasRole('superadmin')),
         ];
     }
