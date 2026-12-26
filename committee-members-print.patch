@@ -1,0 +1,188 @@
+diff --git a/app/Http/Controllers/Admin/CommitteeController.php b/app/Http/Controllers/Admin/CommitteeController.php
+index dba7b2f..ee5fc84 100644
+--- a/app/Http/Controllers/Admin/CommitteeController.php
++++ b/app/Http/Controllers/Admin/CommitteeController.php
+@@ -302,6 +302,48 @@ public function bulkDecideApproval(Request $request): RedirectResponse
+     }
+ 
+     public function membersIndex(Request $request): View
++    {
++        [$query, $permitted, $allowed, $filters] = $this->filteredMembers($request);
++
++        $items = $query->orderByDesc('id')
++            ->paginate(pagination_per_page())
++            ->withQueryString();
++
++        $memberStats = [
++            'total' => $permitted()->count(),
++            'top_leaders' => $permitted()->where('is_top_leader', true)->count(),
++            'executive' => $permitted()->where('is_executive', true)->count(),
++            'active' => $permitted()->where('status', 'active')->count(),
++        ];
++
++        $committees = Committee::query()
++            ->with('organization')
++            ->when($allowed !== null, fn (Builder $q) => $q->whereIn('id', $allowed))
++            ->orderBy('name_bn')
++            ->get(['id', 'organization_id', 'name_bn', 'name_en']);
++
++        return view('admin.committees.members', [
++            'items' => $items,
++            'stats' => $memberStats,
++            'filters' => $filters,
++            'committees' => $committees,
++            'organizations' => $allowed === null ? $this->organizations() : $this->organizations()->whereIn('id', $committees->pluck('organization_id'))->values(),
++            'designations' => $this->committeeDesignations(),
++        ]);
++    }
++
++    /** Printable list of every member matching the list page filters. */
++    public function printMembers(Request $request): View
++    {
++        [$query] = $this->filteredMembers($request);
++
++        return view('admin.committees.members-print', [
++            'items' => $query->orderByDesc('id')->get(),
++        ]);
++    }
++
++    /** @return array{0: Builder, 1: \Closure, 2: ?array, 3: array<string, mixed>} */
++    private function filteredMembers(Request $request): array
+     {
+         $validated = $request->validate([
+             'search' => ['nullable', 'string', 'max:100'],
+@@ -365,38 +407,16 @@ public function membersIndex(Request $request): View
+             });
+         }
+ 
+-        $items = $query->orderByDesc('id')
+-            ->paginate(pagination_per_page())
+-            ->withQueryString();
+-
+-        $memberStats = [
+-            'total' => $permitted()->count(),
+-            'top_leaders' => $permitted()->where('is_top_leader', true)->count(),
+-            'executive' => $permitted()->where('is_executive', true)->count(),
+-            'active' => $permitted()->where('status', 'active')->count(),
++        $filters = [
++            'search' => $search,
++            'committee_id' => $committeeId,
++            'organization_id' => $organizationId,
++            'committee_designation_id' => $designationId,
++            'role_filter' => $roleFilter,
++            'status' => $status,
+         ];
+ 
+-        $committees = Committee::query()
+-            ->with('organization')
+-            ->when($allowed !== null, fn (Builder $q) => $q->whereIn('id', $allowed))
+-            ->orderBy('name_bn')
+-            ->get(['id', 'organization_id', 'name_bn', 'name_en']);
+-
+-        return view('admin.committees.members', [
+-            'items' => $items,
+-            'stats' => $memberStats,
+-            'filters' => [
+-                'search' => $search,
+-                'committee_id' => $committeeId,
+-                'organization_id' => $organizationId,
+-                'committee_designation_id' => $designationId,
+-                'role_filter' => $roleFilter,
+-                'status' => $status,
+-            ],
+-            'committees' => $committees,
+-            'organizations' => $allowed === null ? $this->organizations() : $this->organizations()->whereIn('id', $committees->pluck('organization_id'))->values(),
+-            'designations' => $this->committeeDesignations(),
+-        ]);
++        return [$query, $permitted, $allowed, $filters];
+     }
+ 
+     public function storeAnyMember(Request $request): RedirectResponse
+diff --git a/resources/views/admin/committees/members-print.blade.php b/resources/views/admin/committees/members-print.blade.php
+new file mode 100644
+index 0000000..44429ea
+--- /dev/null
++++ b/resources/views/admin/committees/members-print.blade.php
+@@ -0,0 +1,53 @@
++<!doctype html>
++<html lang="{{ app()->getLocale() }}">
++<head>
++    <meta charset="utf-8">
++    <title>কমিটির সদস্য তালিকা | SKO</title>
++    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
++    <style>
++        body { font-family: 'Hind Siliguri', Arial, sans-serif; color: #111827; margin: 20px; font-size: 13px; }
++        .head { border-bottom: 2px solid #061d68; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
++        .head h1 { margin: 0; font-size: 20px; color: #061d68; }
++        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
++        th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
++        th { background: #e8f0ff; color: #0f172a; font-weight: 700; }
++        .meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; background: #f8fafc; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; }
++        @media print { .no-print { display: none; } body { margin: 8px; } }
++    </style>
++</head>
++<body>
++    <div class="no-print" style="margin-bottom:12px;">
++        <button onclick="window.print()" style="padding:7px 14px;background:#0037d8;color:#fff;border:0;border-radius:6px;cursor:pointer;">প্রিন্ট করুন</button>
++    </div>
++
++    <div class="head">
++        <div>
++            <h1>{{ $systemSettings['system_name'] ?? 'শিক্ষক কর্মচারী ঐক্য জোট (SKO)' }}</h1>
++            <p style="margin:3px 0 0;color:#475569;">কমিটির সদস্য তালিকা ({{ system_number($items->count()) }} জন)</p>
++        </div>
++        <div>তারিখ: {{ system_date(now()) }}</div>
++    </div>
++
++    <table>
++        <thead>
++            <tr><th>#</th><th>সদস্যের নাম</th><th>কমিটি</th><th>সংগঠন</th><th>পদবি</th><th>কর্মস্থল / প্রতিষ্ঠান</th><th>মোবাইল</th><th>অবস্থা</th></tr>
++        </thead>
++        <tbody>
++            @forelse ($items as $member)
++                <tr>
++                    <td>{{ system_number($loop->iteration) }}</td>
++                    <td>{{ $member->displayName() }}@if ($member->member_code)<br><small>{{ $member->member_code }}</small>@endif</td>
++                    <td>{{ $member->committee?->name_bn ?? '—' }}</td>
++                    <td>{{ $member->committee?->organization?->acronym ?: ($member->committee?->organization?->displayName() ?? '—') }}</td>
++                    <td>{{ $member->displayDesignation() }}</td>
++                    <td>{{ $member->displayWorkplace() }}</td>
++                    <td>{{ $member->phone ?: '—' }}</td>
++                    <td>{{ $member->statusLabel() }}</td>
++                </tr>
++            @empty
++                <tr><td colspan="8" style="text-align:center;">কোনো কমিটির সদস্য পাওয়া যায়নি।</td></tr>
++            @endforelse
++        </tbody>
++    </table>
++</body>
++</html>
+diff --git a/resources/views/admin/committees/members.blade.php b/resources/views/admin/committees/members.blade.php
+index 2a4d51c..c60f59f 100644
+--- a/resources/views/admin/committees/members.blade.php
++++ b/resources/views/admin/committees/members.blade.php
+@@ -120,6 +120,10 @@
+             <div class="cm-panel-header">
+                 <h2><i class="fa-solid fa-users"></i> কমিটিতে যুক্ত সদস্যবৃন্দ ({{ system_number($items->total()) }} জন)</h2>
+                 <div class="cm-panel-tools">
++                    <a class="cm-btn cm-btn-sm cm-btn-soft-blue" target="_blank" rel="noopener"
++                        href="{{ route('admin.committees.members.print', request()->except(['page', 'per_page'])) }}">
++                        <i class="fa-solid fa-print"></i> প্রিন্ট
++                    </a>
+                     @can('committee-applications.view')
+                         <a href="{{ route('admin.committees.member-applications.index') }}" class="cm-btn cm-btn-sm cm-btn-light">
+                             <i class="fa-solid fa-file-signature"></i> সদস্য আবেদন তালিকা
+diff --git a/routes/web.php b/routes/web.php
+index 4c38d5b..4c9a27b 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -316,6 +316,9 @@
+     Route::get('committees/members', [CommitteeController::class, 'membersIndex'])
+         ->middleware('can:committee-members.view')
+         ->name('committees.members.index');
++    Route::get('committees/members/print', [CommitteeController::class, 'printMembers'])
++        ->middleware('can:committee-members.view')
++        ->name('committees.members.print');
+     Route::post('committees/members', [CommitteeController::class, 'storeAnyMember'])
+         ->middleware('can:committees.edit')
+         ->name('committees.members.quick-store');

@@ -63,7 +63,7 @@ use App\Http\Controllers\Frontend\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
-require __DIR__.'/frontend.php';
+require __DIR__ . '/frontend.php';
 Route::post('/locale', [TranslationController::class, 'locale'])->name('locale.update');
 
 Route::middleware('guest:web')->group(function (): void {
@@ -316,6 +316,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::get('committees/members', [CommitteeController::class, 'membersIndex'])
         ->middleware('can:committee-members.view')
         ->name('committees.members.index');
+    Route::get('committees/members/print', [CommitteeController::class, 'printMembers'])
+        ->middleware('can:committee-members.view')
+        ->name('committees.members.print');
     Route::post('committees/members', [CommitteeController::class, 'storeAnyMember'])
         ->middleware('can:committees.edit')
         ->name('committees.members.quick-store');
@@ -438,8 +441,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
         if (in_array($screen, ['directory', 'memberships', 'member-details', 'documents', 'verification', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
             continue;
         }
-        Route::get('/'.$definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:'.$definition['permission'])->name($definition['route']);
-        Route::post('/membership-preview/'.$screen, [MemberController::class, 'preview'])->defaults('screen', $screen)->middleware('can:'.$definition['permission'])->name('member-design.'.$screen.'.preview');
+        Route::get('/' . $definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:' . $definition['permission'])->name($definition['route']);
+        Route::post('/membership-preview/' . $screen, [MemberController::class, 'preview'])->defaults('screen', $screen)->middleware('can:' . $definition['permission'])->name('member-design.' . $screen . '.preview');
     }
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard');

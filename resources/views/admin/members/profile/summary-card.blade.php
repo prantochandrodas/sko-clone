@@ -20,26 +20,32 @@
         </div>
     </div>
     <dl class="md-compact-facts">
-        <div>
-            <dt>{{ ui('Organization') }}</dt>
-            <dd>{{ $member->organizationNames() ?: ui('Not provided') }}</dd>
-        </div>
-        <div>
-            <dt>{{ ui('Membership type') }}</dt>
-            <dd>{{ $primaryMemberType ? membership_type_name($primaryMemberType) : ui('Not provided') }}</dd>
-        </div>
-        <div>
-            <dt>{{ ui('Validity period') }}</dt>
-            <dd>{{ $validityText }}</dd>
-        </div>
-        <div>
-            <dt>{{ ui('Phone') }}</dt>
-            <dd>{{ $member->phone ?: ui('Not provided') }}</dd>
-        </div>
-        <div>
-            <dt>{{ ui('Email') }}</dt>
-            <dd>{{ $member->email ?: ui('Not provided') }}</dd>
-        </div>
+        @if ($showMembership ?? true)
+            <div>
+                <dt>{{ ui('Organization') }}</dt>
+                <dd>{{ $member->organizationNames() ?: ui('Not provided') }}</dd>
+            </div>
+            <div>
+                <dt>{{ ui('Membership type') }}</dt>
+                <dd>{{ $primaryMemberType ? membership_type_name($primaryMemberType) : ui('Not provided') }}</dd>
+            </div>
+            <div>
+                <dt>{{ ui('Validity period') }}</dt>
+                <dd>{{ $validityText }}</dd>
+            </div>
+        @endif
+        @if (filled($member->phone))
+            <div>
+                <dt>{{ ui('Phone') }}</dt>
+                <dd>{{ $member->phone }}</dd>
+            </div>
+        @endif
+        @if (filled($member->email))
+            <div>
+                <dt>{{ ui('Email') }}</dt>
+                <dd>{{ $member->email }}</dd>
+            </div>
+        @endif
     </dl>
     <div class="md-person-metrics">
         <div><i class="fa-solid fa-users"

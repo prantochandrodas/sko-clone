@@ -56,7 +56,7 @@
                     <option value="">সব সংগঠন</option>
                     @foreach ($organizations as $org)
                         <option value="{{ $org->id }}" @selected((string) $filters['organization_id'] === (string) $org->id)>
-                            {{ $org->acronym ?: $org->displayName() }}
+                            {{ $org->displayName() }}
                         </option>
                     @endforeach
                 </select>
@@ -120,6 +120,10 @@
             <div class="cm-panel-header">
                 <h2><i class="fa-solid fa-users"></i> কমিটিতে যুক্ত সদস্যবৃন্দ ({{ system_number($items->total()) }} জন)</h2>
                 <div class="cm-panel-tools">
+                    <a class="cm-btn cm-btn-sm cm-btn-soft-blue" target="_blank" rel="noopener"
+                        href="{{ route('admin.committees.members.print', request()->except(['page', 'per_page'])) }}">
+                        <i class="fa-solid fa-print"></i> প্রিন্ট
+                    </a>
                     @can('committee-applications.view')
                         <a href="{{ route('admin.committees.member-applications.index') }}" class="cm-btn cm-btn-sm cm-btn-light">
                             <i class="fa-solid fa-file-signature"></i> সদস্য আবেদন তালিকা
