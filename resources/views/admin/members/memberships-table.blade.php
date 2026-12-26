@@ -61,8 +61,8 @@
                     <th>{{ ui('Membership type') }}</th>
                     <th>{{ ui('Validity period') }}</th>
                     <th>{{ ui('Status') }}</th>
-                    <th>{{ ui('Fee') }}</th>
-                    <th>{{ ui('Actions') }}</th>
+                    {{-- <th>{{ ui('Fee') }}</th>
+                    <th>{{ ui('Actions') }}</th> --}}
                 </tr>
             </thead>
             <tbody>
@@ -99,6 +99,7 @@
                                 @include('admin.membership-design.badge', ['state' => 'expired'])
                             @endif
                         </td>
+                        {{-- ফি ও কার্যক্রম কলাম লুকানো
                         <td>
                             @if ($payment)
                                 ৳ {{ system_number($payment->amount) }}
@@ -115,9 +116,10 @@
                                 @endcan
                             </div>
                         </td>
+                        --}}
                     </tr>
                 @empty
-                    <tr><td colspan="9" class="md-empty">{{ ui('No records found') }}</td></tr>
+                    <tr><td colspan="7" class="md-empty">{{ ui('No records found') }}</td></tr>
                 @endforelse
             </tbody>
         </table>
