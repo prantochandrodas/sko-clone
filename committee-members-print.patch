@@ -1,8 +1,8 @@
 diff --git a/app/Http/Controllers/Admin/CommitteeController.php b/app/Http/Controllers/Admin/CommitteeController.php
-index dba7b2f..39e64c1 100644
+index dba7b2f..ee5fc84 100644
 --- a/app/Http/Controllers/Admin/CommitteeController.php
 +++ b/app/Http/Controllers/Admin/CommitteeController.php
-@@ -302,6 +302,56 @@ public function bulkDecideApproval(Request $request): RedirectResponse
+@@ -302,6 +302,48 @@ public function bulkDecideApproval(Request $request): RedirectResponse
      }
  
      public function membersIndex(Request $request): View
@@ -36,22 +36,14 @@ index dba7b2f..39e64c1 100644
 +        ]);
 +    }
 +
-+    /** Printable list, one set of A4 pages per committee, using the same filters as the list page. */
-+    public function membersDocument(Request $request): View
++    /** Printable list of every member matching the list page filters. */
++    public function printMembers(Request $request): View
 +    {
 +        [$query] = $this->filteredMembers($request);
 +
-+        $groups = $query
-+            ->with(['committee.organization', 'designation', 'member.designation'])
-+            ->get()
-+            ->sortBy([
-+                fn (CommitteeMember $a, CommitteeMember $b): int => [$a->committee?->sort_order, $a->committee_id] <=> [$b->committee?->sort_order, $b->committee_id],
-+                fn (CommitteeMember $a, CommitteeMember $b): int => [! $a->is_top_leader, $a->designation?->sort_order ?? PHP_INT_MAX, $a->sort_order, $a->id]
-+                    <=> [! $b->is_top_leader, $b->designation?->sort_order ?? PHP_INT_MAX, $b->sort_order, $b->id],
-+            ])
-+            ->groupBy('committee_id');
-+
-+        return view('admin.committees._members-document', ['groups' => $groups]);
++        return view('admin.committees.members-print', [
++            'items' => $query->orderByDesc('id')->get(),
++        ]);
 +    }
 +
 +    /** @return array{0: Builder, 1: \Closure, 2: ?array, 3: array<string, mixed>} */
@@ -59,7 +51,7 @@ index dba7b2f..39e64c1 100644
      {
          $validated = $request->validate([
              'search' => ['nullable', 'string', 'max:100'],
-@@ -365,38 +415,16 @@ public function membersIndex(Request $request): View
+@@ -365,38 +407,16 @@ public function membersIndex(Request $request): View
              });
          }
  
@@ -106,172 +98,91 @@ index dba7b2f..39e64c1 100644
      }
  
      public function storeAnyMember(Request $request): RedirectResponse
-diff --git a/resources/views/admin/committees/_document-styles.blade.php b/resources/views/admin/committees/_document-styles.blade.php
+diff --git a/resources/views/admin/committees/members-print.blade.php b/resources/views/admin/committees/members-print.blade.php
 new file mode 100644
-index 0000000..874b5dc
+index 0000000..44429ea
 --- /dev/null
-+++ b/resources/views/admin/committees/_document-styles.blade.php
-@@ -0,0 +1,18 @@
-+<style>
-+    .cad-page { box-sizing: border-box; width: 210mm; height: 297mm; margin: 0 auto 16px; padding: 16mm 12mm; background: #fff; color: #000; font-family: 'Noto Sans Bengali', 'SolaimanLipi', 'Nirmala UI', sans-serif; font-size: 13px; line-height: 1.55; letter-spacing: normal; display: flex; flex-direction: column; overflow: hidden; }
-+    .cad-page h2, .cad-page h3 { margin: 0; text-align: center; color: #000; font-family: inherit; }
-+    .cad-page h2 { font-size: 18px; }
-+    .cad-page h3 { font-size: 20px; }
-+    .cad-meta { text-align: center; margin: 10px 0 14px; font-size: 15px; }
-+    .cad-page table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-+    .cad-page th, .cad-page td { border: 1px solid #333; padding: 4px 6px; vertical-align: middle; color: #000; overflow-wrap: anywhere; }
-+    .cad-page th { text-align: center; }
-+    .cad-center { text-align: center; }
-+    .cad-signatures { margin-top: 60px; display: flex; justify-content: space-between; }
-+    .cad-signatures span { width: 28%; border-top: 1px solid #000; text-align: center; padding-top: 4px; }
-+    @@media print {
-+        @@page { size: A4; margin: 0; }
-+        .cad-page { margin: 0; break-after: page; }
-+        .cad-page:last-child { break-after: auto; }
-+    }
-+</style>
-diff --git a/resources/views/admin/committees/_members-document.blade.php b/resources/views/admin/committees/_members-document.blade.php
-new file mode 100644
-index 0000000..41c4866
---- /dev/null
-+++ b/resources/views/admin/committees/_members-document.blade.php
-@@ -0,0 +1,51 @@
-+@php
-+    $bn = fn ($value) => strtr((string) $value, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
-+@endphp
-+@include('admin.committees._document-styles')
++++ b/resources/views/admin/committees/members-print.blade.php
+@@ -0,0 +1,53 @@
++<!doctype html>
++<html lang="{{ app()->getLocale() }}">
++<head>
++    <meta charset="utf-8">
++    <title>কমিটির সদস্য তালিকা | SKO</title>
++    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
++    <style>
++        body { font-family: 'Hind Siliguri', Arial, sans-serif; color: #111827; margin: 20px; font-size: 13px; }
++        .head { border-bottom: 2px solid #061d68; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
++        .head h1 { margin: 0; font-size: 20px; color: #061d68; }
++        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
++        th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
++        th { background: #e8f0ff; color: #0f172a; font-weight: 700; }
++        .meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; background: #f8fafc; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; }
++        @media print { .no-print { display: none; } body { margin: 8px; } }
++    </style>
++</head>
++<body>
++    <div class="no-print" style="margin-bottom:12px;">
++        <button onclick="window.print()" style="padding:7px 14px;background:#0037d8;color:#fff;border:0;border-radius:6px;cursor:pointer;">প্রিন্ট করুন</button>
++    </div>
 +
-+@forelse ($groups as $members)
-+    @php($committee = $members->first()->committee)
-+    {{-- 12 rows fit on one A4 page --}}
-+    @foreach ($members->values()->chunk(12) as $pageIndex => $rows)
-+        <div class="cad-page">
-+            <h2>{{ $committee?->organization?->name_bn }}</h2>
-+            <h3>{{ $committee?->name_bn ?: $committee?->name_en }}</h3>
-+            <div class="cad-meta">সম্মেলন তাং - ....................................</div>
-+
-+            <table>
-+                <colgroup>
-+                    <col style="width:8%"><col style="width:50%"><col style="width:17%"><col style="width:17%"><col style="width:8%">
-+                </colgroup>
-+                <thead>
-+                    <tr><th>ক্র.নং</th><th>নাম ও ঠিকানা</th><th>পদবি</th><th>মোবাইল নম্বর</th><th>মন্তব্য</th></tr>
-+                </thead>
-+                <tbody>
-+                    @foreach ($rows as $row)
-+                        <tr>
-+                            <td class="cad-center">{{ $bn(str_pad((string) ($pageIndex * 12 + $loop->iteration), 2, '0', STR_PAD_LEFT)) }}</td>
-+                            <td>{{ collect([
-+                                $row->member?->name_bn ?: $row->member?->name_en,
-+                                $row->member?->designation?->name_bn,
-+                                $row->member?->institution ?: $row->member?->workplace,
-+                                $row->member?->address,
-+                            ])->filter()->join(', ') ?: '—' }}</td>
-+                            <td class="cad-center">{{ $row->designation?->name_bn ?: ($row->designation_label ?: 'সদস্য') }}</td>
-+                            <td class="cad-center">{{ $bn($row->member?->phone) }}</td>
-+                            <td></td>
-+                        </tr>
-+                    @endforeach
-+                </tbody>
-+            </table>
-+
-+            @if ($loop->last)
-+                <div class="cad-signatures">
-+                    <span>প্রস্তুতকারী</span>
-+                    <span>সাধারণ সম্পাদক</span>
-+                    <span>সভাপতি</span>
-+                </div>
-+            @endif
++    <div class="head">
++        <div>
++            <h1>{{ $systemSettings['system_name'] ?? 'শিক্ষক কর্মচারী ঐক্য জোট (SKO)' }}</h1>
++            <p style="margin:3px 0 0;color:#475569;">কমিটির সদস্য তালিকা ({{ system_number($items->count()) }} জন)</p>
 +        </div>
-+    @endforeach
-+@empty
-+    <p class="text-center py-5">কোনো কমিটির সদস্য পাওয়া যায়নি।</p>
-+@endforelse
-diff --git a/resources/views/admin/committees/member-applications/_document.blade.php b/resources/views/admin/committees/member-applications/_document.blade.php
-index bdc80c6..8313362 100644
---- a/resources/views/admin/committees/member-applications/_document.blade.php
-+++ b/resources/views/admin/committees/member-applications/_document.blade.php
-@@ -4,24 +4,7 @@
-     // 12 rows fit on one A4 page
-     $pages = $application->items->values()->chunk(12);
- @endphp
--<style>
--    .cad-page { box-sizing: border-box; width: 210mm; height: 297mm; margin: 0 auto 16px; padding: 16mm 12mm; background: #fff; color: #000; font-family: 'Noto Sans Bengali', 'SolaimanLipi', 'Nirmala UI', sans-serif; font-size: 13px; line-height: 1.55; letter-spacing: normal; display: flex; flex-direction: column; overflow: hidden; }
--    .cad-page h2, .cad-page h3 { margin: 0; text-align: center; color: #000; font-family: inherit; }
--    .cad-page h2 { font-size: 18px; }
--    .cad-page h3 { font-size: 20px; }
--    .cad-meta { text-align: center; margin: 10px 0 14px; font-size: 15px; }
--    .cad-page table { width: 100%; border-collapse: collapse; table-layout: fixed; }
--    .cad-page th, .cad-page td { border: 1px solid #333; padding: 4px 6px; vertical-align: middle; color: #000; overflow-wrap: anywhere; }
--    .cad-page th { text-align: center; }
--    .cad-center { text-align: center; }
--    .cad-signatures { margin-top: 60px; display: flex; justify-content: space-between; }
--    .cad-signatures span { width: 28%; border-top: 1px solid #000; text-align: center; padding-top: 4px; }
--    @media print {
--        @page { size: A4; margin: 0; }
--        .cad-page { margin: 0; break-after: page; }
--        .cad-page:last-child { break-after: auto; }
--    }
--</style>
-+@include('admin.committees._document-styles')
- 
- @forelse ($pages as $pageIndex => $items)
-     <div class="cad-page">
++        <div>তারিখ: {{ system_date(now()) }}</div>
++    </div>
++
++    <table>
++        <thead>
++            <tr><th>#</th><th>সদস্যের নাম</th><th>কমিটি</th><th>সংগঠন</th><th>পদবি</th><th>কর্মস্থল / প্রতিষ্ঠান</th><th>মোবাইল</th><th>অবস্থা</th></tr>
++        </thead>
++        <tbody>
++            @forelse ($items as $member)
++                <tr>
++                    <td>{{ system_number($loop->iteration) }}</td>
++                    <td>{{ $member->displayName() }}@if ($member->member_code)<br><small>{{ $member->member_code }}</small>@endif</td>
++                    <td>{{ $member->committee?->name_bn ?? '—' }}</td>
++                    <td>{{ $member->committee?->organization?->acronym ?: ($member->committee?->organization?->displayName() ?? '—') }}</td>
++                    <td>{{ $member->displayDesignation() }}</td>
++                    <td>{{ $member->displayWorkplace() }}</td>
++                    <td>{{ $member->phone ?: '—' }}</td>
++                    <td>{{ $member->statusLabel() }}</td>
++                </tr>
++            @empty
++                <tr><td colspan="8" style="text-align:center;">কোনো কমিটির সদস্য পাওয়া যায়নি।</td></tr>
++            @endforelse
++        </tbody>
++    </table>
++</body>
++</html>
 diff --git a/resources/views/admin/committees/members.blade.php b/resources/views/admin/committees/members.blade.php
-index 2a4d51c..00d159e 100644
+index 2a4d51c..c60f59f 100644
 --- a/resources/views/admin/committees/members.blade.php
 +++ b/resources/views/admin/committees/members.blade.php
-@@ -120,6 +120,11 @@
+@@ -120,6 +120,10 @@
              <div class="cm-panel-header">
                  <h2><i class="fa-solid fa-users"></i> কমিটিতে যুক্ত সদস্যবৃন্দ ({{ system_number($items->total()) }} জন)</h2>
                  <div class="cm-panel-tools">
-+                    <button type="button" class="cm-btn cm-btn-sm cm-btn-light js-view-document"
-+                        data-url="{{ route('admin.committees.members.document', request()->except(['page', 'per_page'])) }}"
-+                        data-filename="committee-members">
-+                        <i class="fa-solid fa-print"></i> তালিকা প্রিন্ট
-+                    </button>
++                    <a class="cm-btn cm-btn-sm cm-btn-soft-blue" target="_blank" rel="noopener"
++                        href="{{ route('admin.committees.members.print', request()->except(['page', 'per_page'])) }}">
++                        <i class="fa-solid fa-print"></i> প্রিন্ট
++                    </a>
                      @can('committee-applications.view')
                          <a href="{{ route('admin.committees.member-applications.index') }}" class="cm-btn cm-btn-sm cm-btn-light">
                              <i class="fa-solid fa-file-signature"></i> সদস্য আবেদন তালিকা
-@@ -279,8 +284,27 @@
-             </div>
-         </div>
-     @endcan
-+
-+    <div class="modal fade cm-modal" id="documentModal" tabindex="-1" aria-labelledby="documentModalTitle" aria-hidden="true" data-no-translate>
-+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
-+            <div class="modal-content">
-+                <div class="modal-header">
-+                    <h5 class="modal-title" id="documentModalTitle">কমিটি তালিকা</h5>
-+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
-+                </div>
-+                <div class="modal-body" id="documentBody" style="overflow:auto;background:#e9ecef"></div>
-+                <div class="modal-footer">
-+                    <button type="button" class="cm-btn cm-btn-sm cm-btn-light" id="documentPrint" disabled><i class="fa-solid fa-print"></i> প্রিন্ট</button>
-+                    <button type="button" class="cm-btn cm-btn-sm cm-btn-green" id="documentPdf" disabled><i class="fa-solid fa-file-pdf"></i> PDF ডাউনলোড</button>
-+                </div>
-+            </div>
-+        </div>
-+    </div>
- @endsection
- 
- @push('scripts')
-     <script src="{{ asset('assets/admin/committees.js') }}"></script>
-+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-+    <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
-+    <script src="{{ asset('assets/admin/application-document.js') }}"></script>
- @endpush
 diff --git a/routes/web.php b/routes/web.php
-index 4c38d5b..3ebf69f 100644
+index 4c38d5b..4c9a27b 100644
 --- a/routes/web.php
 +++ b/routes/web.php
 @@ -316,6 +316,9 @@
      Route::get('committees/members', [CommitteeController::class, 'membersIndex'])
          ->middleware('can:committee-members.view')
          ->name('committees.members.index');
-+    Route::get('committees/members/document', [CommitteeController::class, 'membersDocument'])
++    Route::get('committees/members/print', [CommitteeController::class, 'printMembers'])
 +        ->middleware('can:committee-members.view')
-+        ->name('committees.members.document');
++        ->name('committees.members.print');
      Route::post('committees/members', [CommitteeController::class, 'storeAnyMember'])
          ->middleware('can:committees.edit')
          ->name('committees.members.quick-store');

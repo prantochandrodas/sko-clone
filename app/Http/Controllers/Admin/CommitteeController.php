@@ -332,22 +332,14 @@ class CommitteeController extends Controller
         ]);
     }
 
-    /** Printable list, one set of A4 pages per committee, using the same filters as the list page. */
-    public function membersDocument(Request $request): View
+    /** Printable list of every member matching the list page filters. */
+    public function printMembers(Request $request): View
     {
         [$query] = $this->filteredMembers($request);
 
-        $groups = $query
-            ->with(['committee.organization', 'designation', 'member.designation'])
-            ->get()
-            ->sortBy([
-                fn (CommitteeMember $a, CommitteeMember $b): int => [$a->committee?->sort_order, $a->committee_id] <=> [$b->committee?->sort_order, $b->committee_id],
-                fn (CommitteeMember $a, CommitteeMember $b): int => [! $a->is_top_leader, $a->designation?->sort_order ?? PHP_INT_MAX, $a->sort_order, $a->id]
-                    <=> [! $b->is_top_leader, $b->designation?->sort_order ?? PHP_INT_MAX, $b->sort_order, $b->id],
-            ])
-            ->groupBy('committee_id');
-
-        return view('admin.committees._members-document', ['groups' => $groups]);
+        return view('admin.committees.members-print', [
+            'items' => $query->orderByDesc('id')->get(),
+        ]);
     }
 
     /** @return array{0: Builder, 1: \Closure, 2: ?array, 3: array<string, mixed>} */
