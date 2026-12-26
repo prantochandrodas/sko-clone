@@ -63,7 +63,7 @@ class MembershipApplicationTest extends TestCase
         $this->assertSame($user->id, $first->reviewed_by);
         $this->assertSame('2027-11-23', $first->expires_at->toDateString());
         $this->assertCount(1, $first->review_history);
-        $this->assertSame('active', $member->fresh()->status);
+        $this->assertSame('pending', $member->fresh()->status);
         $this->get(route('admin.membership-applications.show', ['person' => $member->id, 'organization_id' => $organizations[0]->id]))->assertOk()->assertSee('তথ্য যাচাই করা হয়েছে');
     }
 

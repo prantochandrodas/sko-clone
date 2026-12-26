@@ -1,0 +1,35 @@
+diff --git a/resources/views/admin/membership-design/navigation.blade.php b/resources/views/admin/membership-design/navigation.blade.php
+index 4898092..9449a82 100644
+--- a/resources/views/admin/membership-design/navigation.blade.php
++++ b/resources/views/admin/membership-design/navigation.blade.php
+@@ -1,7 +1,9 @@
+ @php($approvalSection = in_array($screen, ['applications', 'application-review', 'payments', 'approval', 'membership-status']))
+ <nav class="md-tabs md-top-tabs" aria-label="{{ ui('Membership sections') }}">
+-    @foreach ($approvalSection ? ['membership-applications.index' => ['Application list', 'fa-list'], 'membership-applications.decision' => ['Approval', 'fa-circle-check'], 'memberships.status' => ['Membership status', 'fa-calendar-check'], 'membership-payments.index' => ['Payment verification', 'fa-wallet'], 'membership-applications.show' => ['Application review', 'fa-clipboard-check'], 'memberships.index' => ['Membership list', 'fa-users']] : ['member.index' => ['Central Person Directory', 'fa-users'], 'member.create' => ['Add Member', 'fa-user-plus'], 'memberships.index' => ['Member Management', 'fa-user-group'], 'membership-applications.index' => ['Membership Approval', 'fa-id-card'], 'memberships.verification' => ['Member Verification', 'fa-user-check'], 'memberships.documents' => ['Member documents', 'fa-folder-open']] as $routeName => [$label, $icon])
++    @foreach ($approvalSection ? ['membership-applications.index' => ['Application list', 'fa-list'], 'memberships.status' => ['Membership status', 'fa-calendar-check'], 'membership-payments.index' => ['Payment verification', 'fa-wallet'], 'membership-applications.show' => ['Application review', 'fa-clipboard-check'], 'memberships.index' => ['Membership list', 'fa-users']] : ['member.index' => ['Central Person Directory', 'fa-users'], 'member.create' => ['Add Member', 'fa-user-plus'], 'memberships.index' => ['Member Management', 'fa-user-group'], 'membership-applications.index' => ['Membership Approval', 'fa-id-card'], 'memberships.verification' => ['Member Verification', 'fa-user-check'], 'memberships.documents' => ['Member documents', 'fa-folder-open']] as $routeName => [$label, $icon])
+         @php($target = collect($screens)->firstWhere('route', $routeName))
++        {{-- A link that needs a member is left out when there is none --}}
++        @continue(str_contains($target['path'], '{person}') && empty($selected['id']))
+         @can($target['permission'])
+             <a class="{{ request()->routeIs('admin.' . $routeName) ? 'active' : '' }}"
+                 href="{{ route('admin.' . $routeName, str_contains($target['path'], '{person}') ? $selected['id'] : []) }}"
+diff --git a/resources/views/admin/membership-design/stats.blade.php b/resources/views/admin/membership-design/stats.blade.php
+index 9109128..77d8618 100644
+--- a/resources/views/admin/membership-design/stats.blade.php
++++ b/resources/views/admin/membership-design/stats.blade.php
+@@ -1 +1 @@
+-<section class="md-stats" aria-label="{{ ui('Summary') }}">@foreach($cards as [$label,$number,$icon,$color])<article class="md-stat md-stat-{{ $color }}"><i class="fa-solid {{ $icon }}"></i><div><small>{{ ui($label) }}</small><strong>{{ system_number($number) }}</strong></div></article>@endforeach</section>
++<section class="md-stats" aria-label="{{ ui('Summary') }}">@foreach($cards as [$label,$number,$icon,$color])<article class="md-stat md-stat-{{ $color }}"><i class="fa-solid {{ $icon }}"></i><div><small>{{ ui($label) }}</small><strong>{{ system_number($number, is_float($number) ? 2 : 0) }}</strong></div></article>@endforeach</section>
+diff --git a/resources/views/admin/membership-payments/index.blade.php b/resources/views/admin/membership-payments/index.blade.php
+index bacb39c..1573509 100644
+--- a/resources/views/admin/membership-payments/index.blade.php
++++ b/resources/views/admin/membership-payments/index.blade.php
+@@ -166,7 +166,7 @@ class="md-type">{{ $payment->payment_method ? ui($payment->payment_method) : '
+                             </div>
+                             <div>
+                                 <dt>{{ ui('Payment date') }}</dt>
+-                                <dd>{{ $selected->paid_at ? system_date($selected->paid_at) : '—' }}</dd>
++                                <dd>{{ $selected->date ? system_date($selected->date) : '—' }}</dd>
+                             </div>
+                             <div>
+                                 <dt>{{ ui('Payment status') }}</dt>

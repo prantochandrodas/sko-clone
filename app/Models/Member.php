@@ -32,7 +32,8 @@ class Member extends Model
         $statuses = MembershipApplication::where('member_id', $this->id)->pluck('application_status');
         $this->status = match (true) {
             $statuses->contains('correction') => 'correction',
-            $statuses->contains('approved') => 'active',
+            // Approving a membership never activates a member; that is done on the member page
+            $statuses->contains('approved') => $this->status === 'active' ? 'active' : 'pending',
             $statuses->isNotEmpty() && $statuses->every(fn(string $status): bool => $status === 'rejected') => 'rejected',
             default => 'pending',
         };

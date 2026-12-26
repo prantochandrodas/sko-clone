@@ -166,7 +166,7 @@
                             </div>
                             <div>
                                 <dt>{{ ui('Payment date') }}</dt>
-                                <dd>{{ $selected->paid_at ? system_date($selected->paid_at) : '—' }}</dd>
+                                <dd>{{ $selected->date ? system_date($selected->date) : '—' }}</dd>
                             </div>
                             <div>
                                 <dt>{{ ui('Payment status') }}</dt>

@@ -62,7 +62,12 @@ class MembershipApplicationController extends Controller
         $counts = (clone $query)->select('application_status')->selectRaw('count(*) as total')->groupBy('application_status')->pluck('total', 'application_status');
         $rows = $query->with(['member', 'organization'])->orderByDesc('created_at')->orderByDesc('member_id')->orderBy('organization_id')->paginate(pagination_per_page())->withQueryString();
 
+        // Payments of the members on this page, one per member and organization
+        $payments = MembershipPayment::query()->whereIn('member_id', $rows->getCollection()->pluck('member_id'))->get()
+            ->keyBy(fn (MembershipPayment $payment): string => $payment->member_id.'-'.$payment->organization_id);
+
         return view('admin.membership-applications.index', [
+            'payments' => $payments,
             'rows' => $rows,
             'counts' => $counts,
             'statuses' => MembershipApplication::STATUSES,

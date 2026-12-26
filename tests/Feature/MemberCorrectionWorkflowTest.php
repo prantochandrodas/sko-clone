@@ -115,6 +115,9 @@ class MemberCorrectionWorkflowTest extends TestCase
 
         Auth::guard('member')->logout();
         $this->actingAs($reviewer, 'web')->post($url, ['decision' => 'approve'])->assertSessionHasNoErrors();
+        $this->assertSame('pending', $member->fresh()->status);
+        $reviewer->givePermissionTo(Permission::findOrCreate('persons.edit', 'web'));
+        $this->put(route('admin.members.status.update', $member->id), ['status' => 'active'])->assertSessionHasNoErrors();
         $this->assertSame('active', $member->fresh()->status);
         $this->actingAs($member->user, 'member')->get(route('frontend.profile'))->assertViewIs('frontend.profile');
         Auth::guard('member')->logout();
