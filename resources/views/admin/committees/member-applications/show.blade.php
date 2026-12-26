@@ -79,6 +79,7 @@
 
                     @if ($application->approval_status === 'pending')
                         @can('committees.approve')
+                            @if ($authority)
                             <div class="border-top pt-3">
                                 <form method="POST" action="{{ route('admin.committees.member-applications.decide', $application) }}" class="d-grid gap-2">
                                     @csrf
@@ -88,8 +89,8 @@
                                     </div>
                                     <div class="d-flex flex-wrap gap-2">
                                         <button type="submit" name="decision" value="approve" class="cm-btn cm-btn-green flex-grow-1"
-                                            onclick="return confirm('এই আবেদনটি অনুমোদন করে সকল সদস্যকে কমিটিতে যুক্ত করতে চান?')">
-                                            <i class="fa-solid fa-check"></i> অনুমোদন ও কমিটিতে যুক্ত করুন
+                                            onclick="return confirm('{{ $authority['final'] ? 'চূড়ান্ত অনুমোদন করে সকল সদস্যকে কমিটিতে যুক্ত করতে চান?' : 'এই আবেদনটি অনুমোদন করতে চান?' }}')">
+                                            <i class="fa-solid fa-check"></i> {{ $authority['final'] ? 'চূড়ান্ত অনুমোদন ও কমিটিতে যুক্ত করুন' : $authorityLevel?->localizedName().' স্তর থেকে অনুমোদন' }}
                                         </button>
                                         <button type="submit" name="decision" value="reject" class="cm-btn cm-btn-soft-red"
                                             onclick="return confirm('এই আবেদনটি প্রত্যাখ্যান করতে চান?')">
@@ -98,11 +99,38 @@
                                     </div>
                                 </form>
                             </div>
+                            @endif
                         @endcan
                     @endif
                 </div>
             </section>
         </div>
+
+        @if ($application->approvals->isNotEmpty())
+            <section class="cm-panel mt-3">
+                <div class="cm-panel-header">
+                    <h2><i class="fa-solid fa-list-check"></i> অনুমোদনের ধাপ</h2>
+                </div>
+                <div class="cm-table-wrap">
+                    <table class="cm-table">
+                        <thead>
+                            <tr><th>স্তর</th><th>সিদ্ধান্ত</th><th>কে করেছেন</th><th>কবে</th><th>মন্তব্য</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($application->approvals as $step)
+                                <tr>
+                                    <td>{{ $step->level?->localizedName() ?? 'অ্যাডমিন' }}{{ $step->is_final ? ' (চূড়ান্ত)' : '' }}</td>
+                                    <td>{{ $step->decision === 'approve' ? 'অনুমোদিত' : 'প্রত্যাখ্যাত' }}</td>
+                                    <td>{{ $step->user?->name ?: '—' }}</td>
+                                    <td class="text-nowrap">{{ system_datetime($step->created_at) }}</td>
+                                    <td>{{ $step->note ?: '—' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        @endif
 
         <section class="cm-panel mt-3">
             <div class="cm-panel-header">

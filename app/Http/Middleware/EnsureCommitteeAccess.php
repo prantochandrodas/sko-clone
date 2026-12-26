@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Helpers\CommitteeApproval;
 use App\Helpers\UserAccess;
 use App\Models\Committee;
 use App\Models\CommitteeMemberApplication;
@@ -25,7 +26,8 @@ class EnsureCommitteeAccess
         $requested = [];
         foreach ($request->route()->parameters() as $parameter) {
             if ($parameter instanceof CommitteeMemberApplication) {
-                $requested[] = $parameter->committee_id;
+                // Approvers from a higher level may open applications below them
+                abort_unless(in_array((int) $parameter->committee_id, CommitteeApproval::viewableIds($request->user()), true), 403, 'এই কমিটিতে আপনার প্রবেশাধিকার নেই।');
             }
             if ($writing && $parameter instanceof Committee) {
                 $requested[] = $parameter->id;

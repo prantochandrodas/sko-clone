@@ -319,7 +319,11 @@ class CommitteeController extends Controller
         $roleFilter = (string) ($validated['role_filter'] ?? '');
         $status = (string) ($validated['status'] ?? '');
 
-        $query = CommitteeMember::query()
+        $allowed = \App\Helpers\UserAccess::committeeIds($request->user());
+        $permitted = fn (): Builder => CommitteeMember::query()
+            ->when($allowed !== null, fn (Builder $q) => $q->whereIn('committee_id', $allowed));
+
+        $query = $permitted()
             ->with(['committee.organization', 'designation', 'member']);
 
         if ($committeeId) {
@@ -366,14 +370,15 @@ class CommitteeController extends Controller
             ->withQueryString();
 
         $memberStats = [
-            'total' => CommitteeMember::query()->count(),
-            'top_leaders' => CommitteeMember::query()->where('is_top_leader', true)->count(),
-            'executive' => CommitteeMember::query()->where('is_executive', true)->count(),
-            'active' => CommitteeMember::query()->where('status', 'active')->count(),
+            'total' => $permitted()->count(),
+            'top_leaders' => $permitted()->where('is_top_leader', true)->count(),
+            'executive' => $permitted()->where('is_executive', true)->count(),
+            'active' => $permitted()->where('status', 'active')->count(),
         ];
 
         $committees = Committee::query()
             ->with('organization')
+            ->when($allowed !== null, fn (Builder $q) => $q->whereIn('id', $allowed))
             ->orderBy('name_bn')
             ->get(['id', 'organization_id', 'name_bn', 'name_en']);
 
@@ -389,7 +394,7 @@ class CommitteeController extends Controller
                 'status' => $status,
             ],
             'committees' => $committees,
-            'organizations' => $this->organizations(),
+            'organizations' => $allowed === null ? $this->organizations() : $this->organizations()->whereIn('id', $committees->pluck('organization_id'))->values(),
             'designations' => $this->committeeDesignations(),
         ]);
     }

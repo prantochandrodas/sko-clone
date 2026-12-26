@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\CommitteeApproval;
 use App\Helpers\UserAccess;
 use App\Http\Controllers\Controller;
 use App\Models\Committee;
 use App\Models\CommitteeDesignation;
+use App\Models\CommitteeLevel;
 use App\Models\CommitteeMember;
 use App\Models\CommitteeMemberApplication;
 use App\Models\Member;
@@ -38,12 +40,12 @@ class CommitteeMemberApplicationController extends Controller
             'payment_status' => (string) ($validated['payment_status'] ?? ''),
         ];
 
-        $allowed = UserAccess::committeeIds($request->user());
+        $allowed = CommitteeApproval::viewableIds($request->user());
         $permitted = fn (): Builder => CommitteeMemberApplication::query()
             ->when($allowed !== null, fn (Builder $q) => $q->whereIn('committee_id', $allowed));
 
         $query = $permitted()
-            ->with(['committee.organization', 'committeeLevel', 'applicant', 'approver'])
+            ->with(['committee.organization', 'committeeLevel', 'applicant', 'approver', 'approvals.level'])
             ->withCount('items');
 
         if ($filters['organization_id']) {
@@ -88,7 +90,7 @@ class CommitteeMemberApplicationController extends Controller
         ];
 
         $committees = Committee::query()->with('organization')->when($allowed !== null, fn (Builder $q) => $q->whereIn('id', $allowed))->ordered()->get(['id', 'organization_id', 'name_bn', 'name_en']);
-        $organizations = Organization::withoutGlobalScope('user-access')->orderBy('name_bn')->orderBy('id')->get();
+        $organizations = Organization::withoutGlobalScope('user-access')->when($allowed !== null, fn (Builder $q) => $q->whereIn('id', $committees->pluck('organization_id')))->orderBy('name_bn')->orderBy('id')->get();
 
         return view('admin.committees.member-applications.index', [
             'items' => $items,
@@ -222,10 +224,17 @@ class CommitteeMemberApplicationController extends Controller
             'approver',
             'items.member',
             'items.designation',
+            'approvals.level',
+            'approvals.user',
         ]);
+
+        $approval = new CommitteeApproval;
+        $authority = $approval->authority(request()->user(), $application);
 
         return view('admin.committees.member-applications.show', [
             'application' => $application,
+            'authority' => $authority && $approval->open($application, $authority) ? $authority : null,
+            'authorityLevel' => $authority && $authority['level_id'] ? CommitteeLevel::find($authority['level_id']) : null,
         ]);
     }
 
@@ -246,18 +255,42 @@ class CommitteeMemberApplicationController extends Controller
             'approval_note' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        if ($application->approval_status !== 'pending') {
+        $approval = new CommitteeApproval;
+        $authority = $approval->authority($request->user(), $application);
+        abort_unless($authority !== null, 403, 'এই আবেদন অনুমোদনের ক্ষমতা আপনার নেই।');
+
+        if (! $approval->open($application, $authority)) {
             return redirect()->back()->withErrors([
-                'decision' => 'এই আবেদনটি ইতিমধ্যেই নিষ্পত্তি করা হয়েছে।',
+                'decision' => 'এই আবেদনটি ইতিমধ্যেই নিষ্পত্তি বা আপনার বা উচ্চতর স্তর থেকে অনুমোদিত হয়েছে।',
             ]);
         }
 
         $note = trim((string) ($validated['approval_note'] ?? '')) ?: null;
 
+        $record = [
+            'committee_level_id' => $authority['level_id'],
+            'user_id' => $request->user()->id,
+            'decision' => $validated['decision'],
+            'is_final' => $authority['final'],
+            'note' => $note,
+        ];
+
+        if ($validated['decision'] === 'approve' && ! $authority['final']) {
+            DB::transaction(function () use ($approval, $authority, $application, $record): void {
+                $locked = CommitteeMemberApplication::query()->lockForUpdate()->findOrFail($application->id);
+                if ($approval->open($locked, $authority)) {
+                    $locked->approvals()->create($record);
+                }
+            });
+
+            return to_route('admin.committees.member-applications.show', $application)
+                ->with('success', 'অনুমোদন সংরক্ষিত হয়েছে। চূড়ান্ত অনুমোদনের অপেক্ষায় আছে।');
+        }
+
         if ($validated['decision'] === 'approve') {
             $addedCount = 0;
 
-            DB::transaction(function () use ($request, $application, $note, &$addedCount): void {
+            DB::transaction(function () use ($request, $application, $note, $record, &$addedCount): void {
                 $locked = CommitteeMemberApplication::query()
                     ->with('items.designation')
                     ->lockForUpdate()
@@ -300,6 +333,7 @@ class CommitteeMemberApplicationController extends Controller
                     $addedCount++;
                 }
 
+                $locked->approvals()->create($record);
                 $locked->update([
                     'approval_status' => 'approved',
                     'approved_by' => $request->user()?->id,
@@ -312,6 +346,7 @@ class CommitteeMemberApplicationController extends Controller
                 ->with('success', sprintf('আবেদনটি অনুমোদিত হয়েছে এবং %s জন সদস্য কমিটিতে যুক্ত হয়েছেন।', system_number($addedCount)));
         }
 
+        $application->approvals()->create($record);
         $application->update([
             'approval_status' => 'rejected',
             'approved_by' => $request->user()?->id,

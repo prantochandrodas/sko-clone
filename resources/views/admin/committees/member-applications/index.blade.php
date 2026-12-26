@@ -167,7 +167,12 @@
                                 <td class="text-nowrap">{{ system_number((float) $app->unit_charge, 2) }} ৳</td>
                                 <td class="text-nowrap fw-bold text-primary">{{ system_number((float) $app->total_charge, 2) }} ৳</td>
                                 <td><span class="cm-pill {{ $app->paymentBadgeClass() }}">{{ $app->paymentLabel() }}</span></td>
-                                <td><span class="cm-pill {{ $app->approvalBadgeClass() }}">{{ $app->approvalLabel() }}</span></td>
+                                <td>
+                                    <span class="cm-pill {{ $app->approvalBadgeClass() }}">{{ $app->approvalLabel() }}</span>
+                                    @if ($app->approval_status === 'pending' && $app->approvals->isNotEmpty())
+                                        <small class="d-block text-muted">{{ $app->approvals->last()->level?->localizedName() }} অনুমোদিত</small>
+                                    @endif
+                                </td>
                                 <td>
                                     <div class="d-flex gap-1">
                                         <button type="button" class="cm-btn cm-btn-sm cm-btn-light js-view-document"
