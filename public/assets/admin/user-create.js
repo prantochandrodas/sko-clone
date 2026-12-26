@@ -4,10 +4,21 @@
     const pickers = [...form.querySelectorAll('[data-picker]')];
     const rows = picker => [...picker.querySelectorAll('[data-item]')];
     const inputs = picker => rows(picker).map(row => row.querySelector('input'));
-    const selected = () => Object.fromEntries(pickers.map(picker => [picker.dataset.field, inputs(picker).filter(input => input.checked).map(input => input.value)]));
+    // Several committee boxes share one field
+    const selected = () => pickers.reduce((data, picker) => {
+        const field = picker.dataset.field;
+        data[field] = [...(data[field] ?? []), ...inputs(picker).filter(input => input.checked).map(input => input.value)];
+        return data;
+    }, {});
     const refresh = picker => {
         const search = picker.querySelector('[data-picker-search]').value.trim().toLocaleLowerCase();
-        rows(picker).forEach(row => { row.hidden = !row.textContent.toLocaleLowerCase().includes(search); });
+        const organizations = [...form.querySelectorAll('[data-picker=organizations] [data-item] input:checked')].map(input => input.value);
+        rows(picker).forEach(row => {
+            const organization = row.dataset.organizationId;
+            const outside = Boolean(organization) && organizations.length > 0 && !organizations.includes(organization);
+            if (outside) { row.querySelector('input').checked = false; }
+            row.hidden = outside || !row.textContent.toLocaleLowerCase().includes(search);
+        });
         picker.querySelector('[data-selection-count]').textContent = inputs(picker).filter(input => input.checked).length;
         const shown = rows(picker).filter(row => !row.hidden).map(row => row.querySelector('input'));
         const count = shown.filter(input => input.checked).length;
@@ -59,12 +70,12 @@
         if (!event.target.matches('[data-select-all],[data-selection-mode]') && !event.target.closest('[data-item]')) { return; }
         const mode = picker.querySelector('[data-selection-mode]');
         if (event.target.matches('[data-select-all]')) {
-            mode.value = 'multiple'; rows(picker).filter(row => !row.hidden).forEach(row => { row.querySelector('input').checked = event.target.checked; });
-        } else if (mode.value === 'single') {
+            if (mode) { mode.value = 'multiple'; } rows(picker).filter(row => !row.hidden).forEach(row => { row.querySelector('input').checked = event.target.checked; });
+        } else if (mode?.value === 'single') {
             const keep = event.target.closest('[data-item]') ? event.target : inputs(picker).find(input => input.checked);
             inputs(picker).forEach(input => { if (input !== keep) { input.checked = false; } });
         }
-        refresh(picker);
+        pickers.forEach(refresh);
         if (picker.dataset.picker !== 'units') { loadUnits(); }
     });
     form.addEventListener('submit', () => {

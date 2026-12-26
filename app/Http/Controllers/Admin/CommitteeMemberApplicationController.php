@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\UserAccess;
 use App\Http\Controllers\Controller;
 use App\Models\Committee;
 use App\Models\CommitteeDesignation;
@@ -37,7 +38,11 @@ class CommitteeMemberApplicationController extends Controller
             'payment_status' => (string) ($validated['payment_status'] ?? ''),
         ];
 
-        $query = CommitteeMemberApplication::query()
+        $allowed = UserAccess::committeeIds($request->user());
+        $permitted = fn (): Builder => CommitteeMemberApplication::query()
+            ->when($allowed !== null, fn (Builder $q) => $q->whereIn('committee_id', $allowed));
+
+        $query = $permitted()
             ->with(['committee.organization', 'committeeLevel', 'applicant', 'approver'])
             ->withCount('items');
 
@@ -75,14 +80,14 @@ class CommitteeMemberApplicationController extends Controller
             ->withQueryString();
 
         $stats = [
-            'total' => CommitteeMemberApplication::query()->count(),
-            'pending' => CommitteeMemberApplication::query()->where('approval_status', 'pending')->count(),
-            'approved' => CommitteeMemberApplication::query()->where('approval_status', 'approved')->count(),
-            'rejected' => CommitteeMemberApplication::query()->where('approval_status', 'rejected')->count(),
-            'unpaid_amount' => (float) CommitteeMemberApplication::query()->where('payment_status', 'unpaid')->where('approval_status', '!=', 'rejected')->sum('total_charge'),
+            'total' => $permitted()->count(),
+            'pending' => $permitted()->where('approval_status', 'pending')->count(),
+            'approved' => $permitted()->where('approval_status', 'approved')->count(),
+            'rejected' => $permitted()->where('approval_status', 'rejected')->count(),
+            'unpaid_amount' => (float) $permitted()->where('payment_status', 'unpaid')->where('approval_status', '!=', 'rejected')->sum('total_charge'),
         ];
 
-        $committees = Committee::query()->with('organization')->ordered()->get(['id', 'organization_id', 'name_bn', 'name_en']);
+        $committees = Committee::query()->with('organization')->when($allowed !== null, fn (Builder $q) => $q->whereIn('id', $allowed))->ordered()->get(['id', 'organization_id', 'name_bn', 'name_en']);
         $organizations = Organization::withoutGlobalScope('user-access')->orderBy('name_bn')->orderBy('id')->get();
 
         return view('admin.committees.member-applications.index', [
@@ -100,8 +105,10 @@ class CommitteeMemberApplicationController extends Controller
     {
         $selectedCommitteeId = $request->integer('committee_id') ?: null;
 
+        $allowed = UserAccess::committeeIds($request->user());
         $committees = Committee::query()
             ->with(['organization', 'committeeLevel'])
+            ->when($allowed !== null, fn (Builder $q) => $q->whereIn('id', $allowed))
             ->ordered()
             ->get();
 

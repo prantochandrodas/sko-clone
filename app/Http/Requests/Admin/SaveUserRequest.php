@@ -59,6 +59,7 @@ class SaveUserRequest extends FormRequest
             'selection_modes' => [$assign ? 'sometimes' : 'prohibited', 'array:organizations,divisions,districts,upazilas,metropolitans,units'],
             'selection_modes.*' => [Rule::in(['single', 'multiple'])],
             'organization_ids' => [$assign ? 'sometimes' : 'prohibited', 'array'], 'organization_ids.*' => ['integer', 'distinct', 'exists:organizations,id'],
+            'committee_ids' => [$assign ? 'sometimes' : 'prohibited', 'array'], 'committee_ids.*' => ['integer', 'distinct', 'exists:committees,id'],
             'unit_ids' => [$assign ? 'sometimes' : 'prohibited', 'array'], 'unit_ids.*' => ['integer', 'distinct', 'exists:organization_units,id'],
         ];
         foreach (UserAccess::GEOGRAPHY_FIELDS as $field => $type) {
@@ -95,7 +96,7 @@ class SaveUserRequest extends FormRequest
                 }
             }
             if ($count === 0) {
-                $validator->errors()->add('access_scope', ui('Select at least one organization, area or unit'));
+                $validator->errors()->add('access_scope', ui('Select at least one organization or committee'));
             }
         }];
     }

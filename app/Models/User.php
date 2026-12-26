@@ -45,6 +45,11 @@ class User extends Authenticatable
         return $this->belongsToMany(OrganizationUnit::class, 'organization_unit_user');
     }
 
+    public function assignedCommittees(): BelongsToMany
+    {
+        return $this->belongsToMany(Committee::class, 'committee_user');
+    }
+
     /**
      * Get the attributes that should be cast.
      *
