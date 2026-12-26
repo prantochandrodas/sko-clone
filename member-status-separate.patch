@@ -1,0 +1,102 @@
+diff --git a/app/Http/Controllers/Admin/MemberController.php b/app/Http/Controllers/Admin/MemberController.php
+index 0f38d3b..583b960 100644
+--- a/app/Http/Controllers/Admin/MemberController.php
++++ b/app/Http/Controllers/Admin/MemberController.php
+@@ -518,6 +518,16 @@ private function saveMember(SaveMemberRequest $request, Member $member): Redirec
+      * "Add organization" button on the person profile (Organization memberships panel).
+      * Creates one more application for the member; it is not approved or paid yet.
+      */
++    /** The status box on the member page: /admin/member/{person} */
++    public function updateStatus(Request $request, int $member): RedirectResponse
++    {
++        $record = Member::query()->findOrFail($member);
++        $data = $request->validate(['status' => ['required', Rule::in(Member::STATUSES)]]);
++        $record->update($data);
++
++        return to_route('admin.member.show', $record->id)->with('success', 'সদস্যের অবস্থা হালনাগাদ হয়েছে।');
++    }
++
+     public function addOrganization(Request $request, int $person): RedirectResponse
+     {
+         $member = Member::query()->findOrFail($person);
+diff --git a/app/Models/Member.php b/app/Models/Member.php
+index 72b1852..a7ebb67 100644
+--- a/app/Models/Member.php
++++ b/app/Models/Member.php
+@@ -32,7 +32,8 @@ public function syncApplicationStatus(): void
+         $statuses = MembershipApplication::where('member_id', $this->id)->pluck('application_status');
+         $this->status = match (true) {
+             $statuses->contains('correction') => 'correction',
+-            $statuses->contains('approved') => 'active',
++            // Approving a membership never activates a member; that is done on the member page
++            $statuses->contains('approved') => $this->status === 'active' ? 'active' : 'pending',
+             $statuses->isNotEmpty() && $statuses->every(fn(string $status): bool => $status === 'rejected') => 'rejected',
+             default => 'pending',
+         };
+diff --git a/resources/views/admin/members/profile/summary-card.blade.php b/resources/views/admin/members/profile/summary-card.blade.php
+index d0a630f..a92a572 100644
+--- a/resources/views/admin/members/profile/summary-card.blade.php
++++ b/resources/views/admin/members/profile/summary-card.blade.php
+@@ -17,6 +17,23 @@
+                 <small>{{ ui('Designation') }}: {{ $member->designation->displayName() }}</small>
+             @endif
+             @include('admin.membership-design.badge', ['state' => $member->status])
++            @if (request()->routeIs('admin.member.show'))
++                @can('persons.edit')
++                    <form method="POST" action="{{ route('admin.members.status.update', $member->id) }}" class="d-flex gap-2 mt-2">
++                        @csrf
++                        @method('PUT')
++                        <select name="status" class="form-select form-select-sm w-auto" aria-label="{{ ui('Member status') }}">
++                            @foreach (\App\Models\Member::STATUSES as $status)
++                                <option value="{{ $status }}" @selected($member->status === $status)>{{ ui(ucfirst($status)) }}</option>
++                            @endforeach
++                        </select>
++                        <button type="submit" class="md-button md-small md-success">অবস্থা পরিবর্তন</button>
++                    </form>
++                    @if (session('success'))
++                        <small class="d-block text-success">{{ session('success') }}</small>
++                    @endif
++                @endcan
++            @endif
+         </div>
+     </div>
+     <dl class="md-compact-facts">
+diff --git a/routes/web.php b/routes/web.php
+index c3bc66d..5b11c14 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -405,6 +405,7 @@
+     Route::get('/members/print', [MemberController::class, 'printList'])->middleware('can:members.print')->name('members.print');
+     Route::get('/members/pdf', [MemberController::class, 'listPdf'])->middleware('can:members.pdf')->name('members.pdf');
+     Route::get('/members/{member}/edit', [MemberController::class, 'edit'])->whereNumber('member')->middleware('can:persons.edit')->name('members.edit');
++    Route::put('/members/{member}/status', [MemberController::class, 'updateStatus'])->whereNumber('member')->middleware('can:persons.edit')->name('members.status.update');
+     Route::put('/members/{member}', [MemberController::class, 'update'])->whereNumber('member')->middleware('can:persons.edit')->name('members.update');
+     Route::get('/members/{member}', [MemberController::class, 'detail'])->whereNumber('member')->middleware('can:members.view')->name('members.show');
+     Route::get('/members/{member}/print', [MemberController::class, 'printMember'])->whereNumber('member')->middleware('can:members.print')->name('members.show.print');
+diff --git a/tests/Feature/MemberCorrectionWorkflowTest.php b/tests/Feature/MemberCorrectionWorkflowTest.php
+index 8b08a23..35029b0 100644
+--- a/tests/Feature/MemberCorrectionWorkflowTest.php
++++ b/tests/Feature/MemberCorrectionWorkflowTest.php
+@@ -115,6 +115,9 @@ public function test_approval_unlocks_normal_profile_and_correction_locks_it_aga
+ 
+         Auth::guard('member')->logout();
+         $this->actingAs($reviewer, 'web')->post($url, ['decision' => 'approve'])->assertSessionHasNoErrors();
++        $this->assertSame('pending', $member->fresh()->status);
++        $reviewer->givePermissionTo(Permission::findOrCreate('persons.edit', 'web'));
++        $this->put(route('admin.members.status.update', $member->id), ['status' => 'active'])->assertSessionHasNoErrors();
+         $this->assertSame('active', $member->fresh()->status);
+         $this->actingAs($member->user, 'member')->get(route('frontend.profile'))->assertViewIs('frontend.profile');
+         Auth::guard('member')->logout();
+diff --git a/tests/Feature/MembershipApplicationTest.php b/tests/Feature/MembershipApplicationTest.php
+index e5f4f82..0fee5ef 100644
+--- a/tests/Feature/MembershipApplicationTest.php
++++ b/tests/Feature/MembershipApplicationTest.php
+@@ -63,7 +63,7 @@ public function test_approval_changes_only_the_selected_organization_and_records
+         $this->assertSame($user->id, $first->reviewed_by);
+         $this->assertSame('2027-11-23', $first->expires_at->toDateString());
+         $this->assertCount(1, $first->review_history);
+-        $this->assertSame('active', $member->fresh()->status);
++        $this->assertSame('pending', $member->fresh()->status);
+         $this->get(route('admin.membership-applications.show', ['person' => $member->id, 'organization_id' => $organizations[0]->id]))->assertOk()->assertSee('তথ্য যাচাই করা হয়েছে');
+     }
+ 

@@ -17,6 +17,23 @@
                 <small>{{ ui('Designation') }}: {{ $member->designation->displayName() }}</small>
             @endif
             @include('admin.membership-design.badge', ['state' => $member->status])
+            @if (request()->routeIs('admin.member.show'))
+                @can('persons.edit')
+                    <form method="POST" action="{{ route('admin.members.status.update', $member->id) }}" class="d-flex gap-2 mt-2">
+                        @csrf
+                        @method('PUT')
+                        <select name="status" class="form-select form-select-sm w-auto" aria-label="{{ ui('Member status') }}">
+                            @foreach (\App\Models\Member::STATUSES as $status)
+                                <option value="{{ $status }}" @selected($member->status === $status)>{{ ui(ucfirst($status)) }}</option>
+                            @endforeach
+                        </select>
+                        <button type="submit" class="md-button md-small md-success">অবস্থা পরিবর্তন</button>
+                    </form>
+                    @if (session('success'))
+                        <small class="d-block text-success">{{ session('success') }}</small>
+                    @endif
+                @endcan
+            @endif
         </div>
     </div>
     <dl class="md-compact-facts">
