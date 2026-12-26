@@ -303,6 +303,56 @@ class CommitteeController extends Controller
 
     public function membersIndex(Request $request): View
     {
+        [$query, $permitted, $allowed, $filters] = $this->filteredMembers($request);
+
+        $items = $query->orderByDesc('id')
+            ->paginate(pagination_per_page())
+            ->withQueryString();
+
+        $memberStats = [
+            'total' => $permitted()->count(),
+            'top_leaders' => $permitted()->where('is_top_leader', true)->count(),
+            'executive' => $permitted()->where('is_executive', true)->count(),
+            'active' => $permitted()->where('status', 'active')->count(),
+        ];
+
+        $committees = Committee::query()
+            ->with('organization')
+            ->when($allowed !== null, fn (Builder $q) => $q->whereIn('id', $allowed))
+            ->orderBy('name_bn')
+            ->get(['id', 'organization_id', 'name_bn', 'name_en']);
+
+        return view('admin.committees.members', [
+            'items' => $items,
+            'stats' => $memberStats,
+            'filters' => $filters,
+            'committees' => $committees,
+            'organizations' => $allowed === null ? $this->organizations() : $this->organizations()->whereIn('id', $committees->pluck('organization_id'))->values(),
+            'designations' => $this->committeeDesignations(),
+        ]);
+    }
+
+    /** Printable list, one set of A4 pages per committee, using the same filters as the list page. */
+    public function membersDocument(Request $request): View
+    {
+        [$query] = $this->filteredMembers($request);
+
+        $groups = $query
+            ->with(['committee.organization', 'designation', 'member.designation'])
+            ->get()
+            ->sortBy([
+                fn (CommitteeMember $a, CommitteeMember $b): int => [$a->committee?->sort_order, $a->committee_id] <=> [$b->committee?->sort_order, $b->committee_id],
+                fn (CommitteeMember $a, CommitteeMember $b): int => [! $a->is_top_leader, $a->designation?->sort_order ?? PHP_INT_MAX, $a->sort_order, $a->id]
+                    <=> [! $b->is_top_leader, $b->designation?->sort_order ?? PHP_INT_MAX, $b->sort_order, $b->id],
+            ])
+            ->groupBy('committee_id');
+
+        return view('admin.committees._members-document', ['groups' => $groups]);
+    }
+
+    /** @return array{0: Builder, 1: \Closure, 2: ?array, 3: array<string, mixed>} */
+    private function filteredMembers(Request $request): array
+    {
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'committee_id' => ['nullable', 'integer', 'exists:committees,id'],
@@ -365,38 +415,16 @@ class CommitteeController extends Controller
             });
         }
 
-        $items = $query->orderByDesc('id')
-            ->paginate(pagination_per_page())
-            ->withQueryString();
-
-        $memberStats = [
-            'total' => $permitted()->count(),
-            'top_leaders' => $permitted()->where('is_top_leader', true)->count(),
-            'executive' => $permitted()->where('is_executive', true)->count(),
-            'active' => $permitted()->where('status', 'active')->count(),
+        $filters = [
+            'search' => $search,
+            'committee_id' => $committeeId,
+            'organization_id' => $organizationId,
+            'committee_designation_id' => $designationId,
+            'role_filter' => $roleFilter,
+            'status' => $status,
         ];
 
-        $committees = Committee::query()
-            ->with('organization')
-            ->when($allowed !== null, fn (Builder $q) => $q->whereIn('id', $allowed))
-            ->orderBy('name_bn')
-            ->get(['id', 'organization_id', 'name_bn', 'name_en']);
-
-        return view('admin.committees.members', [
-            'items' => $items,
-            'stats' => $memberStats,
-            'filters' => [
-                'search' => $search,
-                'committee_id' => $committeeId,
-                'organization_id' => $organizationId,
-                'committee_designation_id' => $designationId,
-                'role_filter' => $roleFilter,
-                'status' => $status,
-            ],
-            'committees' => $committees,
-            'organizations' => $allowed === null ? $this->organizations() : $this->organizations()->whereIn('id', $committees->pluck('organization_id'))->values(),
-            'designations' => $this->committeeDesignations(),
-        ]);
+        return [$query, $permitted, $allowed, $filters];
     }
 
     public function storeAnyMember(Request $request): RedirectResponse

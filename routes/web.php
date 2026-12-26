@@ -316,6 +316,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::get('committees/members', [CommitteeController::class, 'membersIndex'])
         ->middleware('can:committee-members.view')
         ->name('committees.members.index');
+    Route::get('committees/members/document', [CommitteeController::class, 'membersDocument'])
+        ->middleware('can:committee-members.view')
+        ->name('committees.members.document');
     Route::post('committees/members', [CommitteeController::class, 'storeAnyMember'])
         ->middleware('can:committees.edit')
         ->name('committees.members.quick-store');

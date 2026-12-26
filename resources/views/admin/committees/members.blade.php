@@ -120,6 +120,11 @@
             <div class="cm-panel-header">
                 <h2><i class="fa-solid fa-users"></i> কমিটিতে যুক্ত সদস্যবৃন্দ ({{ system_number($items->total()) }} জন)</h2>
                 <div class="cm-panel-tools">
+                    <button type="button" class="cm-btn cm-btn-sm cm-btn-light js-view-document"
+                        data-url="{{ route('admin.committees.members.document', request()->except(['page', 'per_page'])) }}"
+                        data-filename="committee-members">
+                        <i class="fa-solid fa-print"></i> তালিকা প্রিন্ট
+                    </button>
                     @can('committee-applications.view')
                         <a href="{{ route('admin.committees.member-applications.index') }}" class="cm-btn cm-btn-sm cm-btn-light">
                             <i class="fa-solid fa-file-signature"></i> সদস্য আবেদন তালিকা
@@ -279,8 +284,27 @@
             </div>
         </div>
     @endcan
+
+    <div class="modal fade cm-modal" id="documentModal" tabindex="-1" aria-labelledby="documentModalTitle" aria-hidden="true" data-no-translate>
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="documentModalTitle">কমিটি তালিকা</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
+                </div>
+                <div class="modal-body" id="documentBody" style="overflow:auto;background:#e9ecef"></div>
+                <div class="modal-footer">
+                    <button type="button" class="cm-btn cm-btn-sm cm-btn-light" id="documentPrint" disabled><i class="fa-solid fa-print"></i> প্রিন্ট</button>
+                    <button type="button" class="cm-btn cm-btn-sm cm-btn-green" id="documentPdf" disabled><i class="fa-solid fa-file-pdf"></i> PDF ডাউনলোড</button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
     <script src="{{ asset('assets/admin/committees.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+    <script src="{{ asset('assets/admin/application-document.js') }}"></script>
 @endpush
