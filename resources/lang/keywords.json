@@ -11844,5 +11844,6 @@
     "বর্তমান ফাইল দেখুন": {"bn": "বর্তমান ফাইল দেখুন", "en": "View current file"},
     "পিডিএফ ফাইল": {"bn": "পিডিএফ ফাইল", "en": "PDF file"},
     "একসাথে সর্বোচ্চ :count টি ফাইল নির্বাচন করা যাবে": {"bn": "একসাথে সর্বোচ্চ :count টি ফাইল নির্বাচন করা যাবে", "en": "You can select up to :count files at once"},
-    "প্রকাশনার শিরোনাম": {"bn": "শিরোনাম", "en": "Title"}
+    "প্রকাশনার শিরোনাম": {"bn": "শিরোনাম", "en": "Title"},
+    "This member is not in any committee": {"bn": "এই সদস্য কোনো কমিটিতে নেই", "en": "This member is not in any committee"}
 }

@@ -32,11 +32,12 @@
 </section>
 
 <section class="print-profile-summary">
-    <div><span>{{ ui('Organization') }}</span><b>{{ $member->organizationNames() ?: $notProvided }}</b></div>
-    <div><span>{{ ui('Membership type') }}</span><b>{{ $primaryType ? membership_type_name($primaryType) : $notProvided }}</b></div>
-    <div><span>{{ ui('Validity period') }}</span><b>{{ $profile['validityText'] }}</b></div>
-    <div><span>{{ ui('Phone') }}</span><b>{{ $member->phone ?: $notProvided }}</b></div>
-    <div><span>{{ ui('Email') }}</span><b>{{ $member->email ?: $notProvided }}</b></div>
+    @if (filled($member->phone))
+        <div><span>{{ ui('Phone') }}</span><b>{{ $member->phone }}</b></div>
+    @endif
+    @if (filled($member->email))
+        <div><span>{{ ui('Email') }}</span><b>{{ $member->email }}</b></div>
+    @endif
     <div><span>{{ ui('Memberships') }}</span><b>{{ system_number($applications->count()) }}</b></div>
     <div><span>{{ ui('Approved') }}</span><b>{{ system_number($profile['approvedCount']) }}</b></div>
     <div><span>{{ ui('Documents') }}</span><b>{{ system_number($profile['documentCount']) }}</b></div>
@@ -82,6 +83,28 @@
         </section>
     @endforeach
 </div>
+
+@if ($profile['committeeMemberships']->isNotEmpty())
+    <section class="print-profile-section print-profile-block">
+        <h4>{{ ui('Committee & responsibilities') }}</h4>
+        <table class="report-table print-profile-table">
+            <thead>
+                <tr><th>#</th><th>{{ ui('Committee') }}</th><th>{{ ui('Organization') }}</th><th>{{ ui('Designation') }}</th><th>{{ ui('Status') }}</th></tr>
+            </thead>
+            <tbody>
+                @foreach ($profile['committeeMemberships'] as $membership)
+                    <tr>
+                        <td class="row-number">{{ system_number($loop->iteration) }}</td>
+                        <td><b>{{ $membership->committee?->name_bn ?? '—' }}</b></td>
+                        <td>{{ $membership->committee?->organization?->displayName() ?? '—' }}</td>
+                        <td>{{ $membership->displayDesignation() }}</td>
+                        <td>{{ $membership->statusLabel() }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </section>
+@endif
 
 <section class="print-profile-section print-profile-block">
     <h4><span>{{ system_number(count($sections) + 1) }}</span>{{ ui('Organization memberships') }}</h4>

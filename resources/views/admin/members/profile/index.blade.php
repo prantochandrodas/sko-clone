@@ -1,6 +1,6 @@
 {{-- Person profile page. Variables come from MemberController::personProfile() --}}
 @include('admin.members.profile.toolbar')
-@include('admin.members.profile.summary-card')
+@include('admin.members.profile.summary-card', ['showMembership' => false])
 @include('admin.membership-design.profile-tabs')
 
 <div class="md-profile-grid" id="profile-content">

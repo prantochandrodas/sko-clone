@@ -8,6 +8,7 @@ use App\Helpers\UploadHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PreviewMembershipDesignRequest;
 use App\Http\Requests\Admin\SaveMemberRequest;
+use App\Models\CommitteeMember;
 use App\Models\Designation;
 use App\Models\GeographicArea;
 use App\Models\Member;
@@ -772,7 +773,15 @@ class MemberController extends Controller
             $validityText = $from.' – '.$to;
         }
 
+        // Every committee this member belongs to
+        $committeeMemberships = CommitteeMember::with([
+            'committee' => fn (Relation $query) => $query->withoutGlobalScope('user-access'),
+            'committee.organization',
+            'designation',
+        ])->where('member_id', $member->id)->orderBy('id')->get();
+
         return [
+            'committeeMemberships' => $committeeMemberships,
             'applications' => $applications,
             'payments' => $payments,
             'availableOrganizations' => Organization::query()->where('status', 'active')->whereNotIn('id', $applications->pluck('organization_id'))->orderBy('name_en')->get(),
