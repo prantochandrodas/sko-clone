@@ -42,7 +42,7 @@ class CommitteeMemberApplicationController extends Controller
             ->withCount('items');
 
         if ($filters['organization_id']) {
-            $query->whereHas('committee', fn (Builder $q) => $q->where('organization_id', $filters['organization_id']));
+            $query->whereHas('committee', fn(Builder $q) => $q->where('organization_id', $filters['organization_id']));
         }
         if ($filters['committee_id']) {
             $query->where('committee_id', $filters['committee_id']);
@@ -56,16 +56,16 @@ class CommitteeMemberApplicationController extends Controller
         if ($filters['search'] !== '') {
             $search = $filters['search'];
             $query->where(function (Builder $q) use ($search): void {
-                $q->where('application_no', 'like', '%'.$search.'%')
+                $q->where('application_no', 'like', '%' . $search . '%')
                     ->orWhereHas('committee', function (Builder $c) use ($search): void {
-                        $c->where('name_bn', 'like', '%'.$search.'%')
-                            ->orWhere('name_en', 'like', '%'.$search.'%');
+                        $c->where('name_bn', 'like', '%' . $search . '%')
+                            ->orWhere('name_en', 'like', '%' . $search . '%');
                     })
                     ->orWhereHas('items.member', function (Builder $m) use ($search): void {
-                        $m->where('name_bn', 'like', '%'.$search.'%')
-                            ->orWhere('name_en', 'like', '%'.$search.'%')
-                            ->orWhere('phone', 'like', '%'.$search.'%')
-                            ->orWhere('member_code', 'like', '%'.$search.'%');
+                        $m->where('name_bn', 'like', '%' . $search . '%')
+                            ->orWhere('name_en', 'like', '%' . $search . '%')
+                            ->orWhere('phone', 'like', '%' . $search . '%')
+                            ->orWhere('member_code', 'like', '%' . $search . '%');
                     });
             });
         }
@@ -141,7 +141,7 @@ class CommitteeMemberApplicationController extends Controller
 
         $memberIds = collect($validated['members'])
             ->pluck('member_id')
-            ->map(fn ($id): int => (int) $id)
+            ->map(fn($id): int => (int) $id)
             ->all();
 
         $alreadyInCommittee = CommitteeMember::query()
@@ -151,7 +151,7 @@ class CommitteeMemberApplicationController extends Controller
             ->get();
 
         if ($alreadyInCommittee->isNotEmpty()) {
-            $names = $alreadyInCommittee->map(fn (CommitteeMember $cm): string => $cm->displayName())->implode(', ');
+            $names = $alreadyInCommittee->map(fn(CommitteeMember $cm): string => $cm->displayName())->implode(', ');
             throw ValidationException::withMessages([
                 'members' => "নিম্নলিখিত সদস্য(রা) ইতিমধ্যেই এই কমিটিতে যুক্ত আছেন: {$names}।",
             ]);
@@ -218,6 +218,16 @@ class CommitteeMemberApplicationController extends Controller
         ]);
 
         return view('admin.committees.member-applications.show', [
+            'application' => $application,
+        ]);
+    }
+
+    /** HTML fragment shown inside the list page modal (also used for print and PDF). */
+    public function document(CommitteeMemberApplication $application): View
+    {
+        $application->load(['committee.organization', 'items.member.designation', 'items.designation']);
+
+        return view('admin.committees.member-applications._document', [
             'application' => $application,
         ]);
     }

@@ -307,6 +307,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::get('committees/member-applications/{application}', [CommitteeMemberApplicationController::class, 'show'])
         ->middleware('can:committees.view')
         ->name('committees.member-applications.show');
+    Route::get('committees/member-applications/{application}/document', [CommitteeMemberApplicationController::class, 'document'])
+        ->middleware('can:committees.view')
+        ->name('committees.member-applications.document');
     Route::post('committees/member-applications/{application}/decide', [CommitteeMemberApplicationController::class, 'decide'])
         ->middleware('can:committees.approve')
         ->name('committees.member-applications.decide');

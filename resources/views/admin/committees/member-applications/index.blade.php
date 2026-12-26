@@ -169,9 +169,17 @@
                                 <td><span class="cm-pill {{ $app->paymentBadgeClass() }}">{{ $app->paymentLabel() }}</span></td>
                                 <td><span class="cm-pill {{ $app->approvalBadgeClass() }}">{{ $app->approvalLabel() }}</span></td>
                                 <td>
-                                    <a href="{{ route('admin.committees.member-applications.show', $app) }}" class="cm-btn cm-btn-sm cm-btn-light">
-                                        <i class="fa-solid fa-eye"></i> বিস্তারিত
-                                    </a>
+                                    <div class="d-flex gap-1">
+                                        <button type="button" class="cm-btn cm-btn-sm cm-btn-light js-view-document"
+                                            data-url="{{ route('admin.committees.member-applications.document', $app) }}"
+                                            data-filename="{{ $app->application_no ?: 'application-'.$app->id }}"
+                                            title="কমিটি তালিকা দেখুন" aria-label="কমিটি তালিকা দেখুন">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </button>
+                                        <a href="{{ route('admin.committees.member-applications.show', $app) }}" class="cm-btn cm-btn-sm cm-btn-green text-nowrap">
+                                            <i class="fa-solid fa-arrow-up-right-from-square"></i> বিস্তারিত
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -188,8 +196,27 @@
             </div>
         </section>
     </div>
+
+    <div class="modal fade cm-modal" id="documentModal" tabindex="-1" aria-labelledby="documentModalTitle" aria-hidden="true" data-no-translate>
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="documentModalTitle">কমিটি তালিকা</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
+                </div>
+                <div class="modal-body" id="documentBody" style="overflow:auto;background:#e9ecef"></div>
+                <div class="modal-footer">
+                    <button type="button" class="cm-btn cm-btn-sm cm-btn-light" id="documentPrint" disabled><i class="fa-solid fa-print"></i> প্রিন্ট</button>
+                    <button type="button" class="cm-btn cm-btn-sm cm-btn-green" id="documentPdf" disabled><i class="fa-solid fa-file-pdf"></i> PDF ডাউনলোড</button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
     <script src="{{ asset('assets/admin/committees.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+    <script src="{{ asset('assets/admin/application-document.js') }}"></script>
 @endpush

@@ -78,8 +78,6 @@ class DatabaseSeeder extends Seeder
             CommitteeTypeSeeder::class,
             CommitteeLevelSeeder::class,
             CommitteeDesignationSeeder::class,
-            CommitteeSeeder::class,
-            CommitteeDetailsSeeder::class,
         ]);
     }
 }
