@@ -79,7 +79,7 @@ class UserController extends Controller
         $committees = Committee::query()->with('organization')->ordered()->get()->groupBy('committee_level_id');
         foreach (CommitteeLevel::query()->ordered()->get() as $level) {
             $items = $committees->get($level->id, collect());
-            $accessGroups['level_'.$level->id] = ['label' => $level->localizedName(), 'field' => 'committee_ids', 'items' => $items, 'selected' => array_values(array_intersect($committeeIds, $items->modelKeys()))];
+            $accessGroups['level_'.$level->id] = ['label' => $level->localizedName(), 'field' => 'committee_ids', 'items' => $items, 'selected' => array_values(array_intersect($committeeIds, $items->pluck('id')->all()))];
         }
 
         return [
