@@ -1,0 +1,199 @@
+diff --git a/app/Http/Controllers/Admin/CommitteeLevelController.php b/app/Http/Controllers/Admin/CommitteeLevelController.php
+index a622751..269a861 100644
+--- a/app/Http/Controllers/Admin/CommitteeLevelController.php
++++ b/app/Http/Controllers/Admin/CommitteeLevelController.php
+@@ -22,7 +22,7 @@ public function index(Request $request): View
+         $search = trim((string) ($validated['search'] ?? ''));
+         $status = (string) ($validated['status'] ?? '');
+ 
+-        $query = CommitteeLevel::query()->withCount('committees');
++        $query = CommitteeLevel::query()->withCount('committees')->with(['heads' => fn ($q) => $q->ordered()]);
+ 
+         if ($search !== '') {
+             $query->where(function ($q) use ($search): void {
+@@ -50,6 +50,7 @@ public function create(): View
+         return view('admin.committee-levels.create', [
+             'item' => new CommitteeLevel(['badge_color' => 'level-district', 'sort_order' => 0, 'is_active' => true]),
+             'badgeColors' => CommitteeLevel::BADGE_COLORS,
++            'headOptions' => CommitteeLevel::query()->ordered()->get(),
+         ]);
+     }
+ 
+@@ -60,7 +61,9 @@ public function store(Request $request): RedirectResponse
+         $data['membership_charge'] = round((float) ($data['membership_charge'] ?? 0), 2);
+         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
+ 
+-        CommitteeLevel::create($data);
++        $heads = $data['head_level_ids'] ?? [];
++        unset($data['head_level_ids']);
++        CommitteeLevel::create($data)->heads()->sync($heads);
+ 
+         return $this->done($request);
+     }
+@@ -70,17 +73,21 @@ public function edit(CommitteeLevel $committeeLevel): View
+         return view('admin.committee-levels.edit', [
+             'item' => $committeeLevel,
+             'badgeColors' => CommitteeLevel::BADGE_COLORS,
++            'headOptions' => CommitteeLevel::query()->whereNotIn('id', $committeeLevel->selfAndSubordinateIds())->ordered()->get(),
+         ]);
+     }
+ 
+     public function update(Request $request, CommitteeLevel $committeeLevel): RedirectResponse
+     {
+-        $data = $request->validate($this->rules($committeeLevel->id));
++        $data = $request->validate($this->rules($committeeLevel->id, $committeeLevel->selfAndSubordinateIds()));
+         $data['code'] = Str::slug($data['code'] ?: $data['name_en'], '_');
+         $data['membership_charge'] = round((float) ($data['membership_charge'] ?? 0), 2);
+         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
+ 
++        $heads = $data['head_level_ids'] ?? [];
++        unset($data['head_level_ids']);
+         $committeeLevel->update($data);
++        $committeeLevel->heads()->sync($heads);
+ 
+         return $this->done($request);
+     }
+@@ -92,7 +99,7 @@ public function destroy(CommitteeLevel $committeeLevel): RedirectResponse
+         return to_route('admin.committee-levels.index')->with('success', ui('Record deleted'));
+     }
+ 
+-    private function rules(?int $ignoreId = null): array
++    private function rules(?int $ignoreId = null, array $notHeads = []): array
+     {
+         $codeRule = Rule::unique('committee_levels', 'code');
+         if ($ignoreId) {
+@@ -107,6 +114,8 @@ private function rules(?int $ignoreId = null): array
+             'membership_charge' => ['nullable', 'numeric', 'min:0', 'max:9999999.99'],
+             'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
+             'is_active' => ['required', 'boolean'],
++            'head_level_ids' => ['nullable', 'array'],
++            'head_level_ids.*' => ['integer', 'distinct', 'exists:committee_levels,id', Rule::notIn($notHeads)],
+         ];
+     }
+ 
+diff --git a/app/Models/CommitteeLevel.php b/app/Models/CommitteeLevel.php
+index 78fdda1..7ef5696 100644
+--- a/app/Models/CommitteeLevel.php
++++ b/app/Models/CommitteeLevel.php
+@@ -4,6 +4,7 @@
+ 
+ use Illuminate\Database\Eloquent\Builder;
+ use Illuminate\Database\Eloquent\Model;
++use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+ use Illuminate\Database\Eloquent\Relations\HasMany;
+ 
+ class CommitteeLevel extends Model
+@@ -40,6 +41,33 @@ public function committees(): HasMany
+         return $this->hasMany(Committee::class);
+     }
+ 
++    /** Levels this level reports to. */
++    public function heads(): BelongsToMany
++    {
++        return $this->belongsToMany(self::class, 'committee_level_heads', 'committee_level_id', 'head_level_id');
++    }
++
++    /** This level and every level below it: none of them can be its head.
++     * @return list<int>
++     */
++    public function selfAndSubordinateIds(): array
++    {
++        if (! $this->exists) {
++            return [];
++        }
++        $links = $this->heads()->newPivotStatement()->get();
++        $ids = [$this->id];
++        for ($i = 0; $i < count($ids); $i++) {
++            foreach ($links->where('head_level_id', $ids[$i]) as $link) {
++                if (! in_array((int) $link->committee_level_id, $ids, true)) {
++                    $ids[] = (int) $link->committee_level_id;
++                }
++            }
++        }
++
++        return $ids;
++    }
++
+     public function scopeOrdered(Builder $query): Builder
+     {
+         return $query->orderBy('sort_order')->orderBy('id');
+diff --git a/database/migrations/2026_12_26_000001_create_committee_level_heads_table.php b/database/migrations/2026_12_26_000001_create_committee_level_heads_table.php
+new file mode 100644
+index 0000000..af22af0
+--- /dev/null
++++ b/database/migrations/2026_12_26_000001_create_committee_level_heads_table.php
+@@ -0,0 +1,22 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create('committee_level_heads', function (Blueprint $table): void {
++            $table->foreignId('committee_level_id')->constrained('committee_levels')->cascadeOnDelete();
++            $table->foreignId('head_level_id')->constrained('committee_levels')->cascadeOnDelete();
++            $table->primary(['committee_level_id', 'head_level_id']);
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('committee_level_heads');
++    }
++};
+diff --git a/resources/views/admin/committee-levels/_form.blade.php b/resources/views/admin/committee-levels/_form.blade.php
+index e0c769b..0270690 100644
+--- a/resources/views/admin/committee-levels/_form.blade.php
++++ b/resources/views/admin/committee-levels/_form.blade.php
+@@ -26,6 +26,18 @@
+         @error('membership_charge') <small class="text-danger">{{ $message }}</small> @enderror
+     </label>
+ 
++    <label>
++        ঊর্ধ্বতন স্তর (Head)
++        @php($selectedHeads = array_map('intval', (array) old('head_level_ids', session()->hasOldInput() ? [] : $item->heads->modelKeys())))
++        <select name="head_level_ids[]" class="js-select2" multiple data-placeholder="ঊর্ধ্বতন স্তর নির্বাচন করুন">
++            @foreach ($headOptions as $level)
++                <option value="{{ $level->id }}" @selected(in_array($level->id, $selectedHeads, true))>{{ $level->localizedName() }}</option>
++            @endforeach
++        </select>
++        <small class="text-muted">এক বা একাধিক স্তর নির্বাচন করুন। সর্বোচ্চ স্তরের (যেমন কেন্দ্রীয়) জন্য ফাঁকা রাখুন।</small>
++        @error('head_level_ids.*') <small class="text-danger">{{ $message }}</small> @enderror
++    </label>
++
+     <label>
+         ব্যাজ রঙ
+         <select name="badge_color" class="js-select2" required>
+diff --git a/resources/views/admin/committee-levels/index.blade.php b/resources/views/admin/committee-levels/index.blade.php
+index 5544438..208e576 100644
+--- a/resources/views/admin/committee-levels/index.blade.php
++++ b/resources/views/admin/committee-levels/index.blade.php
+@@ -37,6 +37,7 @@
+                             <th>নাম (বাংলা)</th>
+                             <th>নাম (English)</th>
+                             <th>কোড</th>
++                            <th>ঊর্ধ্বতন স্তর</th>
+                             <th>সদস্যপদ চার্জ (৳)</th>
+                             <th>কমিটি সংখ্যা</th>
+                             <th>অবস্থা</th>
+@@ -50,6 +51,7 @@
+                                 <td><strong>{{ $item->name_bn }}</strong></td>
+                                 <td>{{ $item->name_en }}</td>
+                                 <td><code>{{ $item->code }}</code></td>
++                                <td>{{ $item->heads->map->localizedName()->join(', ') ?: '—' }}</td>
+                                 <td class="fw-semibold text-nowrap">{{ system_number((float) $item->membership_charge, 2) }} ৳</td>
+                                 <td>{{ system_number($item->committees_count) }}</td>
+                                 <td>{{ ui($item->is_active ? 'Active' : 'Inactive') }}</td>
+@@ -72,7 +74,7 @@
+                                 </td>
+                             </tr>
+                         @empty
+-                            <tr><td colspan="8" class="design-empty">{{ ui('No records found') }}</td></tr>
++                            <tr><td colspan="9" class="design-empty">{{ ui('No records found') }}</td></tr>
+                         @endforelse
+                     </tbody>
+                 </table>

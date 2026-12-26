@@ -22,7 +22,7 @@ class CommitteeLevelController extends Controller
         $search = trim((string) ($validated['search'] ?? ''));
         $status = (string) ($validated['status'] ?? '');
 
-        $query = CommitteeLevel::query()->withCount('committees');
+        $query = CommitteeLevel::query()->withCount('committees')->with(['heads' => fn ($q) => $q->ordered()]);
 
         if ($search !== '') {
             $query->where(function ($q) use ($search): void {
@@ -50,6 +50,7 @@ class CommitteeLevelController extends Controller
         return view('admin.committee-levels.create', [
             'item' => new CommitteeLevel(['badge_color' => 'level-district', 'sort_order' => 0, 'is_active' => true]),
             'badgeColors' => CommitteeLevel::BADGE_COLORS,
+            'headOptions' => CommitteeLevel::query()->ordered()->get(),
         ]);
     }
 
@@ -60,7 +61,9 @@ class CommitteeLevelController extends Controller
         $data['membership_charge'] = round((float) ($data['membership_charge'] ?? 0), 2);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
 
-        CommitteeLevel::create($data);
+        $heads = $data['head_level_ids'] ?? [];
+        unset($data['head_level_ids']);
+        CommitteeLevel::create($data)->heads()->sync($heads);
 
         return $this->done($request);
     }
@@ -70,17 +73,21 @@ class CommitteeLevelController extends Controller
         return view('admin.committee-levels.edit', [
             'item' => $committeeLevel,
             'badgeColors' => CommitteeLevel::BADGE_COLORS,
+            'headOptions' => CommitteeLevel::query()->whereNotIn('id', $committeeLevel->selfAndSubordinateIds())->ordered()->get(),
         ]);
     }
 
     public function update(Request $request, CommitteeLevel $committeeLevel): RedirectResponse
     {
-        $data = $request->validate($this->rules($committeeLevel->id));
+        $data = $request->validate($this->rules($committeeLevel->id, $committeeLevel->selfAndSubordinateIds()));
         $data['code'] = Str::slug($data['code'] ?: $data['name_en'], '_');
         $data['membership_charge'] = round((float) ($data['membership_charge'] ?? 0), 2);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
 
+        $heads = $data['head_level_ids'] ?? [];
+        unset($data['head_level_ids']);
         $committeeLevel->update($data);
+        $committeeLevel->heads()->sync($heads);
 
         return $this->done($request);
     }
@@ -92,7 +99,7 @@ class CommitteeLevelController extends Controller
         return to_route('admin.committee-levels.index')->with('success', ui('Record deleted'));
     }
 
-    private function rules(?int $ignoreId = null): array
+    private function rules(?int $ignoreId = null, array $notHeads = []): array
     {
         $codeRule = Rule::unique('committee_levels', 'code');
         if ($ignoreId) {
@@ -107,6 +114,8 @@ class CommitteeLevelController extends Controller
             'membership_charge' => ['nullable', 'numeric', 'min:0', 'max:9999999.99'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'is_active' => ['required', 'boolean'],
+            'head_level_ids' => ['nullable', 'array'],
+            'head_level_ids.*' => ['integer', 'distinct', 'exists:committee_levels,id', Rule::notIn($notHeads)],
         ];
     }
 
