@@ -362,6 +362,273 @@ class MemberController extends Controller
         }, 'memberships.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
+    /**
+     * Membership Status & Expiry Management: /admin/membership-status
+     *
+     * Lists approved memberships (and memberships of suspended / canceled members) with a status that is
+     * worked out from the expiry date and the member status. See MembershipApplication::membershipStatus().
+     *
+     * ?tab=expired|renewal|suspended|canceled  -> only that status
+     * ?tab=history                             -> status change log (taken from review_history)
+     * ?selected=ID                             -> the membership shown in the right-hand panel
+     */
+    public function membershipStatus(Request $request): View|StreamedResponse
+    {
+        $filters = $this->membershipStatusFilters($request);
+        $tab = $filters['tab'] ?? 'overview';
+
+        // "Status change log" tab
+        if ($tab === 'history') {
+            return view('admin.members.membership-status', $this->membershipStatusPageData($filters, $tab) + [
+                'log' => $this->membershipStatusLog($filters),
+                'rows' => null,
+                'selected' => null,
+            ]);
+        }
+
+        $query = $this->membershipStatusQuery($filters, $tab)
+            ->with(['member', 'organization'])
+            ->orderByRaw('expires_at IS NULL, expires_at ASC')
+            ->orderByDesc('id');
+
+        // "Export CSV" button
+        if (($filters['format'] ?? null) === 'csv') {
+            return $this->exportMembershipStatusCsv($query->get());
+        }
+
+        $rows = $query->paginate(pagination_per_page())->withQueryString();
+
+        // The membership in the right-hand panel: ?selected=ID, otherwise the first row of the page
+        $selected = null;
+        if (! empty($filters['selected'])) {
+            $selected = $this->membershipStatusPopulation()->with(['member', 'organization'])->find($filters['selected']);
+        }
+        $selected ??= $rows->first();
+
+        return view('admin.members.membership-status', $this->membershipStatusPageData($filters, $tab) + [
+            'rows' => $rows,
+            'selected' => $selected,
+            'log' => null,
+        ]);
+    }
+
+    /** Renew / Suspend / Reactivate / Cancel buttons in the right-hand panel. */
+    public function updateMembershipStatus(Request $request, int $membership): RedirectResponse
+    {
+        $data = $request->validate([
+            'action' => ['required', Rule::in(['renew', 'suspend', 'reactivate', 'cancel'])],
+            'remarks' => ['nullable', 'string', 'max:500'],
+        ]);
+        $action = $data['action'];
+        $user = $request->user();
+
+        // Renewing changes the membership dates (same right as approving). The others change the member status.
+        abort_unless($user->can($action === 'renew' ? 'membership-applications.decide' : 'persons.edit'), 403);
+
+        $record = $this->membershipBase()->with('member')->findOrFail($membership);
+        $member = $record->member;
+        $before = $record->membershipStatus() ?? $record->application_status;
+
+        if ($action === 'renew') {
+            if ($record->application_status !== 'approved') {
+                return back()->withErrors(['status' => ui('Only approved memberships can be renewed')]);
+            }
+            if ($record->member_type === 'life') {
+                return back()->withErrors(['status' => ui('Lifetime memberships do not need renewal')]);
+            }
+            if ($member->status === 'cancelled') {
+                return back()->withErrors(['status' => ui('A canceled membership cannot be renewed')]);
+            }
+        }
+        if ($action === 'suspend' && in_array($member->status, ['suspended', 'cancelled'], true)) {
+            return back()->withErrors(['status' => ui('This member is already suspended or canceled')]);
+        }
+        if ($action === 'reactivate' && ! in_array($member->status, ['suspended', 'cancelled'], true)) {
+            return back()->withErrors(['status' => ui('Only suspended or canceled members can be reactivated')]);
+        }
+        if ($action === 'cancel' && $member->status === 'cancelled') {
+            return back()->withErrors(['status' => ui('This membership is already canceled')]);
+        }
+
+        DB::transaction(function () use ($record, $member, $action, $data, $user, $before): void {
+            if ($action === 'renew') {
+                // Count from the old expiry date if it is still in the future, otherwise from today
+                $from = $record->expires_at && $record->expires_at->gt(today()) ? $record->expires_at->copy() : today();
+                $record->starts_at ??= today();
+                $record->expires_at = $from->addYears(MembershipApplication::RENEWAL_YEARS);
+            } else {
+                $member->update(['status' => ['suspend' => 'suspended', 'reactivate' => 'active', 'cancel' => 'cancelled'][$action]]);
+            }
+
+            // The status change log is kept in review_history, next to the approval steps
+            $history = $record->review_history ?? [];
+            $history[] = [
+                'from' => $before,
+                'status' => ['renew' => 'renewed', 'suspend' => 'suspended', 'reactivate' => 'reactivated', 'cancel' => 'canceled'][$action],
+                'reviewer_id' => $user->id,
+                'reviewer' => $user->name,
+                'remarks' => $data['remarks'] ?? null,
+                'at' => now()->toIso8601String(),
+            ];
+            $record->review_history = $history;
+            $record->save();
+        });
+
+        $message = [
+            'renew' => 'Membership renewed',
+            'suspend' => 'Member suspended',
+            'reactivate' => 'Member reactivated',
+            'cancel' => 'Membership canceled',
+        ][$action];
+
+        return back()->with('success', ui($message));
+    }
+
+    private function membershipStatusFilters(Request $request): array
+    {
+        return $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'organization_id' => ['nullable', 'integer'],
+            'member_type' => ['nullable', 'string', 'max:20'],
+            'status' => ['nullable', Rule::in(['active', 'expired', 'renewal', 'suspended', 'canceled'])],
+            'tab' => ['nullable', Rule::in(['expired', 'renewal', 'suspended', 'canceled', 'history'])],
+            'selected' => ['nullable', 'integer'],
+            'format' => ['nullable', Rule::in(['csv'])],
+        ]);
+    }
+
+    /** Everything the page needs besides the rows: cards, dropdown options, tab. */
+    private function membershipStatusPageData(array $filters, string $tab): array
+    {
+        $counts = ['total' => $this->membershipStatusPopulation()->count()];
+        foreach (['active', 'expired', 'renewal', 'suspended', 'canceled'] as $status) {
+            $counts[$status] = $this->applyMembershipStatus($this->membershipStatusPopulation(), $status)->count();
+        }
+
+        return [
+            'tab' => $tab,
+            'counts' => $counts,
+            'organizations' => Organization::query()->orderBy('name_en')->get(),
+            'membershipTypes' => app(MembershipTypes::class)->all(),
+            'statuses' => ['active', 'expired', 'renewal', 'suspended', 'canceled'],
+            // used by the page frame (navigation.blade.php)
+            'screens' => self::SCREENS,
+        ];
+    }
+
+    /** Memberships that have a status: approved ones, plus the memberships of suspended / canceled members. */
+    private function membershipStatusPopulation(): Builder
+    {
+        return $this->membershipBase()->where(function (Builder $query): void {
+            $query->where('application_status', 'approved')
+                ->orWhereIn('member_id', $this->membersWithStatus(['suspended', 'cancelled']));
+        });
+    }
+
+    /** ids of members with one of the given statuses (as a sub query). */
+    private function membersWithStatus(array|string $statuses): Builder
+    {
+        return Member::query()->whereIn('status', (array) $statuses)->select('id');
+    }
+
+    /** Same rules as MembershipApplication::membershipStatus(), written as a database query. */
+    private function applyMembershipStatus(Builder $query, string $status): Builder
+    {
+        $today = now()->toDateString();
+        $soon = now()->addDays(MembershipApplication::RENEWAL_DAYS)->toDateString();
+
+        return match ($status) {
+            'canceled' => $query->whereIn('member_id', $this->membersWithStatus('cancelled')),
+            'suspended' => $query->whereIn('member_id', $this->membersWithStatus('suspended')),
+            'expired' => $query->where('application_status', 'approved')
+                ->whereNotNull('expires_at')->whereDate('expires_at', '<', $today)
+                ->whereNotIn('member_id', $this->membersWithStatus(['suspended', 'cancelled'])),
+            'renewal' => $query->where('application_status', 'approved')
+                ->whereNotNull('expires_at')->whereDate('expires_at', '>=', $today)->whereDate('expires_at', '<=', $soon)
+                ->whereNotIn('member_id', $this->membersWithStatus(['suspended', 'cancelled'])),
+            'active' => $query->where('application_status', 'approved')
+                ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhereDate('expires_at', '>', $soon))
+                ->whereNotIn('member_id', $this->membersWithStatus(['suspended', 'cancelled'])),
+        };
+    }
+
+    /** Population + search box + dropdowns + the status of the selected tab. */
+    private function membershipStatusQuery(array $filters, string $tab): Builder
+    {
+        $query = $this->membershipStatusPopulation();
+
+        if (! empty($filters['search'])) {
+            $text = $filters['search'];
+            $query->whereHas('member', function (Builder $member) use ($text): void {
+                $member->where(function (Builder $names) use ($text): void {
+                    foreach (['name_bn', 'name_en', 'member_code', 'phone', 'email', 'nid'] as $field) {
+                        $names->orWhere($field, 'like', '%'.$text.'%');
+                    }
+                });
+            });
+        }
+
+        foreach (['organization_id', 'member_type'] as $field) {
+            if (! empty($filters[$field])) {
+                $query->where($field, $filters[$field]);
+            }
+        }
+
+        // A tab (Expired, Renewal due...) wins over the Status dropdown
+        $status = in_array($tab, ['expired', 'renewal', 'suspended', 'canceled'], true) ? $tab : ($filters['status'] ?? null);
+        if ($status) {
+            $this->applyMembershipStatus($query, $status);
+        }
+
+        return $query;
+    }
+
+    /** Status change log: every step saved in review_history, newest first. */
+    private function membershipStatusLog(array $filters): LengthAwarePaginator
+    {
+        $memberships = $this->membershipStatusQuery($filters, 'history')
+            ->whereNotNull('review_history')
+            ->with(['member', 'organization'])
+            ->latest('updated_at')
+            ->limit(300)
+            ->get();
+
+        $events = $memberships->flatMap(fn (MembershipApplication $membership) => collect($membership->review_history ?? [])
+            ->map(fn (array $event) => $event + ['membership' => $membership]))
+            ->sortByDesc(fn (array $event) => $event['at'] ?? '')
+            ->values();
+
+        $perPage = pagination_per_page();
+        $page = LengthAwarePaginator::resolveCurrentPage();
+
+        return new LengthAwarePaginator($events->forPage($page, $perPage), $events->count(), $perPage, $page, [
+            'path' => request()->url(),
+            'query' => request()->query(),
+        ]);
+    }
+
+    private function exportMembershipStatusCsv(Collection $memberships): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($memberships): void {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, ['member_code', 'name_bn', 'name_en', 'organization', 'membership_type', 'starts_at', 'expires_at', 'days_left', 'membership_status'], escape: '');
+            foreach ($memberships as $membership) {
+                fputcsv($file, [
+                    $membership->member?->member_code,
+                    $membership->member?->name_bn,
+                    $membership->member?->name_en,
+                    $membership->organization?->displayName(),
+                    $membership->member_type,
+                    $membership->starts_at?->toDateString(),
+                    $membership->expires_at?->toDateString(),
+                    $membership->daysLeft(),
+                    $membership->membershipStatus(),
+                ], escape: '');
+            }
+            fclose($file);
+        }, 'membership-status.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
     public function directory(Request $request): View|StreamedResponse
     {
         $query = $this->memberQuery($request);

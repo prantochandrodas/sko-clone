@@ -431,6 +431,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::get('/memberships/{person}/details', [MemberController::class, 'membershipDetails'])->whereNumber('person')->middleware('can:memberships.view')->name('memberships.show');
 
     // Member Search & Verification (real data; the sample-data "verification" screen is skipped in the loop below)
+    Route::get('/membership-status', [MemberController::class, 'membershipStatus'])->middleware('can:memberships.status')->name('memberships.status');
+    Route::post('/memberships/{membership}/status', [MemberController::class, 'updateMembershipStatus'])->whereNumber('membership')->middleware('can:memberships.status')->name('memberships.status.update');
     Route::get('/member-verification', [MemberController::class, 'verification'])->middleware('can:memberships.verify')->name('memberships.verification');
     Route::get('/member-verification/members', [MemberController::class, 'verificationMembers'])->middleware('can:memberships.verify')->name('memberships.verification.members');
 
@@ -440,7 +442,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::get('/memberships/{person}/documents/{document}/download', [MemberDocumentManagementController::class, 'download'])->whereNumber('person')->whereIn('document', ['nid', 'photo'])->middleware('can:member-documents.view')->name('memberships.documents.download');
 
     foreach (MemberController::SCREENS as $screen => $definition) {
-        if (in_array($screen, ['directory', 'memberships', 'member-details', 'documents', 'verification', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
+        if (in_array($screen, ['directory', 'memberships', 'member-details', 'documents', 'verification', 'membership-status', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
             continue;
         }
         Route::get('/' . $definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:' . $definition['permission'])->name($definition['route']);
