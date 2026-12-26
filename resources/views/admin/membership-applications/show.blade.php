@@ -30,6 +30,7 @@
                         <h2>{{ $member->name_bn }}</h2>
                         <h3>{{ $member->name_en }}</h3><span class="ma-applicant-tag">{{ ui('Applicant') }}</span>
                         <p><i class="fa-solid fa-user"></i>{{ ui('Member code') }}: <b>{{ $member->member_code }}</b></p>
+                        <p><i class="fa-solid fa-user-check"></i>{{ ui('Member status') }}: @include('admin.membership-design.badge', ['state' => $member->status])</p>
                         <p><i class="fa-regular fa-id-card"></i>{{ ui('Application ID') }}:
                             <b>{{ $application->code() }}</b>
                         </p><span class="ma-type">{{ ui('New registration') }}</span>
