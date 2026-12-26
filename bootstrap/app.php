@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ApplySystemSettings;
+use App\Http\Middleware\EnsureCommitteeAccess;
 use App\Http\Middleware\EnsureMemberWorkflowAccess;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Foundation\Application;
@@ -15,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [ApplySystemSettings::class, EnsureMemberWorkflowAccess::class]);
+        $middleware->web(append: [ApplySystemSettings::class, EnsureMemberWorkflowAccess::class, EnsureCommitteeAccess::class]);
         $middleware->alias(['active' => EnsureUserIsActive::class]);
         $middleware->redirectGuestsTo(fn (Request $request): string => route($request->is('member-profile*', 'member-logout') ? 'frontend.login' : 'login'));
         $middleware->redirectUsersTo(fn (Request $request): string => route($request->is('member-login') ? 'frontend.profile' : 'admin.dashboard'));

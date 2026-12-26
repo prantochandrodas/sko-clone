@@ -1,0 +1,400 @@
+diff --git a/app/Helpers/UserAccess.php b/app/Helpers/UserAccess.php
+index abafa2b..8252f97 100644
+--- a/app/Helpers/UserAccess.php
++++ b/app/Helpers/UserAccess.php
+@@ -13,13 +13,21 @@ class UserAccess
+ {
+     public const GEOGRAPHY_FIELDS = ['division_ids' => 'division', 'district_ids' => 'district', 'upazila_ids' => 'upazila', 'metropolitan_ids' => 'metropolitan'];
+ 
+-    public const ASSIGNMENT_FIELDS = ['organizations' => 'organization_ids', 'divisions' => 'division_ids', 'districts' => 'district_ids', 'upazilas' => 'upazila_ids', 'metropolitans' => 'metropolitan_ids', 'units' => 'unit_ids'];
++    public const ASSIGNMENT_FIELDS = ['organizations' => 'organization_ids', 'divisions' => 'division_ids', 'districts' => 'district_ids', 'upazilas' => 'upazila_ids', 'metropolitans' => 'metropolitan_ids', 'units' => 'unit_ids', 'committees' => 'committee_ids'];
+ 
+     public static function restricted(?User $user): bool
+     {
+         return $user && $user->access_scope === 'selected' && ! $user->hasRole('superadmin');
+     }
+ 
++    /** Committees the user may work with; null means no restriction.
++     * @return list<int>|null
++     */
++    public static function committeeIds(?User $user): ?array
++    {
++        return self::restricted($user) ? self::assigned($user, 'committee_user', 'committee_id') : null;
++    }
++
+     /** @return list<int> */
+     public static function assigned(User $user, string $table, string $column): array
+     {
+diff --git a/app/Http/Controllers/Admin/CommitteeMemberApplicationController.php b/app/Http/Controllers/Admin/CommitteeMemberApplicationController.php
+index 1c1d071..140359b 100644
+--- a/app/Http/Controllers/Admin/CommitteeMemberApplicationController.php
++++ b/app/Http/Controllers/Admin/CommitteeMemberApplicationController.php
+@@ -2,6 +2,7 @@
+ 
+ namespace App\Http\Controllers\Admin;
+ 
++use App\Helpers\UserAccess;
+ use App\Http\Controllers\Controller;
+ use App\Models\Committee;
+ use App\Models\CommitteeDesignation;
+@@ -37,7 +38,11 @@ public function index(Request $request): View
+             'payment_status' => (string) ($validated['payment_status'] ?? ''),
+         ];
+ 
+-        $query = CommitteeMemberApplication::query()
++        $allowed = UserAccess::committeeIds($request->user());
++        $permitted = fn (): Builder => CommitteeMemberApplication::query()
++            ->when($allowed !== null, fn (Builder $q) => $q->whereIn('committee_id', $allowed));
++
++        $query = $permitted()
+             ->with(['committee.organization', 'committeeLevel', 'applicant', 'approver'])
+             ->withCount('items');
+ 
+@@ -75,14 +80,14 @@ public function index(Request $request): View
+             ->withQueryString();
+ 
+         $stats = [
+-            'total' => CommitteeMemberApplication::query()->count(),
+-            'pending' => CommitteeMemberApplication::query()->where('approval_status', 'pending')->count(),
+-            'approved' => CommitteeMemberApplication::query()->where('approval_status', 'approved')->count(),
+-            'rejected' => CommitteeMemberApplication::query()->where('approval_status', 'rejected')->count(),
+-            'unpaid_amount' => (float) CommitteeMemberApplication::query()->where('payment_status', 'unpaid')->where('approval_status', '!=', 'rejected')->sum('total_charge'),
++            'total' => $permitted()->count(),
++            'pending' => $permitted()->where('approval_status', 'pending')->count(),
++            'approved' => $permitted()->where('approval_status', 'approved')->count(),
++            'rejected' => $permitted()->where('approval_status', 'rejected')->count(),
++            'unpaid_amount' => (float) $permitted()->where('payment_status', 'unpaid')->where('approval_status', '!=', 'rejected')->sum('total_charge'),
+         ];
+ 
+-        $committees = Committee::query()->with('organization')->ordered()->get(['id', 'organization_id', 'name_bn', 'name_en']);
++        $committees = Committee::query()->with('organization')->when($allowed !== null, fn (Builder $q) => $q->whereIn('id', $allowed))->ordered()->get(['id', 'organization_id', 'name_bn', 'name_en']);
+         $organizations = Organization::withoutGlobalScope('user-access')->orderBy('name_bn')->orderBy('id')->get();
+ 
+         return view('admin.committees.member-applications.index', [
+@@ -100,8 +105,10 @@ public function create(Request $request): View
+     {
+         $selectedCommitteeId = $request->integer('committee_id') ?: null;
+ 
++        $allowed = UserAccess::committeeIds($request->user());
+         $committees = Committee::query()
+             ->with(['organization', 'committeeLevel'])
++            ->when($allowed !== null, fn (Builder $q) => $q->whereIn('id', $allowed))
+             ->ordered()
+             ->get();
+ 
+diff --git a/app/Http/Controllers/Admin/UserController.php b/app/Http/Controllers/Admin/UserController.php
+index 2d07d70..64a85fa 100644
+--- a/app/Http/Controllers/Admin/UserController.php
++++ b/app/Http/Controllers/Admin/UserController.php
+@@ -7,6 +7,8 @@
+ use App\Http\Controllers\Controller;
+ use App\Http\Requests\Admin\FilterUserUnitsRequest;
+ use App\Http\Requests\Admin\SaveUserRequest;
++use App\Models\Committee;
++use App\Models\CommitteeLevel;
+ use App\Models\GeographicArea;
+ use App\Models\Organization;
+ use App\Models\OrganizationUnit;
+@@ -62,29 +64,23 @@ private function formData(Request $request, User $user): array
+             $roles = $roles->filter(fn (Role $role): bool => $role->name !== 'superadmin' && $role->permissions->pluck('name')->diff($actor->getAllPermissions()->pluck('name'))->isEmpty());
+         }
+ 
+-        $user->load(['roles', 'assignedOrganizations', 'assignedAreas', 'assignedUnits']);
++        $user->load(['roles', 'assignedOrganizations', 'assignedCommittees']);
+         if (! $user->exists) {
+             $default = system_setting('default_organization');
+             $user->setRelation('assignedOrganizations', Organization::query()->where(fn ($query) => $query->where('code', $default)->orWhere('acronym', $default)->orWhere('name_en', $default)->orWhere('name_bn', $default))->get());
+         }
+ 
+         $organizations = Organization::query()->orderBy('name_en')->get();
+-        $areas = GeographicArea::query()->with('parent')->orderBy('name_en')->get();
+         $organizationIds = $this->selectedIds('organization_ids', $user->assignedOrganizations->modelKeys());
+-        $areaIds = [];
+-        foreach (UserAccess::GEOGRAPHY_FIELDS as $field => $type) {
+-            $areaIds = array_merge($areaIds, $this->selectedIds($field, $user->assignedAreas->where('type', $type)->modelKeys()));
+-        }
+-        $unitIds = $this->selectedIds('unit_ids', $user->assignedUnits->modelKeys());
+-        $units = $this->unitOptions($organizationIds, $areaIds, $unitIds);
++        $committeeIds = $this->selectedIds('committee_ids', $user->assignedCommittees->modelKeys());
+         $accessGroups = [
+             'organizations' => ['label' => 'Organizations', 'field' => 'organization_ids', 'items' => $organizations, 'selected' => $organizationIds],
+         ];
+-        foreach (UserAccess::GEOGRAPHY_FIELDS as $field => $type) {
+-            $group = array_search($field, UserAccess::ASSIGNMENT_FIELDS, true);
+-            $accessGroups[$group] = ['label' => ucfirst($type).' access', 'field' => $field, 'items' => $areas->where('type', $type), 'selected' => $this->selectedIds($field, $user->assignedAreas->where('type', $type)->modelKeys())];
++        $committees = Committee::query()->with('organization')->ordered()->get()->groupBy('committee_level_id');
++        foreach (CommitteeLevel::query()->ordered()->get() as $level) {
++            $items = $committees->get($level->id, collect());
++            $accessGroups['level_'.$level->id] = ['label' => $level->localizedName(), 'field' => 'committee_ids', 'items' => $items, 'selected' => array_values(array_intersect($committeeIds, $items->modelKeys()))];
+         }
+-        $accessGroups['units'] = ['label' => 'Units', 'field' => 'unit_ids', 'items' => $units, 'selected' => $unitIds];
+ 
+         return [
+             'user' => $user,
+@@ -174,7 +170,7 @@ private function save(SaveUserRequest $request, User $user): RedirectResponse
+         $newPhoto = $request->hasFile('photo') ? UploadHelper::upload($request->file('photo'), 'users/photos') : null;
+         try {
+             DB::transaction(function () use ($request, $user, $newPhoto): void {
+-                $data = $request->safe()->except(['photo', 'remove_photo', 'roles', 'permissions', 'organization_ids', 'division_ids', 'district_ids', 'upazila_ids', 'metropolitan_ids', 'unit_ids', 'access_scope', 'selection_modes']);
++                $data = $request->safe()->except(['photo', 'remove_photo', 'roles', 'permissions', 'organization_ids', 'division_ids', 'district_ids', 'upazila_ids', 'metropolitan_ids', 'unit_ids', 'committee_ids', 'access_scope', 'selection_modes']);
+                 if (empty($data['password'])) {
+                     unset($data['password']);
+                 }
+@@ -195,8 +191,14 @@ private function save(SaveUserRequest $request, User $user): RedirectResponse
+                     foreach (UserAccess::GEOGRAPHY_FIELDS as $field => $type) {
+                         $areaIds = array_merge($areaIds, $request->validated($field, []));
+                     }
+-                    $user->assignedAreas()->sync($all ? [] : $areaIds);
+-                    $user->assignedUnits()->sync($all ? [] : $request->validated('unit_ids', []));
++                    // The form no longer sends geography or units, so keep what is already stored
++                    if ($all || $request->hasAny(array_keys(UserAccess::GEOGRAPHY_FIELDS))) {
++                        $user->assignedAreas()->sync($all ? [] : $areaIds);
++                    }
++                    if ($all || $request->has('unit_ids')) {
++                        $user->assignedUnits()->sync($all ? [] : $request->validated('unit_ids', []));
++                    }
++                    $user->assignedCommittees()->sync($all ? [] : $request->validated('committee_ids', []));
+                     $user->access_scope = $all ? 'all' : 'selected';
+                     $user->organization = Str::limit($all ? 'All organizations' : $user->assignedOrganizations()->pluck('acronym')->join(', '), 145, '');
+                     $user->unit_name = Str::limit($all ? 'All units' : $user->assignedUnits()->pluck('name_en')->join(', '), 145, '');
+diff --git a/app/Http/Middleware/EnsureCommitteeAccess.php b/app/Http/Middleware/EnsureCommitteeAccess.php
+new file mode 100644
+index 0000000..e51df76
+--- /dev/null
++++ b/app/Http/Middleware/EnsureCommitteeAccess.php
+@@ -0,0 +1,45 @@
++<?php
++
++namespace App\Http\Middleware;
++
++use App\Helpers\UserAccess;
++use App\Models\Committee;
++use App\Models\CommitteeMemberApplication;
++use Closure;
++use Illuminate\Http\Request;
++use Symfony\Component\HttpFoundation\Response;
++
++class EnsureCommitteeAccess
++{
++    public function handle(Request $request, Closure $next): Response
++    {
++        if (! $request->routeIs('admin.committees.*')) {
++            return $next($request);
++        }
++        $allowed = UserAccess::committeeIds($request->user());
++        if ($allowed === null) {
++            return $next($request);
++        }
++
++        $writing = ! $request->isMethodSafe();
++        $requested = [];
++        foreach ($request->route()->parameters() as $parameter) {
++            if ($parameter instanceof CommitteeMemberApplication) {
++                $requested[] = $parameter->committee_id;
++            }
++            if ($writing && $parameter instanceof Committee) {
++                $requested[] = $parameter->id;
++            }
++        }
++        if ($writing) {
++            // A file import can change any committee
++            abort_if($request->routeIs('admin.committees.import'), 403);
++            $requested = [...$requested, ...(array) $request->input('committee_id'), ...(array) $request->input('committee_ids')];
++        }
++        foreach ($requested as $id) {
++            abort_unless(is_numeric($id) && in_array((int) $id, $allowed, true), 403, 'এই কমিটিতে আপনার প্রবেশাধিকার নেই।');
++        }
++
++        return $next($request);
++    }
++}
+diff --git a/app/Http/Requests/Admin/SaveUserRequest.php b/app/Http/Requests/Admin/SaveUserRequest.php
+index dcd53de..6ba9f57 100644
+--- a/app/Http/Requests/Admin/SaveUserRequest.php
++++ b/app/Http/Requests/Admin/SaveUserRequest.php
+@@ -59,6 +59,7 @@ public function rules(): array
+             'selection_modes' => [$assign ? 'sometimes' : 'prohibited', 'array:organizations,divisions,districts,upazilas,metropolitans,units'],
+             'selection_modes.*' => [Rule::in(['single', 'multiple'])],
+             'organization_ids' => [$assign ? 'sometimes' : 'prohibited', 'array'], 'organization_ids.*' => ['integer', 'distinct', 'exists:organizations,id'],
++            'committee_ids' => [$assign ? 'sometimes' : 'prohibited', 'array'], 'committee_ids.*' => ['integer', 'distinct', 'exists:committees,id'],
+             'unit_ids' => [$assign ? 'sometimes' : 'prohibited', 'array'], 'unit_ids.*' => ['integer', 'distinct', 'exists:organization_units,id'],
+         ];
+         foreach (UserAccess::GEOGRAPHY_FIELDS as $field => $type) {
+@@ -95,7 +96,7 @@ public function after(): array
+                 }
+             }
+             if ($count === 0) {
+-                $validator->errors()->add('access_scope', ui('Select at least one organization, area or unit'));
++                $validator->errors()->add('access_scope', ui('Select at least one organization or committee'));
+             }
+         }];
+     }
+diff --git a/app/Models/User.php b/app/Models/User.php
+index bcc9250..7505fd4 100644
+--- a/app/Models/User.php
++++ b/app/Models/User.php
+@@ -45,6 +45,11 @@ public function assignedUnits(): BelongsToMany
+         return $this->belongsToMany(OrganizationUnit::class, 'organization_unit_user');
+     }
+ 
++    public function assignedCommittees(): BelongsToMany
++    {
++        return $this->belongsToMany(Committee::class, 'committee_user');
++    }
++
+     /**
+      * Get the attributes that should be cast.
+      *
+diff --git a/bootstrap/app.php b/bootstrap/app.php
+index 26ba53e..9ea92a0 100644
+--- a/bootstrap/app.php
++++ b/bootstrap/app.php
+@@ -1,6 +1,7 @@
+ <?php
+ 
+ use App\Http\Middleware\ApplySystemSettings;
++use App\Http\Middleware\EnsureCommitteeAccess;
+ use App\Http\Middleware\EnsureMemberWorkflowAccess;
+ use App\Http\Middleware\EnsureUserIsActive;
+ use Illuminate\Foundation\Application;
+@@ -15,7 +16,7 @@
+         health: '/up',
+     )
+     ->withMiddleware(function (Middleware $middleware): void {
+-        $middleware->web(append: [ApplySystemSettings::class, EnsureMemberWorkflowAccess::class]);
++        $middleware->web(append: [ApplySystemSettings::class, EnsureMemberWorkflowAccess::class, EnsureCommitteeAccess::class]);
+         $middleware->alias(['active' => EnsureUserIsActive::class]);
+         $middleware->redirectGuestsTo(fn (Request $request): string => route($request->is('member-profile*', 'member-logout') ? 'frontend.login' : 'login'));
+         $middleware->redirectUsersTo(fn (Request $request): string => route($request->is('member-login') ? 'frontend.profile' : 'admin.dashboard'));
+diff --git a/database/migrations/2026_12_26_000000_create_committee_user_table.php b/database/migrations/2026_12_26_000000_create_committee_user_table.php
+new file mode 100644
+index 0000000..2df9b3e
+--- /dev/null
++++ b/database/migrations/2026_12_26_000000_create_committee_user_table.php
+@@ -0,0 +1,22 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create('committee_user', function (Blueprint $table): void {
++            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
++            $table->foreignId('committee_id')->constrained()->cascadeOnDelete();
++            $table->primary(['user_id', 'committee_id']);
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('committee_user');
++    }
++};
+diff --git a/public/assets/admin/user-create.js b/public/assets/admin/user-create.js
+index de1b073..1ec4d00 100644
+--- a/public/assets/admin/user-create.js
++++ b/public/assets/admin/user-create.js
+@@ -4,10 +4,21 @@
+     const pickers = [...form.querySelectorAll('[data-picker]')];
+     const rows = picker => [...picker.querySelectorAll('[data-item]')];
+     const inputs = picker => rows(picker).map(row => row.querySelector('input'));
+-    const selected = () => Object.fromEntries(pickers.map(picker => [picker.dataset.field, inputs(picker).filter(input => input.checked).map(input => input.value)]));
++    // Several committee boxes share one field
++    const selected = () => pickers.reduce((data, picker) => {
++        const field = picker.dataset.field;
++        data[field] = [...(data[field] ?? []), ...inputs(picker).filter(input => input.checked).map(input => input.value)];
++        return data;
++    }, {});
+     const refresh = picker => {
+         const search = picker.querySelector('[data-picker-search]').value.trim().toLocaleLowerCase();
+-        rows(picker).forEach(row => { row.hidden = !row.textContent.toLocaleLowerCase().includes(search); });
++        const organizations = [...form.querySelectorAll('[data-picker=organizations] [data-item] input:checked')].map(input => input.value);
++        rows(picker).forEach(row => {
++            const organization = row.dataset.organizationId;
++            const outside = Boolean(organization) && organizations.length > 0 && !organizations.includes(organization);
++            if (outside) { row.querySelector('input').checked = false; }
++            row.hidden = outside || !row.textContent.toLocaleLowerCase().includes(search);
++        });
+         picker.querySelector('[data-selection-count]').textContent = inputs(picker).filter(input => input.checked).length;
+         const shown = rows(picker).filter(row => !row.hidden).map(row => row.querySelector('input'));
+         const count = shown.filter(input => input.checked).length;
+@@ -59,12 +70,12 @@
+         if (!event.target.matches('[data-select-all],[data-selection-mode]') && !event.target.closest('[data-item]')) { return; }
+         const mode = picker.querySelector('[data-selection-mode]');
+         if (event.target.matches('[data-select-all]')) {
+-            mode.value = 'multiple'; rows(picker).filter(row => !row.hidden).forEach(row => { row.querySelector('input').checked = event.target.checked; });
+-        } else if (mode.value === 'single') {
++            if (mode) { mode.value = 'multiple'; } rows(picker).filter(row => !row.hidden).forEach(row => { row.querySelector('input').checked = event.target.checked; });
++        } else if (mode?.value === 'single') {
+             const keep = event.target.closest('[data-item]') ? event.target : inputs(picker).find(input => input.checked);
+             inputs(picker).forEach(input => { if (input !== keep) { input.checked = false; } });
+         }
+-        refresh(picker);
++        pickers.forEach(refresh);
+         if (picker.dataset.picker !== 'units') { loadUnits(); }
+     });
+     form.addEventListener('submit', () => {
+diff --git a/resources/views/admin/users/form.blade.php b/resources/views/admin/users/form.blade.php
+index 0d0ade1..6e92a84 100644
+--- a/resources/views/admin/users/form.blade.php
++++ b/resources/views/admin/users/form.blade.php
+@@ -37,12 +37,11 @@
+ </div></section><section class="panel create-panel"><h2>{{ ui('Profile photo') }}</h2><div class="user-photo-preview">@if($user->photo_path)<img src="{{ asset($user->photo_path) }}" alt="{{ ui('Profile photo') }}" id="photoPreview">@else<img alt="{{ ui('Profile photo') }}" id="photoPreview" hidden>@endif</div><input type="file" name="photo" id="photo" accept="image/jpeg,image/png,image/webp"><small>{{ ui('Maximum photo size: :size MB', ['size'=>system_number(2)]) }}</small>@if($user->photo_path)<label class="user-access-check"><input type="checkbox" name="remove_photo" value="1">{{ ui('Remove photo') }}</label>@endif</section></div>
+ </div></fieldset>
+ <fieldset class="user-form-section" id="user-access"><legend class="visually-hidden">{{ ui('Organization & Unit') }}</legend>
+-<section class="panel create-panel"><h2><i class="fa-solid fa-sitemap"></i> {{ ui('Organization, geography and unit access') }}</h2>
+-<p>{{ ui('Each group grants access independently to its exact selections. Child areas and units must be selected separately.') }}</p>
++<section class="panel create-panel"><h2><i class="fa-solid fa-sitemap"></i> সংগঠন ও কমিটির প্রবেশাধিকার</h2>
++<p>ব্যবহারকারী শুধু নির্বাচিত কমিটির সদস্য আবেদন করতে পারবেন।</p>
+ @if($canAssign)
+-<div class="user-access-options"><label><input type="radio" name="access_scope" value="all" @checked($accessScope==='all')> {{ ui('All organizations, areas and units') }}</label><label><input type="radio" name="access_scope" value="selected" @checked($accessScope==='selected')> {{ ui('Selected access') }}</label></div>
+-<p class="user-access-hint">{{ ui('Geographic groups are independent. Only units are filtered by the selected organizations and geography. Select all chooses the currently shown options.') }}</p>
+-<p class="user-access-hint">{{ ui('An empty group grants no access to that group. Choose single or multiple selection separately for each group.') }}</p>
++<div class="user-access-options"><label><input type="radio" name="access_scope" value="all" @checked($accessScope==='all')> সকল সংগঠন ও কমিটি</label><label><input type="radio" name="access_scope" value="selected" @checked($accessScope==='selected')> {{ ui('Selected access') }}</label></div>
++<p class="user-access-hint">সংগঠন নির্বাচন করলে শুধু সেই সংগঠনের কমিটি দেখাবে। “সব নির্বাচন” দিলে ওই স্তরের দেখানো সব কমিটি নির্বাচিত হবে।</p>
+ <div class="user-access-grid" id="scopeAssignments">
+ @foreach($accessGroups as $group=>$configuration)
+ @php
+@@ -50,12 +49,21 @@
+     $items = $configuration['items'];
+     $selectedIds = $selectionIds[$group];
+ @endphp
+-<section class="user-access-picker" data-picker="{{ $group }}" data-field="{{ $field }}"><h3>{{ ui($configuration['label']) }} <span data-selection-count>0</span></h3>
+-<label class="user-picker-mode">{{ ui('Selection mode') }}<select name="selection_modes[{{ $group }}]" data-selection-mode><option value="single" @selected(old('selection_modes.'.$group,count($selectedIds)>1?'multiple':'single')==='single')>{{ ui('Single selection') }}</option><option value="multiple" @selected(old('selection_modes.'.$group,count($selectedIds)>1?'multiple':'single')==='multiple')>{{ ui('Multiple selections') }}</option></select></label>
++<section class="user-access-picker" data-picker="{{ $group }}" data-field="{{ $field }}"><h3>{{ $group==='organizations' ? ui($configuration['label']) : $configuration['label'].' কমিটি' }} <span data-selection-count>0</span></h3>
++@if($group==='organizations')<label class="user-picker-mode">{{ ui('Selection mode') }}<select name="selection_modes[{{ $group }}]" data-selection-mode><option value="single" @selected(old('selection_modes.'.$group,count($selectedIds)>1?'multiple':'single')==='single')>{{ ui('Single selection') }}</option><option value="multiple" @selected(old('selection_modes.'.$group,count($selectedIds)>1?'multiple':'single')==='multiple')>{{ ui('Multiple selections') }}</option></select></label>@endif
+ <label class="user-picker-select-all"><input type="checkbox" data-select-all> {{ ui('Select all') }}</label>
+ <input type="search" data-picker-search placeholder="{{ ui('Search name or code') }}" aria-label="{{ ui('Search').' '.ui($configuration['label']) }}">
+-@if($group==='units')<button type="button" class="users-button user-load-units" data-load-units>{{ ui('Load units') }}</button>@endif
+-<div class="user-access-list" data-options>@include('admin.users.options',['emptyMessage'=>$group==='units'?'Select organizations and areas first':'No records found'])</div></section>
++<div class="user-access-list" data-options>
++@if($group==='organizations')
++@include('admin.users.options', ['emptyMessage' => 'No records found'])
++@else
++@forelse($items as $committee)
++<label class="user-access-item" data-item data-organization-id="{{ $committee->organization_id }}"><input type="checkbox" name="committee_ids[]" value="{{ $committee->id }}" @checked(in_array($committee->id, $selectedIds, true))><span><b>{{ $committee->displayNameWithOrganization() }}</b></span></label>
++@empty
++<p class="user-picker-empty">কোনো কমিটি নেই</p>
++@endforelse
++@endif
++</div></section>
+ @endforeach
+ </div>
+ @else<p>{{ ui('You do not have permission to change roles or access assignments') }}</p>@endif
+diff --git a/resources/views/admin/users/index.blade.php b/resources/views/admin/users/index.blade.php
+index 970439c..3c594a8 100644
+--- a/resources/views/admin/users/index.blade.php
++++ b/resources/views/admin/users/index.blade.php
+@@ -10,7 +10,7 @@
+ <form method="GET" class="design-toolbar" id="userFilters"><input name="search" value="{{ request('search') }}" placeholder="{{ ui('Search users') }}"><select name="organization_id"><option value="">{{ ui('All organizations') }}</option>@foreach($organizations as $organization)<option value="{{ $organization->id }}" @selected(request('organization_id')==$organization->id)>{{ $organization->displayName() }}</option>@endforeach</select><select name="role"><option value="">{{ ui('All roles') }}</option>@foreach($roles as $role)<option value="{{ $role->name }}" @selected(request('role')===$role->name)>{{ $role->name }}</option>@endforeach</select><select name="status"><option value="">{{ ui('All statuses') }}</option>@foreach(['active','pending','inactive','suspended'] as $status)<option value="{{ $status }}" @selected(request('status')===$status)>{{ ui(ucfirst($status)) }}</option>@endforeach</select><input type="hidden" name="per_page" value="{{ pagination_per_page() }}"><button class="design-button">{{ ui('Search') }}</button><a class="design-button light" href="{{ route('admin.users.index') }}">{{ ui('Reset') }}</a>@can('users.create')<a class="design-button green" href="{{ route('admin.users.create') }}">+ {{ ui('Create User') }}</a>@endcan</form>
+ <section class="panel"><div class="design-table-wrap"><table class="design-table users-live-table"><thead><tr><th>#</th><th>{{ ui('User') }}</th><th>{{ ui('Contact') }}</th><th>{{ ui('Roles') }}</th><th>{{ ui('Access scope') }}</th><th>{{ ui('Status') }}</th><th>{{ ui('Actions') }}</th></tr></thead><tbody>
+ @forelse($users as $user)<tr><td>{{ system_number($users->firstItem()+$loop->index) }}</td><td><b>{{ $user->name }}</b><small>{{ $user->name_bn }}</small><small>{{ $user->username }} &middot; {{ $user->user_code }}</small></td><td>{{ $user->email }}<small>{{ $user->phone }}</small></td><td>{{ $user->roles->pluck('name')->join(', ') ?: ui('None') }}</td><td>@if($user->hasRole('superadmin') || $user->access_scope !== 'selected'){{ ui('All organizations, areas and units') }}@else<b>{{ ui('Selected access') }}</b><small>{{ $user->assignedOrganizations->pluck('acronym')->join(', ') }}</small>@foreach(\App\Helpers\UserAccess::GEOGRAPHY_FIELDS as $field=>$type)@if($user->assignedAreas->where('type',$type)->isNotEmpty())<small>{{ ui(ucfirst($type).' access') }}: {{ $user->assignedAreas->where('type',$type)->map->displayName()->join(', ') }}</small>@endif
+-@endforeach<small>{{ $user->assignedUnits->pluck('code')->join(', ') }}</small>@endif</td><td>@include('admin.design.status',['status'=>$user->status])</td><td><div class="design-actions">@can('users.edit')@if(!\App\Helpers\UserAccess::restricted(auth()->user()) && (!$user->hasRole('superadmin') || auth()->user()->hasRole('superadmin')))<a href="{{ route('admin.users.edit',$user) }}" title="{{ ui('Edit User') }}"><i class="fa-solid fa-pen-to-square"></i></a>@endif
++@endforeach<small>{{ $user->assignedUnits->pluck('code')->join(', ') }}</small><small>কমিটি: {{ system_number($user->assignedCommittees()->count()) }}</small>@endif</td><td>@include('admin.design.status',['status'=>$user->status])</td><td><div class="design-actions">@can('users.edit')@if(!\App\Helpers\UserAccess::restricted(auth()->user()) && (!$user->hasRole('superadmin') || auth()->user()->hasRole('superadmin')))<a href="{{ route('admin.users.edit',$user) }}" title="{{ ui('Edit User') }}"><i class="fa-solid fa-pen-to-square"></i></a>@endif
+ @endcan</div></td></tr>@empty<tr><td colspan="7" class="design-empty">{{ ui('No records found') }}</td></tr>@endforelse
+ </tbody></table></div><div class="design-pagination">{{ pagination_links($users) }}</div></section>
+ <section class="panel" id="selectedUserProfile"><h2>{{ ui('Access assignments') }}</h2><p>{{ ui('Roles control actions. Organization, geography and unit assignments control which records a user can access.') }}</p></section></div>

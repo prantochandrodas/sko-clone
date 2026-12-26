@@ -27,6 +27,18 @@
     </label>
 
     <label>
+        ঊর্ধ্বতন স্তর (Head)
+        @php($selectedHeads = array_map('intval', (array) old('head_level_ids', session()->hasOldInput() ? [] : $item->heads->modelKeys())))
+        <select name="head_level_ids[]" class="js-select2" multiple data-placeholder="ঊর্ধ্বতন স্তর নির্বাচন করুন">
+            @foreach ($headOptions as $level)
+                <option value="{{ $level->id }}" @selected(in_array($level->id, $selectedHeads, true))>{{ $level->localizedName() }}</option>
+            @endforeach
+        </select>
+        <small class="text-muted">এক বা একাধিক স্তর নির্বাচন করুন। সর্বোচ্চ স্তরের (যেমন কেন্দ্রীয়) জন্য ফাঁকা রাখুন।</small>
+        @error('head_level_ids.*') <small class="text-danger">{{ $message }}</small> @enderror
+    </label>
+
+    <label>
         ব্যাজ রঙ
         <select name="badge_color" class="js-select2" required>
             @foreach ($badgeColors as $key => $label)

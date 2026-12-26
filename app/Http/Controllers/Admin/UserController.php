@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\CommitteeAreas;
 use App\Helpers\UploadHelper;
 use App\Helpers\UserAccess;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\FilterUserUnitsRequest;
 use App\Http\Requests\Admin\SaveUserRequest;
+use App\Models\Committee;
+use App\Models\CommitteeLevel;
 use App\Models\GeographicArea;
 use App\Models\Organization;
 use App\Models\OrganizationUnit;
@@ -62,34 +65,32 @@ class UserController extends Controller
             $roles = $roles->filter(fn (Role $role): bool => $role->name !== 'superadmin' && $role->permissions->pluck('name')->diff($actor->getAllPermissions()->pluck('name'))->isEmpty());
         }
 
-        $user->load(['roles', 'assignedOrganizations', 'assignedAreas', 'assignedUnits']);
+        $user->load(['roles', 'assignedOrganizations', 'assignedCommittees']);
         if (! $user->exists) {
             $default = system_setting('default_organization');
             $user->setRelation('assignedOrganizations', Organization::query()->where(fn ($query) => $query->where('code', $default)->orWhere('acronym', $default)->orWhere('name_en', $default)->orWhere('name_bn', $default))->get());
         }
 
         $organizations = Organization::query()->orderBy('name_en')->get();
-        $areas = GeographicArea::query()->with('parent')->orderBy('name_en')->get();
         $organizationIds = $this->selectedIds('organization_ids', $user->assignedOrganizations->modelKeys());
-        $areaIds = [];
-        foreach (UserAccess::GEOGRAPHY_FIELDS as $field => $type) {
-            $areaIds = array_merge($areaIds, $this->selectedIds($field, $user->assignedAreas->where('type', $type)->modelKeys()));
-        }
-        $unitIds = $this->selectedIds('unit_ids', $user->assignedUnits->modelKeys());
-        $units = $this->unitOptions($organizationIds, $areaIds, $unitIds);
+        $committeeIds = $this->selectedIds('committee_ids', $user->assignedCommittees->modelKeys());
         $accessGroups = [
             'organizations' => ['label' => 'Organizations', 'field' => 'organization_ids', 'items' => $organizations, 'selected' => $organizationIds],
         ];
-        foreach (UserAccess::GEOGRAPHY_FIELDS as $field => $type) {
-            $group = array_search($field, UserAccess::ASSIGNMENT_FIELDS, true);
-            $accessGroups[$group] = ['label' => ucfirst($type).' access', 'field' => $field, 'items' => $areas->where('type', $type), 'selected' => $this->selectedIds($field, $user->assignedAreas->where('type', $type)->modelKeys())];
+        $committees = Committee::query()->with('organization')->ordered()->get()->groupBy('committee_level_id');
+        $areas = new CommitteeAreas;
+        $committeeAreas = $committees->flatten()->mapWithKeys(fn (Committee $committee): array => [$committee->id => $areas->chain($committee)])->all();
+        foreach (CommitteeLevel::query()->with('heads')->ordered()->get() as $level) {
+            $items = $committees->get($level->id, collect());
+            $accessGroups['level_'.$level->id] = ['label' => $level->localizedName(), 'field' => 'committee_ids', 'items' => $items, 'selected' => array_values(array_intersect($committeeIds, $items->pluck('id')->all())),
+                'level' => $level->id, 'top' => $level->heads->isEmpty(), 'subordinates' => array_values(array_diff($level->selfAndSubordinateIds(), [$level->id]))];
         }
-        $accessGroups['units'] = ['label' => 'Units', 'field' => 'unit_ids', 'items' => $units, 'selected' => $unitIds];
 
         return [
             'user' => $user,
             'roles' => $roles,
             'accessGroups' => $accessGroups,
+            'committeeAreas' => $committeeAreas,
             'canAssign' => $actor->can('users.assign-roles') && (! $actor->is($user) || $actor->hasRole('superadmin')),
         ];
     }
@@ -174,7 +175,7 @@ class UserController extends Controller
         $newPhoto = $request->hasFile('photo') ? UploadHelper::upload($request->file('photo'), 'users/photos') : null;
         try {
             DB::transaction(function () use ($request, $user, $newPhoto): void {
-                $data = $request->safe()->except(['photo', 'remove_photo', 'roles', 'permissions', 'organization_ids', 'division_ids', 'district_ids', 'upazila_ids', 'metropolitan_ids', 'unit_ids', 'access_scope', 'selection_modes']);
+                $data = $request->safe()->except(['photo', 'remove_photo', 'roles', 'permissions', 'organization_ids', 'division_ids', 'district_ids', 'upazila_ids', 'metropolitan_ids', 'unit_ids', 'committee_ids', 'access_scope', 'selection_modes']);
                 if (empty($data['password'])) {
                     unset($data['password']);
                 }
@@ -195,8 +196,14 @@ class UserController extends Controller
                     foreach (UserAccess::GEOGRAPHY_FIELDS as $field => $type) {
                         $areaIds = array_merge($areaIds, $request->validated($field, []));
                     }
-                    $user->assignedAreas()->sync($all ? [] : $areaIds);
-                    $user->assignedUnits()->sync($all ? [] : $request->validated('unit_ids', []));
+                    // The form no longer sends geography or units, so keep what is already stored
+                    if ($all || $request->hasAny(array_keys(UserAccess::GEOGRAPHY_FIELDS))) {
+                        $user->assignedAreas()->sync($all ? [] : $areaIds);
+                    }
+                    if ($all || $request->has('unit_ids')) {
+                        $user->assignedUnits()->sync($all ? [] : $request->validated('unit_ids', []));
+                    }
+                    $user->assignedCommittees()->sync($all ? [] : $request->validated('committee_ids', []));
                     $user->access_scope = $all ? 'all' : 'selected';
                     $user->organization = Str::limit($all ? 'All organizations' : $user->assignedOrganizations()->pluck('acronym')->join(', '), 145, '');
                     $user->unit_name = Str::limit($all ? 'All units' : $user->assignedUnits()->pluck('name_en')->join(', '), 145, '');

@@ -36,6 +36,25 @@
                     </div>
                     <div class="cm-panel-body">
                         <div class="cm-form-grid">
+                            <div class="cm-field">
+                                <label for="cm-app-organization">সংগঠন</label>
+                                <select id="cm-app-organization" class="js-select2">
+                                    <option value="all" selected>সকল সংগঠন</option>
+                                    @foreach ($committees->pluck('organization')->filter()->unique('id')->sortBy('name_bn') as $organization)
+                                        <option value="{{ $organization->id }}">{{ $organization->name_bn ?: $organization->name_en }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="cm-field">
+                                <label for="cm-app-level">সাংগঠনিক স্তর</label>
+                                <select id="cm-app-level" class="js-select2">
+                                    <option value="all" selected>সকল স্তর</option>
+                                    @foreach ($committees->pluck('committeeLevel')->filter()->unique('id')->sortBy('sort_order') as $level)
+                                        <option value="{{ $level->id }}">{{ $level->localizedName() }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
                             <div class="cm-field span-2">
                                 <label for="cm-app-committee">কমিটি নির্বাচন করুন <em>*</em></label>
                                 <select id="cm-app-committee" name="committee_id" class="js-select2" required>
@@ -43,6 +62,8 @@
                                     @foreach ($committees as $committee)
                                         @php($charge = (float) ($committee->committeeLevel?->membership_charge ?? 0))
                                         <option value="{{ $committee->id }}"
+                                            data-organization-id="{{ $committee->organization_id }}"
+                                            data-level-id="{{ $committee->committee_level_id }}"
                                             data-level-name="{{ $committee->committeeLevel?->localizedName() ?? 'নির্ধারিত নয়' }}"
                                             data-unit-charge="{{ number_format($charge, 2, '.', '') }}"
                                             @selected((string) old('committee_id', $selectedCommitteeId) === (string) $committee->id)>
@@ -207,4 +228,34 @@
 
 @push('scripts')
     <script src="{{ asset('assets/admin/committees.js') }}"></script>
+    <script>
+        jQuery(function ($) {
+            const $organization = $('#cm-app-organization');
+            const $level = $('#cm-app-level');
+            const $committee = $('#cm-app-committee');
+            const $all = $committee.find('option[value!=""]').clone();
+            const $placeholder = $committee.find('option[value=""]').clone();
+
+            function loadCommittees(selectedId) {
+                const organizationId = $organization.val();
+                const levelId = $level.val();
+                const $matches = $all.filter(function () {
+                    return (organizationId === 'all' || String($(this).data('organization-id')) === organizationId)
+                        && (levelId === 'all' || String($(this).data('level-id')) === levelId);
+                });
+                const text = $matches.length ? 'কমিটি নির্বাচন করুন' : 'কোনো কমিটি পাওয়া যায়নি';
+
+                $committee.empty()
+                    .append($placeholder.clone().text(text))
+                    .append($matches.clone().prop('selected', false))
+                    .val(selectedId || '')
+                    .trigger('change');
+            }
+
+            // Keeps the committee after a validation error or ?committee_id=
+            loadCommittees($committee.val());
+
+            $organization.add($level).on('change', () => loadCommittees());
+        });
+    </script>
 @endpush

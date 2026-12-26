@@ -119,16 +119,18 @@
         <section class="cm-panel">
             <div class="cm-panel-header">
                 <h2><i class="fa-solid fa-users"></i> কমিটিতে যুক্ত সদস্যবৃন্দ ({{ system_number($items->total()) }} জন)</h2>
-                @can('committees.edit')
-                    <div class="cm-panel-tools">
+                <div class="cm-panel-tools">
+                    @can('committee-applications.view')
                         <a href="{{ route('admin.committees.member-applications.index') }}" class="cm-btn cm-btn-sm cm-btn-light">
                             <i class="fa-solid fa-file-signature"></i> সদস্য আবেদন তালিকা
                         </a>
+                    @endcan
+                    @can('committee-applications.create')
                         <a href="{{ route('admin.committees.member-applications.create', ['committee_id' => $filters['committee_id']]) }}" class="cm-btn cm-btn-sm cm-btn-green">
                             <i class="fa-solid fa-user-plus"></i> নতুন সদস্য যোগ করুন (আবেদন)
                         </a>
-                    </div>
-                @endcan
+                    @endcan
+                </div>
             </div>
 
             <div class="cm-table-wrap">
@@ -170,7 +172,7 @@
                                 </td>
                                 <td>
                                     @if ($member->committee)
-                                        <a href="{{ route('admin.committees.show', $member->committee) }}" class="fw-semibold text-decoration-none text-primary">
+                                        <a @can('committees.view') href="{{ route('admin.committees.show', $member->committee) }}" @endcan class="fw-semibold text-decoration-none text-primary">
                                             {{ $member->committee->name_bn }}
                                         </a>
                                     @else

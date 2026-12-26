@@ -37,12 +37,11 @@
 </div></section><section class="panel create-panel"><h2>{{ ui('Profile photo') }}</h2><div class="user-photo-preview">@if($user->photo_path)<img src="{{ asset($user->photo_path) }}" alt="{{ ui('Profile photo') }}" id="photoPreview">@else<img alt="{{ ui('Profile photo') }}" id="photoPreview" hidden>@endif</div><input type="file" name="photo" id="photo" accept="image/jpeg,image/png,image/webp"><small>{{ ui('Maximum photo size: :size MB', ['size'=>system_number(2)]) }}</small>@if($user->photo_path)<label class="user-access-check"><input type="checkbox" name="remove_photo" value="1">{{ ui('Remove photo') }}</label>@endif</section></div>
 </div></fieldset>
 <fieldset class="user-form-section" id="user-access"><legend class="visually-hidden">{{ ui('Organization & Unit') }}</legend>
-<section class="panel create-panel"><h2><i class="fa-solid fa-sitemap"></i> {{ ui('Organization, geography and unit access') }}</h2>
-<p>{{ ui('Each group grants access independently to its exact selections. Child areas and units must be selected separately.') }}</p>
+<section class="panel create-panel"><h2><i class="fa-solid fa-sitemap"></i> সংগঠন ও কমিটির প্রবেশাধিকার</h2>
+<p>ব্যবহারকারী শুধু নির্বাচিত কমিটির সদস্য আবেদন করতে পারবেন।</p>
 @if($canAssign)
-<div class="user-access-options"><label><input type="radio" name="access_scope" value="all" @checked($accessScope==='all')> {{ ui('All organizations, areas and units') }}</label><label><input type="radio" name="access_scope" value="selected" @checked($accessScope==='selected')> {{ ui('Selected access') }}</label></div>
-<p class="user-access-hint">{{ ui('Geographic groups are independent. Only units are filtered by the selected organizations and geography. Select all chooses the currently shown options.') }}</p>
-<p class="user-access-hint">{{ ui('An empty group grants no access to that group. Choose single or multiple selection separately for each group.') }}</p>
+<div class="user-access-options"><label><input type="radio" name="access_scope" value="all" @checked($accessScope==='all')> সকল সংগঠন ও কমিটি</label><label><input type="radio" name="access_scope" value="selected" @checked($accessScope==='selected')> {{ ui('Selected access') }}</label></div>
+<p class="user-access-hint">সংগঠন নির্বাচন করলে শুধু সেই সংগঠনের কমিটি দেখাবে। কোনো কমিটি নির্বাচন করলে তার সংগঠন ও অধীনস্থ কমিটিগুলো নিজে থেকেই নির্বাচিত হবে। “সব নির্বাচন” দিলে ওই স্তরের দেখানো সব কমিটি নির্বাচিত হবে।</p>
 <div class="user-access-grid" id="scopeAssignments">
 @foreach($accessGroups as $group=>$configuration)
 @php
@@ -50,12 +49,20 @@
     $items = $configuration['items'];
     $selectedIds = $selectionIds[$group];
 @endphp
-<section class="user-access-picker" data-picker="{{ $group }}" data-field="{{ $field }}"><h3>{{ ui($configuration['label']) }} <span data-selection-count>0</span></h3>
-<label class="user-picker-mode">{{ ui('Selection mode') }}<select name="selection_modes[{{ $group }}]" data-selection-mode><option value="single" @selected(old('selection_modes.'.$group,count($selectedIds)>1?'multiple':'single')==='single')>{{ ui('Single selection') }}</option><option value="multiple" @selected(old('selection_modes.'.$group,count($selectedIds)>1?'multiple':'single')==='multiple')>{{ ui('Multiple selections') }}</option></select></label>
+<section class="user-access-picker" data-picker="{{ $group }}" data-field="{{ $field }}" @isset($configuration['level']) data-level-id="{{ $configuration['level'] }}" data-top="{{ $configuration['top'] ? 1 : 0 }}" data-subordinates="{{ implode(',', $configuration['subordinates']) }}" @endisset><h3>{{ $group==='organizations' ? ui($configuration['label']) : $configuration['label'].' কমিটি' }} <span data-selection-count>0</span></h3>
 <label class="user-picker-select-all"><input type="checkbox" data-select-all> {{ ui('Select all') }}</label>
 <input type="search" data-picker-search placeholder="{{ ui('Search name or code') }}" aria-label="{{ ui('Search').' '.ui($configuration['label']) }}">
-@if($group==='units')<button type="button" class="users-button user-load-units" data-load-units>{{ ui('Load units') }}</button>@endif
-<div class="user-access-list" data-options>@include('admin.users.options',['emptyMessage'=>$group==='units'?'Select organizations and areas first':'No records found'])</div></section>
+<div class="user-access-list" data-options>
+@if($group==='organizations')
+@include('admin.users.options', ['emptyMessage' => 'No records found'])
+@else
+@forelse($items as $committee)
+<label class="user-access-item" data-item data-organization-id="{{ $committee->organization_id }}" data-area="{{ $committeeAreas[$committee->id][0] ?? '' }}" data-areas="{{ implode(' ', $committeeAreas[$committee->id] ?? []) }}"><input type="checkbox" name="committee_ids[]" value="{{ $committee->id }}" @checked(in_array($committee->id, $selectedIds, true))><span><b>{{ $committee->displayNameWithOrganization() }}</b></span></label>
+@empty
+<p class="user-picker-empty">কোনো কমিটি নেই</p>
+@endforelse
+@endif
+</div></section>
 @endforeach
 </div>
 @else<p>{{ ui('You do not have permission to change roles or access assignments') }}</p>@endif

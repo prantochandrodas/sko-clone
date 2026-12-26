@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CommitteeLevel extends Model
@@ -38,6 +39,33 @@ class CommitteeLevel extends Model
     public function committees(): HasMany
     {
         return $this->hasMany(Committee::class);
+    }
+
+    /** Levels this level reports to. */
+    public function heads(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'committee_level_heads', 'committee_level_id', 'head_level_id');
+    }
+
+    /** This level and every level below it: none of them can be its head.
+     * @return list<int>
+     */
+    public function selfAndSubordinateIds(): array
+    {
+        if (! $this->exists) {
+            return [];
+        }
+        $links = $this->heads()->newPivotStatement()->get();
+        $ids = [$this->id];
+        for ($i = 0; $i < count($ids); $i++) {
+            foreach ($links->where('head_level_id', $ids[$i]) as $link) {
+                if (! in_array((int) $link->committee_level_id, $ids, true)) {
+                    $ids[] = (int) $link->committee_level_id;
+                }
+            }
+        }
+
+        return $ids;
     }
 
     public function scopeOrdered(Builder $query): Builder

@@ -1,9 +1,11 @@
 @php($activeTab = $activeTab ?? 'list')
 <div class="cm-tabs-strip">
-    <a class="cm-tab-btn {{ $activeTab === 'list' ? 'active' : '' }}" href="{{ route('admin.committees.index') }}">
-        <i class="fa-solid fa-list-ul"></i>
-        <span>কমিটির তালিকা<small>(Committee List)</small></span>
-    </a>
+    @can('committees.view')
+        <a class="cm-tab-btn {{ $activeTab === 'list' ? 'active' : '' }}" href="{{ route('admin.committees.index') }}">
+            <i class="fa-solid fa-list-ul"></i>
+            <span>কমিটির তালিকা<small>(Committee List)</small></span>
+        </a>
+    @endcan
     @can('committees.create')
         <a class="cm-tab-btn {{ $activeTab === 'create' ? 'active' : '' }}" href="{{ route('admin.committees.create') }}">
             <i class="fa-solid fa-circle-plus"></i>
@@ -16,13 +18,13 @@
             <span>কমিটির অনুমোদন<small>(Approval)</small></span>
         </a>
     @endcan
-    @can('committees.view')
+    @can('committee-members.view')
         <a class="cm-tab-btn {{ $activeTab === 'members' ? 'active' : '' }}" href="{{ route('admin.committees.members.index') }}">
             <i class="fa-solid fa-users"></i>
             <span>সদস্য তালিকা<small>(All Members)</small></span>
         </a>
     @endcan
-    @can('committees.view')
+    @can('committee-applications.view')
         <a class="cm-tab-btn {{ $activeTab === 'member-applications' ? 'active' : '' }}" href="{{ route('admin.committees.member-applications.index') }}">
             <i class="fa-solid fa-file-signature"></i>
             <span>সদস্য আবেদন<small>(Applications)</small></span>

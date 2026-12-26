@@ -296,22 +296,25 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
         ->middleware('can:committees.approve')
         ->name('committees.approval.decide');
     Route::get('committees/member-applications', [CommitteeMemberApplicationController::class, 'index'])
-        ->middleware('can:committees.view')
+        ->middleware('can:committee-applications.view')
         ->name('committees.member-applications.index');
     Route::get('committees/member-applications/create', [CommitteeMemberApplicationController::class, 'create'])
-        ->middleware('can:committees.edit')
+        ->middleware('can:committee-applications.create')
         ->name('committees.member-applications.create');
     Route::post('committees/member-applications', [CommitteeMemberApplicationController::class, 'store'])
-        ->middleware('can:committees.edit')
+        ->middleware('can:committee-applications.create')
         ->name('committees.member-applications.store');
     Route::get('committees/member-applications/{application}', [CommitteeMemberApplicationController::class, 'show'])
-        ->middleware('can:committees.view')
+        ->middleware('can:committee-applications.view')
         ->name('committees.member-applications.show');
+    Route::get('committees/member-applications/{application}/document', [CommitteeMemberApplicationController::class, 'document'])
+        ->middleware('can:committee-applications.view')
+        ->name('committees.member-applications.document');
     Route::post('committees/member-applications/{application}/decide', [CommitteeMemberApplicationController::class, 'decide'])
-        ->middleware('can:committees.approve')
+        ->middleware('can:committee-applications.approve')
         ->name('committees.member-applications.decide');
     Route::get('committees/members', [CommitteeController::class, 'membersIndex'])
-        ->middleware('can:committees.view')
+        ->middleware('can:committee-members.view')
         ->name('committees.members.index');
     Route::post('committees/members', [CommitteeController::class, 'storeAnyMember'])
         ->middleware('can:committees.edit')
@@ -333,7 +336,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
         ->middleware('can:committees.view')
         ->name('committees.pdf');
     Route::get('committees/member-search', [CommitteeController::class, 'memberSearch'])
-        ->middleware('can:committees.view')
         ->name('committees.member-search');
     Route::resource('committees', CommitteeController::class)
         ->middlewareFor(['index', 'show'], 'can:committees.view')

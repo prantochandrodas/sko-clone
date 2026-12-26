@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CommitteeMemberApplication extends Model
 {
+    public function approvals(): HasMany
+    {
+        return $this->hasMany(CommitteeApplicationApproval::class, 'application_id')->oldest()->orderBy('id');
+    }
+
     public const array PAYMENT_STATUSES = [
         'unpaid' => ['bn' => 'অপরিশোধিত', 'en' => 'Unpaid', 'badge' => 'approval-pending'],
         'paid' => ['bn' => 'পরিশোধিত', 'en' => 'Paid', 'badge' => 'approval-approved'],

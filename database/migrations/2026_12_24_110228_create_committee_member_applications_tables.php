@@ -32,7 +32,11 @@ return new class extends Migration
             $table->id();
             $table->foreignId('application_id')->constrained('committee_member_applications')->cascadeOnDelete();
             $table->foreignId('member_id')->constrained('members')->cascadeOnDelete();
-            $table->foreignId('committee_designation_id')->nullable()->constrained('committee_designations')->nullOnDelete();
+            // $table->foreignId('committee_designation_id')->nullable()->constrained('committee_designations')->nullOnDelete();
+            $table->foreignId('committee_designation_id')
+                ->nullable()
+                ->constrained('committee_designations', indexName: 'cm_app_items_designation_fk')
+                ->nullOnDelete();
             $table->boolean('is_executive')->default(true);
             $table->boolean('is_top_leader')->default(false);
             $table->timestamps();

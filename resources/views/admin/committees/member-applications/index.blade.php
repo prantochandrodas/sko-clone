@@ -49,7 +49,7 @@
                 <i class="fa-solid fa-bangladeshi-taka-sign"></i>
                 <div>
                     <h3>বকেয়া চার্জ</h3>
-                    <strong>{{ system_number(number_format($stats['unpaid_amount'], 0)) }} ৳</strong>
+                    <strong>{{ system_number((float) $stats['unpaid_amount']) }} ৳</strong>
                 </div>
             </a>
         </div>
@@ -116,7 +116,7 @@
         <section class="cm-panel">
             <div class="cm-panel-header">
                 <h2><i class="fa-solid fa-list-check"></i> আবেদন তালিকা ({{ system_number($items->total()) }} টি)</h2>
-                @can('committees.edit')
+                @can('committee-applications.create')
                     <div class="cm-panel-tools">
                         <a href="{{ route('admin.committees.member-applications.create') }}" class="cm-btn cm-btn-sm cm-btn-green">
                             <i class="fa-solid fa-plus"></i> নতুন সদস্য আবেদন
@@ -164,14 +164,27 @@
                                     @endif
                                 </td>
                                 <td class="text-nowrap fw-semibold">{{ system_number($app->member_count) }} জন</td>
-                                <td class="text-nowrap">{{ system_number(number_format((float) $app->unit_charge, 2)) }} ৳</td>
-                                <td class="text-nowrap fw-bold text-primary">{{ system_number(number_format((float) $app->total_charge, 2)) }} ৳</td>
+                                <td class="text-nowrap">{{ system_number((float) $app->unit_charge, 2) }} ৳</td>
+                                <td class="text-nowrap fw-bold text-primary">{{ system_number((float) $app->total_charge, 2) }} ৳</td>
                                 <td><span class="cm-pill {{ $app->paymentBadgeClass() }}">{{ $app->paymentLabel() }}</span></td>
-                                <td><span class="cm-pill {{ $app->approvalBadgeClass() }}">{{ $app->approvalLabel() }}</span></td>
                                 <td>
-                                    <a href="{{ route('admin.committees.member-applications.show', $app) }}" class="cm-btn cm-btn-sm cm-btn-light">
-                                        <i class="fa-solid fa-eye"></i> বিস্তারিত
-                                    </a>
+                                    <span class="cm-pill {{ $app->approvalBadgeClass() }}">{{ $app->approvalLabel() }}</span>
+                                    @if ($app->approval_status === 'pending' && $app->approvals->isNotEmpty())
+                                        <small class="d-block text-muted">{{ $app->approvals->last()->level?->localizedName() }} অনুমোদিত</small>
+                                    @endif
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <button type="button" class="cm-btn cm-btn-sm cm-btn-light js-view-document"
+                                            data-url="{{ route('admin.committees.member-applications.document', $app) }}"
+                                            data-filename="{{ $app->application_no ?: 'application-'.$app->id }}"
+                                            title="কমিটি তালিকা দেখুন" aria-label="কমিটি তালিকা দেখুন">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </button>
+                                        <a href="{{ route('admin.committees.member-applications.show', $app) }}" class="cm-btn cm-btn-sm cm-btn-green text-nowrap">
+                                            <i class="fa-solid fa-arrow-up-right-from-square"></i> বিস্তারিত
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -188,8 +201,27 @@
             </div>
         </section>
     </div>
+
+    <div class="modal fade cm-modal" id="documentModal" tabindex="-1" aria-labelledby="documentModalTitle" aria-hidden="true" data-no-translate>
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="documentModalTitle">কমিটি তালিকা</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
+                </div>
+                <div class="modal-body" id="documentBody" style="overflow:auto;background:#e9ecef"></div>
+                <div class="modal-footer">
+                    <button type="button" class="cm-btn cm-btn-sm cm-btn-light" id="documentPrint" disabled><i class="fa-solid fa-print"></i> প্রিন্ট</button>
+                    <button type="button" class="cm-btn cm-btn-sm cm-btn-green" id="documentPdf" disabled><i class="fa-solid fa-file-pdf"></i> PDF ডাউনলোড</button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
     <script src="{{ asset('assets/admin/committees.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+    <script src="{{ asset('assets/admin/application-document.js') }}"></script>
 @endpush

@@ -204,7 +204,7 @@
         @endif
 
         @if (system_feature_enabled('committee'))
-            @canany(['committees.view', 'committees.create', 'committee-types.view', 'committee-levels.view', 'committee-designations.view'])
+            @canany(['committee-members.view', 'committee-applications.view', 'committees.view', 'committees.create', 'committee-types.view', 'committee-levels.view', 'committee-designations.view'])
                 @php($committeeRoutes = ['admin.committee-types.*', 'admin.committee-levels.*', 'admin.committee-designations.*', 'admin.committees.*'])
                 <button class="side-link has-sub {{ request()->routeIs($committeeRoutes) ? 'expanded selected' : '' }}"
                     data-target="committee" aria-controls="committee"
@@ -227,12 +227,12 @@
                             href="{{ route('admin.committees.approvals') }}"
                             @if (request()->routeIs('admin.committees.approvals')) aria-current="page" @endif>কমিটির অনুমোদন</a>
                     @endcan
-                    @can('committees.view')
+                    @can('committee-members.view')
                         <a class="{{ request()->routeIs('admin.committees.members.index') ? 'active' : '' }}"
                             href="{{ route('admin.committees.members.index') }}"
                             @if (request()->routeIs('admin.committees.members.index')) aria-current="page" @endif>কমিটির সদস্য তালিকা</a>
                     @endcan
-                    @can('committees.view')
+                    @can('committee-applications.view')
                         <a class="{{ request()->routeIs('admin.committees.member-applications.*') ? 'active' : '' }}"
                             href="{{ route('admin.committees.member-applications.index') }}"
                             @if (request()->routeIs('admin.committees.member-applications.*')) aria-current="page" @endif>সদস্য আবেদন তালিকা</a>

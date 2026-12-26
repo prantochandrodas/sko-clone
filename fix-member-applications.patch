@@ -1,0 +1,40 @@
+diff --git a/resources/views/admin/committees/member-applications/index.blade.php b/resources/views/admin/committees/member-applications/index.blade.php
+index 0f9c50f..bb52cdb 100644
+--- a/resources/views/admin/committees/member-applications/index.blade.php
++++ b/resources/views/admin/committees/member-applications/index.blade.php
+@@ -49,7 +49,7 @@
+                 <i class="fa-solid fa-bangladeshi-taka-sign"></i>
+                 <div>
+                     <h3>বকেয়া চার্জ</h3>
+-                    <strong>{{ system_number(number_format($stats['unpaid_amount'], 0)) }} ৳</strong>
++                    <strong>{{ system_number((float) $stats['unpaid_amount']) }} ৳</strong>
+                 </div>
+             </a>
+         </div>
+@@ -164,8 +164,8 @@
+                                     @endif
+                                 </td>
+                                 <td class="text-nowrap fw-semibold">{{ system_number($app->member_count) }} জন</td>
+-                                <td class="text-nowrap">{{ system_number(number_format((float) $app->unit_charge, 2)) }} ৳</td>
+-                                <td class="text-nowrap fw-bold text-primary">{{ system_number(number_format((float) $app->total_charge, 2)) }} ৳</td>
++                                <td class="text-nowrap">{{ system_number((float) $app->unit_charge, 2) }} ৳</td>
++                                <td class="text-nowrap fw-bold text-primary">{{ system_number((float) $app->total_charge, 2) }} ৳</td>
+                                 <td><span class="cm-pill {{ $app->paymentBadgeClass() }}">{{ $app->paymentLabel() }}</span></td>
+                                 <td><span class="cm-pill {{ $app->approvalBadgeClass() }}">{{ $app->approvalLabel() }}</span></td>
+                                 <td>
+diff --git a/resources/views/admin/committees/member-applications/show.blade.php b/resources/views/admin/committees/member-applications/show.blade.php
+index ea705dd..03b6ed0 100644
+--- a/resources/views/admin/committees/member-applications/show.blade.php
++++ b/resources/views/admin/committees/member-applications/show.blade.php
+@@ -70,9 +70,9 @@
+                 </div>
+                 <div class="cm-panel-body">
+                     <dl class="cm-kv-list mb-3">
+-                        <dt>প্রতি সদস্য চার্জ</dt><dd>{{ system_number(number_format((float) $application->unit_charge, 2)) }} ৳</dd>
++                        <dt>প্রতি সদস্য চার্জ</dt><dd>{{ system_number((float) $application->unit_charge, 2) }} ৳</dd>
+                         <dt>মোট সদস্য</dt><dd>{{ system_number($application->member_count) }} জন</dd>
+-                        <dt>মোট প্রদেয়</dt><dd class="fw-bold text-primary fs-5">{{ system_number(number_format((float) $application->total_charge, 2)) }} ৳</dd>
++                        <dt>মোট প্রদেয়</dt><dd class="fw-bold text-primary fs-5">{{ system_number((float) $application->total_charge, 2) }} ৳</dd>
+                         <dt>পেমেন্ট অবস্থা</dt><dd><span class="cm-pill {{ $application->paymentBadgeClass() }}">{{ $application->paymentLabel() }}</span></dd>
+                         <dt>অনুমোদন অবস্থা</dt><dd><span class="cm-pill {{ $application->approvalBadgeClass() }}">{{ $application->approvalLabel() }}</span></dd>
+                     </dl>
