@@ -1,0 +1,772 @@
+From 874b763b80bbc6b01263f475dc18b209ec4b766a Mon Sep 17 00:00:00 2001
+From: Claude <claude@example.com>
+Date: Sat, 26 Dec 2026 11:23:52 +0000
+Subject: [PATCH] Make /admin/membership-status dynamic: real status from
+ expiry date and member status, renew/suspend/reactivate/cancel, status change
+ log
+
+---
+ .../Controllers/Admin/MemberController.php    | 267 ++++++++++++++++++
+ app/Models/MembershipApplication.php          |  45 +++
+ resources/lang/keywords.json                  |  70 ++++-
+ .../members/membership-status-log.blade.php   |  38 +++
+ .../members/membership-status-panel.blade.php |  88 ++++++
+ .../members/membership-status-table.blade.php | 107 +++++++
+ .../admin/members/membership-status.blade.php |  42 +++
+ .../membership-status.blade.php               |   5 -
+ routes/web.php                                |   4 +-
+ 9 files changed, 659 insertions(+), 7 deletions(-)
+ create mode 100644 resources/views/admin/members/membership-status-log.blade.php
+ create mode 100644 resources/views/admin/members/membership-status-panel.blade.php
+ create mode 100644 resources/views/admin/members/membership-status-table.blade.php
+ create mode 100644 resources/views/admin/members/membership-status.blade.php
+ delete mode 100644 resources/views/admin/membership-design/membership-status.blade.php
+
+diff --git a/app/Http/Controllers/Admin/MemberController.php b/app/Http/Controllers/Admin/MemberController.php
+index 17a3ebd..48bc7ca 100644
+--- a/app/Http/Controllers/Admin/MemberController.php
++++ b/app/Http/Controllers/Admin/MemberController.php
+@@ -362,6 +362,273 @@ private function exportMembershipsCsv(Collection $memberships): StreamedResponse
+         }, 'memberships.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+     }
+ 
++    /**
++     * Membership Status & Expiry Management: /admin/membership-status
++     *
++     * Lists approved memberships (and memberships of suspended / canceled members) with a status that is
++     * worked out from the expiry date and the member status. See MembershipApplication::membershipStatus().
++     *
++     * ?tab=expired|renewal|suspended|canceled  -> only that status
++     * ?tab=history                             -> status change log (taken from review_history)
++     * ?selected=ID                             -> the membership shown in the right-hand panel
++     */
++    public function membershipStatus(Request $request): View|StreamedResponse
++    {
++        $filters = $this->membershipStatusFilters($request);
++        $tab = $filters['tab'] ?? 'overview';
++
++        // "Status change log" tab
++        if ($tab === 'history') {
++            return view('admin.members.membership-status', $this->membershipStatusPageData($filters, $tab) + [
++                'log' => $this->membershipStatusLog($filters),
++                'rows' => null,
++                'selected' => null,
++            ]);
++        }
++
++        $query = $this->membershipStatusQuery($filters, $tab)
++            ->with(['member', 'organization'])
++            ->orderByRaw('expires_at IS NULL, expires_at ASC')
++            ->orderByDesc('id');
++
++        // "Export CSV" button
++        if (($filters['format'] ?? null) === 'csv') {
++            return $this->exportMembershipStatusCsv($query->get());
++        }
++
++        $rows = $query->paginate(pagination_per_page())->withQueryString();
++
++        // The membership in the right-hand panel: ?selected=ID, otherwise the first row of the page
++        $selected = null;
++        if (! empty($filters['selected'])) {
++            $selected = $this->membershipStatusPopulation()->with(['member', 'organization'])->find($filters['selected']);
++        }
++        $selected ??= $rows->first();
++
++        return view('admin.members.membership-status', $this->membershipStatusPageData($filters, $tab) + [
++            'rows' => $rows,
++            'selected' => $selected,
++            'log' => null,
++        ]);
++    }
++
++    /** Renew / Suspend / Reactivate / Cancel buttons in the right-hand panel. */
++    public function updateMembershipStatus(Request $request, int $membership): RedirectResponse
++    {
++        $data = $request->validate([
++            'action' => ['required', Rule::in(['renew', 'suspend', 'reactivate', 'cancel'])],
++            'remarks' => ['nullable', 'string', 'max:500'],
++        ]);
++        $action = $data['action'];
++        $user = $request->user();
++
++        // Renewing changes the membership dates (same right as approving). The others change the member status.
++        abort_unless($user->can($action === 'renew' ? 'membership-applications.decide' : 'persons.edit'), 403);
++
++        $record = $this->membershipBase()->with('member')->findOrFail($membership);
++        $member = $record->member;
++        $before = $record->membershipStatus() ?? $record->application_status;
++
++        if ($action === 'renew') {
++            if ($record->application_status !== 'approved') {
++                return back()->withErrors(['status' => ui('Only approved memberships can be renewed')]);
++            }
++            if ($record->member_type === 'life') {
++                return back()->withErrors(['status' => ui('Lifetime memberships do not need renewal')]);
++            }
++            if ($member->status === 'cancelled') {
++                return back()->withErrors(['status' => ui('A canceled membership cannot be renewed')]);
++            }
++        }
++        if ($action === 'suspend' && in_array($member->status, ['suspended', 'cancelled'], true)) {
++            return back()->withErrors(['status' => ui('This member is already suspended or canceled')]);
++        }
++        if ($action === 'reactivate' && ! in_array($member->status, ['suspended', 'cancelled'], true)) {
++            return back()->withErrors(['status' => ui('Only suspended or canceled members can be reactivated')]);
++        }
++        if ($action === 'cancel' && $member->status === 'cancelled') {
++            return back()->withErrors(['status' => ui('This membership is already canceled')]);
++        }
++
++        DB::transaction(function () use ($record, $member, $action, $data, $user, $before): void {
++            if ($action === 'renew') {
++                // Count from the old expiry date if it is still in the future, otherwise from today
++                $from = $record->expires_at && $record->expires_at->gt(today()) ? $record->expires_at->copy() : today();
++                $record->starts_at ??= today();
++                $record->expires_at = $from->addYears(MembershipApplication::RENEWAL_YEARS);
++            } else {
++                $member->update(['status' => ['suspend' => 'suspended', 'reactivate' => 'active', 'cancel' => 'cancelled'][$action]]);
++            }
++
++            // The status change log is kept in review_history, next to the approval steps
++            $history = $record->review_history ?? [];
++            $history[] = [
++                'from' => $before,
++                'status' => ['renew' => 'renewed', 'suspend' => 'suspended', 'reactivate' => 'reactivated', 'cancel' => 'canceled'][$action],
++                'reviewer_id' => $user->id,
++                'reviewer' => $user->name,
++                'remarks' => $data['remarks'] ?? null,
++                'at' => now()->toIso8601String(),
++            ];
++            $record->review_history = $history;
++            $record->save();
++        });
++
++        $message = [
++            'renew' => 'Membership renewed',
++            'suspend' => 'Member suspended',
++            'reactivate' => 'Member reactivated',
++            'cancel' => 'Membership canceled',
++        ][$action];
++
++        return back()->with('success', ui($message));
++    }
++
++    private function membershipStatusFilters(Request $request): array
++    {
++        return $request->validate([
++            'search' => ['nullable', 'string', 'max:100'],
++            'organization_id' => ['nullable', 'integer'],
++            'member_type' => ['nullable', 'string', 'max:20'],
++            'status' => ['nullable', Rule::in(['active', 'expired', 'renewal', 'suspended', 'canceled'])],
++            'tab' => ['nullable', Rule::in(['expired', 'renewal', 'suspended', 'canceled', 'history'])],
++            'selected' => ['nullable', 'integer'],
++            'format' => ['nullable', Rule::in(['csv'])],
++        ]);
++    }
++
++    /** Everything the page needs besides the rows: cards, dropdown options, tab. */
++    private function membershipStatusPageData(array $filters, string $tab): array
++    {
++        $counts = ['total' => $this->membershipStatusPopulation()->count()];
++        foreach (['active', 'expired', 'renewal', 'suspended', 'canceled'] as $status) {
++            $counts[$status] = $this->applyMembershipStatus($this->membershipStatusPopulation(), $status)->count();
++        }
++
++        return [
++            'tab' => $tab,
++            'counts' => $counts,
++            'organizations' => Organization::query()->orderBy('name_en')->get(),
++            'membershipTypes' => app(MembershipTypes::class)->all(),
++            'statuses' => ['active', 'expired', 'renewal', 'suspended', 'canceled'],
++            // used by the page frame (navigation.blade.php)
++            'screens' => self::SCREENS,
++        ];
++    }
++
++    /** Memberships that have a status: approved ones, plus the memberships of suspended / canceled members. */
++    private function membershipStatusPopulation(): Builder
++    {
++        return $this->membershipBase()->where(function (Builder $query): void {
++            $query->where('application_status', 'approved')
++                ->orWhereIn('member_id', $this->membersWithStatus(['suspended', 'cancelled']));
++        });
++    }
++
++    /** ids of members with one of the given statuses (as a sub query). */
++    private function membersWithStatus(array|string $statuses): Builder
++    {
++        return Member::query()->whereIn('status', (array) $statuses)->select('id');
++    }
++
++    /** Same rules as MembershipApplication::membershipStatus(), written as a database query. */
++    private function applyMembershipStatus(Builder $query, string $status): Builder
++    {
++        $today = now()->toDateString();
++        $soon = now()->addDays(MembershipApplication::RENEWAL_DAYS)->toDateString();
++
++        return match ($status) {
++            'canceled' => $query->whereIn('member_id', $this->membersWithStatus('cancelled')),
++            'suspended' => $query->whereIn('member_id', $this->membersWithStatus('suspended')),
++            'expired' => $query->where('application_status', 'approved')
++                ->whereNotNull('expires_at')->whereDate('expires_at', '<', $today)
++                ->whereNotIn('member_id', $this->membersWithStatus(['suspended', 'cancelled'])),
++            'renewal' => $query->where('application_status', 'approved')
++                ->whereNotNull('expires_at')->whereDate('expires_at', '>=', $today)->whereDate('expires_at', '<=', $soon)
++                ->whereNotIn('member_id', $this->membersWithStatus(['suspended', 'cancelled'])),
++            'active' => $query->where('application_status', 'approved')
++                ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhereDate('expires_at', '>', $soon))
++                ->whereNotIn('member_id', $this->membersWithStatus(['suspended', 'cancelled'])),
++        };
++    }
++
++    /** Population + search box + dropdowns + the status of the selected tab. */
++    private function membershipStatusQuery(array $filters, string $tab): Builder
++    {
++        $query = $this->membershipStatusPopulation();
++
++        if (! empty($filters['search'])) {
++            $text = $filters['search'];
++            $query->whereHas('member', function (Builder $member) use ($text): void {
++                $member->where(function (Builder $names) use ($text): void {
++                    foreach (['name_bn', 'name_en', 'member_code', 'phone', 'email', 'nid'] as $field) {
++                        $names->orWhere($field, 'like', '%'.$text.'%');
++                    }
++                });
++            });
++        }
++
++        foreach (['organization_id', 'member_type'] as $field) {
++            if (! empty($filters[$field])) {
++                $query->where($field, $filters[$field]);
++            }
++        }
++
++        // A tab (Expired, Renewal due...) wins over the Status dropdown
++        $status = in_array($tab, ['expired', 'renewal', 'suspended', 'canceled'], true) ? $tab : ($filters['status'] ?? null);
++        if ($status) {
++            $this->applyMembershipStatus($query, $status);
++        }
++
++        return $query;
++    }
++
++    /** Status change log: every step saved in review_history, newest first. */
++    private function membershipStatusLog(array $filters): LengthAwarePaginator
++    {
++        $memberships = $this->membershipStatusQuery($filters, 'history')
++            ->whereNotNull('review_history')
++            ->with(['member', 'organization'])
++            ->latest('updated_at')
++            ->limit(300)
++            ->get();
++
++        $events = $memberships->flatMap(fn (MembershipApplication $membership) => collect($membership->review_history ?? [])
++            ->map(fn (array $event) => $event + ['membership' => $membership]))
++            ->sortByDesc(fn (array $event) => $event['at'] ?? '')
++            ->values();
++
++        $perPage = pagination_per_page();
++        $page = LengthAwarePaginator::resolveCurrentPage();
++
++        return new LengthAwarePaginator($events->forPage($page, $perPage), $events->count(), $perPage, $page, [
++            'path' => request()->url(),
++            'query' => request()->query(),
++        ]);
++    }
++
++    private function exportMembershipStatusCsv(Collection $memberships): StreamedResponse
++    {
++        return response()->streamDownload(function () use ($memberships): void {
++            $file = fopen('php://output', 'w');
++            fputcsv($file, ['member_code', 'name_bn', 'name_en', 'organization', 'membership_type', 'starts_at', 'expires_at', 'days_left', 'membership_status'], escape: '');
++            foreach ($memberships as $membership) {
++                fputcsv($file, [
++                    $membership->member?->member_code,
++                    $membership->member?->name_bn,
++                    $membership->member?->name_en,
++                    $membership->organization?->displayName(),
++                    $membership->member_type,
++                    $membership->starts_at?->toDateString(),
++                    $membership->expires_at?->toDateString(),
++                    $membership->daysLeft(),
++                    $membership->membershipStatus(),
++                ], escape: '');
++            }
++            fclose($file);
++        }, 'membership-status.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
++    }
++
+     public function directory(Request $request): View|StreamedResponse
+     {
+         $query = $this->memberQuery($request);
+diff --git a/app/Models/MembershipApplication.php b/app/Models/MembershipApplication.php
+index 303e635..30b1cdf 100644
+--- a/app/Models/MembershipApplication.php
++++ b/app/Models/MembershipApplication.php
+@@ -41,6 +41,51 @@ public function reviewer(): BelongsTo
+         return $this->belongsTo(User::class, 'reviewed_by');
+     }
+ 
++    /** A membership counts as "renewal due" when it expires within this many days. */
++    public const RENEWAL_DAYS = 30;
++
++    /** How long one renewal lasts. */
++    public const RENEWAL_YEARS = 1;
++
++    /**
++     * Status shown on the Membership Status & Expiry page. It is worked out, not stored:
++     *   canceled / suspended -> the member was canceled or suspended
++     *   expired              -> approved, and the expiry date has passed
++     *   renewal              -> approved, and it expires within RENEWAL_DAYS days
++     *   active               -> approved and valid
++     *   null                 -> not approved yet, so there is no membership status
++     * The member relation must be loaded.
++     */
++    public function membershipStatus(): ?string
++    {
++        $memberStatus = $this->member?->status;
++        if ($memberStatus === 'cancelled') {
++            return 'canceled';
++        }
++        if ($memberStatus === 'suspended') {
++            return 'suspended';
++        }
++        if ($this->application_status !== 'approved') {
++            return null;
++        }
++        if (! $this->expires_at) {
++            return 'active';
++        }
++
++        $today = now()->startOfDay();
++        if ($this->expires_at->lt($today)) {
++            return 'expired';
++        }
++
++        return $this->expires_at->lte($today->copy()->addDays(self::RENEWAL_DAYS)) ? 'renewal' : 'active';
++    }
++
++    /** Days until the expiry date (negative when it has passed), or null when there is no expiry date. */
++    public function daysLeft(): ?int
++    {
++        return $this->expires_at ? (int) now()->startOfDay()->diffInDays($this->expires_at, false) : null;
++    }
++
+     public function code(): string
+     {
+         return 'APP-'.$this->member_id.'-'.$this->organization_id;
+diff --git a/resources/lang/keywords.json b/resources/lang/keywords.json
+index ff0f9b8..bbe8485 100644
+--- a/resources/lang/keywords.json
++++ b/resources/lang/keywords.json
+@@ -11845,5 +11845,73 @@
+     "পিডিএফ ফাইল": {"bn": "পিডিএফ ফাইল", "en": "PDF file"},
+     "একসাথে সর্বোচ্চ :count টি ফাইল নির্বাচন করা যাবে": {"bn": "একসাথে সর্বোচ্চ :count টি ফাইল নির্বাচন করা যাবে", "en": "You can select up to :count files at once"},
+     "প্রকাশনার শিরোনাম": {"bn": "শিরোনাম", "en": "Title"},
+-    "This member is not in any committee": {"bn": "এই সদস্য কোনো কমিটিতে নেই", "en": "This member is not in any committee"}
++    "This member is not in any committee": {"bn": "এই সদস্য কোনো কমিটিতে নেই", "en": "This member is not in any committee"},
++    "Only approved memberships can be renewed": {
++        "bn": "শুধুমাত্র অনুমোদিত সদস্যপদ নবায়ন করা যায়",
++        "en": "Only approved memberships can be renewed"
++    },
++    "Lifetime memberships do not need renewal": {
++        "bn": "আজীবন সদস্যপদ নবায়নের প্রয়োজন নেই",
++        "en": "Lifetime memberships do not need renewal"
++    },
++    "A canceled membership cannot be renewed": {
++        "bn": "বাতিল সদস্যপদ নবায়ন করা যায় না",
++        "en": "A canceled membership cannot be renewed"
++    },
++    "This member is already suspended or canceled": {
++        "bn": "এই সদস্য ইতিমধ্যে স্থগিত বা বাতিল",
++        "en": "This member is already suspended or canceled"
++    },
++    "Only suspended or canceled members can be reactivated": {
++        "bn": "শুধুমাত্র স্থগিত বা বাতিল সদস্যকে পুনরায় সক্রিয় করা যায়",
++        "en": "Only suspended or canceled members can be reactivated"
++    },
++    "This membership is already canceled": {
++        "bn": "এই সদস্যপদ ইতিমধ্যে বাতিল",
++        "en": "This membership is already canceled"
++    },
++    "Membership renewed": {
++        "bn": "সদস্যপদ নবায়ন করা হয়েছে",
++        "en": "Membership renewed"
++    },
++    "Member suspended": {
++        "bn": "সদস্য স্থগিত করা হয়েছে",
++        "en": "Member suspended"
++    },
++    "Member reactivated": {
++        "bn": "সদস্য পুনরায় সক্রিয় করা হয়েছে",
++        "en": "Member reactivated"
++    },
++    "Membership canceled": {
++        "bn": "সদস্যপদ বাতিল করা হয়েছে",
++        "en": "Membership canceled"
++    },
++    "Are you sure?": {
++        "bn": "আপনি কি নিশ্চিত?",
++        "en": "Are you sure?"
++    },
++    "Remarks (optional)": {
++        "bn": "মন্তব্য (ঐচ্ছিক)",
++        "en": "Remarks (optional)"
++    },
++    "Renewed": {
++        "bn": "নবায়িত",
++        "en": "Renewed"
++    },
++    "Reactivated": {
++        "bn": "পুনরায় সক্রিয়",
++        "en": "Reactivated"
++    },
++    "No status changes yet": {
++        "bn": "এখনও কোনো অবস্থা পরিবর্তন নেই",
++        "en": "No status changes yet"
++    },
++    "Event": {
++        "bn": "ঘটনা",
++        "en": "Event"
++    },
++    "By": {
++        "bn": "কর্তৃক",
++        "en": "By"
++    }
+ }
+diff --git a/resources/views/admin/members/membership-status-log.blade.php b/resources/views/admin/members/membership-status-log.blade.php
+new file mode 100644
+index 0000000..708aab2
+--- /dev/null
++++ b/resources/views/admin/members/membership-status-log.blade.php
+@@ -0,0 +1,38 @@
++{{-- Status change log tab. Needs: $log (paginator of events) --}}
++<section class="md-panel">
++    <div class="md-panel-heading"><h2>{{ ui('Status change log') }}</h2></div>
++    <div class="md-table-wrap">
++        <table class="md-table">
++            <thead>
++                <tr>
++                    <th>{{ ui('Date') }}</th>
++                    <th>{{ ui('Member') }}</th>
++                    <th>{{ ui('Organization') }}</th>
++                    <th>{{ ui('Event') }}</th>
++                    <th>{{ ui('By') }}</th>
++                    <th>{{ ui('Remarks') }}</th>
++                </tr>
++            </thead>
++            <tbody>
++                @forelse ($log as $event)
++                    @php($membership = $event['membership'])
++                    @php($state = ['renewed' => 'active', 'reactivated' => 'active'][$event['status'] ?? ''] ?? ($event['status'] ?? 'pending'))
++                    <tr>
++                        <td>{{ ! empty($event['at']) ? system_datetime($event['at']) : '—' }}</td>
++                        <td>
++                            <a href="{{ route('admin.memberships.status', ['selected' => $membership->id]) }}#membership-summary">{{ $membership->member?->name_bn }}</a>
++                            <small>{{ $membership->member?->member_code }}</small>
++                        </td>
++                        <td>{{ $membership->organization?->acronym ?: $membership->organization?->displayName() }}</td>
++                        <td><span class="md-badge md-state-{{ $state }}">{{ ui(ucfirst(str_replace('-', ' ', $event['status'] ?? ''))) }}</span></td>
++                        <td>{{ $event['reviewer'] ?? ui('Central administration') }}</td>
++                        <td>{{ $event['remarks'] ?? '—' }}</td>
++                    </tr>
++                @empty
++                    <tr><td colspan="6" class="md-empty">{{ ui('No records found') }}</td></tr>
++                @endforelse
++            </tbody>
++        </table>
++    </div>
++    <div class="md-pagination">{{ pagination_links($log) }}</div>
++</section>
+diff --git a/resources/views/admin/members/membership-status-panel.blade.php b/resources/views/admin/members/membership-status-panel.blade.php
+new file mode 100644
+index 0000000..8fde9b5
+--- /dev/null
++++ b/resources/views/admin/members/membership-status-panel.blade.php
+@@ -0,0 +1,88 @@
++{{-- Right-hand panel. Needs: $selected (a MembershipApplication with member and organization, or null) --}}
++<aside class="md-stack" id="membership-summary">
++    @if (! $selected)
++        <section class="md-panel"><p class="md-empty">{{ ui('No records found') }}</p></section>
++    @else
++        @php($member = $selected->member)
++        @php($status = $selected->membershipStatus())
++        @php($memberStatus = $member->status)
++        <section class="md-panel">
++            <h2>{{ ui('Member details') }}</h2>
++            <div class="md-name-cell">
++                <span class="md-avatar md-avatar-{{ $member->id % 5 }}" aria-hidden="true">{{ mb_strtoupper(mb_substr((string) ($member->name_en ?: $member->name_bn), 0, 1)) }}</span>
++                <div>
++                    <b>{{ $member->name_bn }}</b>
++                    <small>{{ $member->name_en }}</small>
++                    <small>{{ $member->member_code }}</small>
++                    <small>{{ $selected->organization?->acronym ?: $selected->organization?->displayName() }}</small>
++                </div>
++            </div>
++        </section>
++
++        <section class="md-panel">
++            <h2>{{ ui('Membership status') }}</h2>
++            <div class="md-membership-state">
++                @if ($status) @include('admin.membership-design.badge', ['state' => $status]) @endif
++                <p>{{ ui('Valid until') }}</p>
++                <strong>{{ $selected->expires_at ? system_date($selected->expires_at) : ui('Not provided') }}</strong>
++            </div>
++            <dl class="md-facts">
++                <div><dt>{{ ui('Start date') }}</dt><dd>{{ $selected->starts_at ? system_date($selected->starts_at) : ui('Not provided') }}</dd></div>
++                <div><dt>{{ ui('Expiry date') }}</dt><dd>{{ $selected->expires_at ? system_date($selected->expires_at) : ui('Not provided') }}</dd></div>
++            </dl>
++
++            @if ($errors->any())
++                <small class="md-error">{{ $errors->first() }}</small>
++            @endif
++
++            @php($canRenew = auth()->user()?->can('membership-applications.decide') && $selected->application_status === 'approved' && $selected->member_type !== 'life' && $memberStatus !== 'cancelled')
++            @php($canChangeMember = auth()->user()?->can('persons.edit'))
++            @if ($canRenew || $canChangeMember)
++                <form method="POST" action="{{ route('admin.memberships.status.update', $selected->id) }}">
++                    @csrf
++                    <label class="md-field">{{ ui('Remarks (optional)') }}
++                        <input name="remarks" maxlength="500">
++                    </label>
++                    <div class="md-button-stack">
++                        @if ($canRenew)
++                            <button class="md-button md-success" name="action" value="renew">{{ ui('Renew membership') }}</button>
++                        @endif
++                        @if ($canChangeMember && ! in_array($memberStatus, ['suspended', 'cancelled'], true))
++                            <button class="md-button" name="action" value="suspend" onclick="return confirm(@js(ui('Are you sure?')))">{{ ui('Suspend') }}</button>
++                        @endif
++                        @if ($canChangeMember && in_array($memberStatus, ['suspended', 'cancelled'], true))
++                            <button class="md-button" name="action" value="reactivate" onclick="return confirm(@js(ui('Are you sure?')))">{{ ui('Reactivate') }}</button>
++                        @endif
++                        @if ($canChangeMember && $memberStatus !== 'cancelled')
++                            <button class="md-button md-danger-outline" name="action" value="cancel" onclick="return confirm(@js(ui('Are you sure?')))">{{ ui('Cancel membership') }}</button>
++                        @endif
++                    </div>
++                </form>
++            @endif
++        </section>
++
++        <section class="md-panel">
++            <h2>{{ ui('Status history') }}</h2>
++            @php($history = collect($selected->review_history ?? [])->reverse())
++            @if ($history->isEmpty())
++                <p class="md-empty">{{ ui('No status changes yet') }}</p>
++            @else
++                <ol class="md-timeline">
++                    @foreach ($history as $event)
++                        <li>
++                            <i class="fa-solid fa-clock-rotate-left"></i>
++                            <div>
++                                <b>{{ ui(ucfirst(str_replace('-', ' ', $event['status'] ?? ''))) }}</b>
++                                <small>{{ ! empty($event['at']) ? system_datetime($event['at']) : '' }}</small>
++                                <span>{{ $event['reviewer'] ?? ui('Central administration') }}</span>
++                                @if (! empty($event['remarks']))
++                                    <span>{{ $event['remarks'] }}</span>
++                                @endif
++                            </div>
++                        </li>
++                    @endforeach
++                </ol>
++            @endif
++        </section>
++    @endif
++</aside>
+diff --git a/resources/views/admin/members/membership-status-table.blade.php b/resources/views/admin/members/membership-status-table.blade.php
+new file mode 100644
+index 0000000..79cded3
+--- /dev/null
++++ b/resources/views/admin/members/membership-status-table.blade.php
+@@ -0,0 +1,107 @@
++{{-- Needs: $rows, $selected, $tab, $organizations, $membershipTypes, $statuses --}}
++<form method="GET" class="md-filters">
++    @if ($tab !== 'overview')
++        <input type="hidden" name="tab" value="{{ $tab }}">
++    @endif
++    <label class="md-search"><i class="fa-solid fa-magnifying-glass"></i>
++        <input name="search" value="{{ request('search') }}" placeholder="{{ ui('Search name, ID, phone or NID') }}" aria-label="{{ ui('Search') }}">
++    </label>
++    <label>{{ ui('Organization') }}
++        <select name="organization_id">
++            <option value="">{{ ui('All organizations') }}</option>
++            @foreach ($organizations as $organization)
++                <option value="{{ $organization->id }}" @selected((int) request('organization_id') === $organization->id)>{{ $organization->acronym ?: $organization->displayName() }}</option>
++            @endforeach
++        </select>
++    </label>
++    <label>{{ ui('Membership type') }}
++        <select name="member_type">
++            <option value="">{{ ui('All types') }}</option>
++            @foreach ($membershipTypes as $type)
++                <option value="{{ $type->code }}" @selected(request('member_type') === $type->code)>{{ $type->displayName() }}</option>
++            @endforeach
++        </select>
++    </label>
++    @if ($tab === 'overview')
++        <label>{{ ui('Status') }}
++            <select name="status">
++                <option value="">{{ ui('All statuses') }}</option>
++                @foreach ($statuses as $state)
++                    <option value="{{ $state }}" @selected(request('status') === $state)>{{ ui(ucfirst($state)) }}</option>
++                @endforeach
++            </select>
++        </label>
++    @endif
++    <button class="md-button md-primary"><i class="fa-solid fa-magnifying-glass"></i>{{ ui('Search') }}</button>
++    <a class="md-button" href="{{ route('admin.memberships.status', $tab === 'overview' ? [] : ['tab' => $tab]) }}">{{ ui('Reset') }}</a>
++</form>
++
++<div class="md-queue-layout">
++    <section class="md-panel">
++        <div class="md-panel-heading">
++            <h2>{{ ui('Membership status list') }}</h2>
++            @include('admin.membership-design.exports')
++        </div>
++        <div class="md-table-wrap">
++            <table class="md-table">
++                <thead>
++                    <tr>
++                        <th>#</th>
++                        <th>{{ ui('Member') }}</th>
++                        <th>{{ ui('Organization') }}</th>
++                        <th>{{ ui('Type') }}</th>
++                        <th>{{ ui('Member ID') }}</th>
++                        <th>{{ ui('Validity period') }}</th>
++                        <th>{{ ui('Status') }}</th>
++                        <th>{{ ui('Time left') }}</th>
++                        <th>{{ ui('View') }}</th>
++                    </tr>
++                </thead>
++                <tbody>
++                    @forelse ($rows as $membership)
++                        @php($member = $membership->member)
++                        @php($status = $membership->membershipStatus())
++                        @php($days = $membership->daysLeft())
++                        <tr class="{{ $selected && $selected->id === $membership->id ? 'md-selected' : '' }}">
++                            <td>{{ system_number($rows->firstItem() + $loop->index) }}</td>
++                            <td>
++                                <div class="md-name-cell">
++                                    <span class="md-avatar md-avatar-{{ $member->id % 5 }}" aria-hidden="true">{{ mb_strtoupper(mb_substr((string) ($member->name_en ?: $member->name_bn), 0, 1)) }}</span>
++                                    <div>
++                                        <a href="{{ route('admin.member.show', $member->id) }}">{{ $member->name_bn }}</a>
++                                        <small>{{ $member->name_en }}</small>
++                                    </div>
++                                </div>
++                            </td>
++                            <td>{{ $membership->organization?->acronym ?: $membership->organization?->displayName() }}</td>
++                            <td>{{ $membership->member_type ? membership_type_name($membership->member_type) : ui('Not provided') }}</td>
++                            <td><span class="md-code">{{ $member->member_code }}</span></td>
++                            <td>
++                                {{ $membership->starts_at ? system_date($membership->starts_at) : '—' }}
++                                <small>{{ $membership->expires_at ? system_date($membership->expires_at) : '—' }}</small>
++                            </td>
++                            <td>@if ($status) @include('admin.membership-design.badge', ['state' => $status]) @else &mdash; @endif</td>
++                            <td>
++                                @if ($membership->member_type === 'life')
++                                    <span class="md-badge md-state-active">{{ ui('Lifetime') }}</span>
++                                @elseif ($days === null)
++                                    <span class="md-muted">&mdash;</span>
++                                @else
++                                    <span class="md-badge {{ $days < 0 ? 'md-state-rejected' : 'md-state-active' }}">{{ system_number($days) }} {{ ui('Days') }}</span>
++                                @endif
++                            </td>
++                            <td>
++                                <a class="md-icon-button" href="{{ request()->fullUrlWithQuery(['selected' => $membership->id]) }}#membership-summary" title="{{ ui('View') }}"><i class="fa-regular fa-eye"></i></a>
++                            </td>
++                        </tr>
++                    @empty
++                        <tr><td colspan="9" class="md-empty">{{ ui('No records found') }}</td></tr>
++                    @endforelse
++                </tbody>
++            </table>
++        </div>
++        <div class="md-pagination">{{ pagination_links($rows) }}</div>
++    </section>
++
++    @include('admin.members.membership-status-panel')
++</div>
+diff --git a/resources/views/admin/members/membership-status.blade.php b/resources/views/admin/members/membership-status.blade.php
+new file mode 100644
+index 0000000..a0a4b06
+--- /dev/null
++++ b/resources/views/admin/members/membership-status.blade.php
+@@ -0,0 +1,42 @@
++@extends('layouts.admin')
++@section('title', ui('Membership Status & Expiry Management'))
++@push('styles')
++    <link rel="stylesheet" href="{{ asset('assets/admin/organization.css') }}">
++    <link rel="stylesheet" href="{{ asset('assets/admin/membership-design.css') }}">
++@endpush
++@section('content')
++    @php($screen = 'membership-status')
++    <div class="md-page" data-no-translate>
++        @include('admin.design.hero', [
++            'title' => 'Membership Status & Expiry Management',
++            'section' => 'Central person and member management',
++            'subtitle' => 'People, memberships, documents and approval workflows',
++            'icon' => 'fa-hourglass-half',
++        ])
++
++        {{-- Cards (numbers come from the database) --}}
++        @include('admin.membership-design.stats', ['cards' => [
++            ['Total memberships', $counts['total'], 'fa-id-card', 'blue'],
++            ['Active memberships', $counts['active'], 'fa-circle-check', 'green'],
++            ['Expired memberships', $counts['expired'], 'fa-hourglass-end', 'orange'],
++            ['Renewal due', $counts['renewal'], 'fa-calendar-days', 'purple'],
++            ['Suspended members', $counts['suspended'], 'fa-circle-pause', 'blue'],
++            ['Canceled memberships', $counts['canceled'], 'fa-circle-xmark', 'red'],
++        ]])
++
++        <nav class="md-tabs">
++            @foreach (['overview' => 'Membership list', 'expired' => 'Expired memberships', 'renewal' => 'Renewal due', 'suspended' => 'Suspended members', 'canceled' => 'Canceled memberships', 'history' => 'Status change log'] as $key => $label)
++                <a class="{{ $tab === $key ? 'active' : '' }}" href="{{ route('admin.memberships.status', $key === 'overview' ? [] : ['tab' => $key]) }}">{{ ui($label) }}</a>
++            @endforeach
++        </nav>
++
++        @if ($tab === 'history')
++            @include('admin.members.membership-status-log')
++        @else
++            @include('admin.members.membership-status-table')
++        @endif
++    </div>
++@endsection
++@push('scripts')
++    <script src="{{ asset('assets/admin/membership-design.js') }}"></script>
++@endpush
+diff --git a/resources/views/admin/membership-design/membership-status.blade.php b/resources/views/admin/membership-design/membership-status.blade.php
+deleted file mode 100644
+index 689cd06..0000000
+--- a/resources/views/admin/membership-design/membership-status.blade.php
++++ /dev/null
+@@ -1,5 +0,0 @@
+-@include('admin.membership-design.stats',['cards'=>[['Total memberships',12,'fa-id-card','blue'],['Active memberships',6,'fa-circle-check','green'],['Expired memberships',2,'fa-hourglass-end','orange'],['Renewal due',2,'fa-calendar-days','purple'],['Suspended members',1,'fa-circle-pause','blue'],['Canceled memberships',1,'fa-circle-xmark','red']]])
+-<nav class="md-tabs">@foreach(['overview'=>'Membership list','expired'=>'Expired memberships','renewal'=>'Renewal due','suspended'=>'Suspended members','canceled'=>'Canceled memberships','history'=>'Status change log'] as $tab=>$label)<a class="{{ request('tab','overview')===$tab?'active':'' }}" href="{{ request()->fullUrlWithQuery(['tab'=>$tab]) }}">{{ ui($label) }}</a>@endforeach</nav>
+-@include('admin.membership-design.filters')
+-<div class="md-queue-layout"><section class="md-panel"><div class="md-panel-heading"><h2>{{ ui('Membership status list') }}</h2>@include('admin.membership-design.exports')</div><div class="md-table-wrap"><table class="md-table"><thead><tr><th>#</th><th>{{ ui('Member') }}</th><th>{{ ui('Organization') }}</th><th>{{ ui('Type') }}</th><th>{{ ui('Member ID') }}</th><th>{{ ui('Validity period') }}</th><th>{{ ui('Status') }}</th><th>{{ ui('Time left') }}</th><th>{{ ui('View') }}</th></tr></thead><tbody>@forelse($rows as $person)<tr class="{{ $selected['id']===$person['id']?'md-selected':'' }}"><td>{{ system_number($rows->firstItem()+$loop->index) }}</td><td><div class="md-name-cell">@include('admin.membership-design.avatar')<div><b>{{ $person['name_bn'] }}</b><small>{{ $person['person_id'] }}</small></div></div></td><td>{{ $person['organization'] }}</td><td>{{ membership_type_name($person['member_type']) }}</td><td><span class="md-code">{{ $person['member_id'] }}</span></td><td>{{ system_date($person['starts_at']) }}<small>{{ system_date($person['expires_at']) }}</small></td><td>@include('admin.membership-design.badge',['state'=>$person['membership_status']])</td><td><span class="md-badge {{ $person['membership_status']==='expired'?'md-state-rejected':'md-state-active' }}">@if($person['member_type']==='life'){{ ui('Lifetime') }}@else{{ system_number((int)system_now()->diffInDays(\Illuminate\Support\Carbon::parse($person['expires_at']),false)) }} {{ ui('Days') }}@endif</span></td><td><a class="md-icon-button" href="{{ request()->fullUrlWithQuery(['selected'=>$person['id']]) }}#membership-summary"><i class="fa-regular fa-eye"></i></a></td></tr>@empty<tr><td colspan="9" class="md-empty">{{ ui('No records found') }}</td></tr>@endforelse</tbody></table></div><div class="md-pagination">{{ pagination_links($rows) }}</div></section>
+-<aside class="md-stack" id="membership-summary"><section class="md-panel"><h2>{{ ui('Member details') }}</h2><div class="md-name-cell">@include('admin.membership-design.avatar',['person'=>$selected,'large'=>true])<div><b>{{ $selected['name_bn'] }}</b><small>{{ $selected['name_en'] }}</small><small>{{ $selected['member_id'] }}</small><small>{{ $selected['organization'] }}</small></div></div></section><section class="md-panel"><h2>{{ ui('Membership status') }}</h2><div class="md-membership-state">@include('admin.membership-design.badge',['state'=>$selected['membership_status']])<p>{{ ui('Valid until') }}</p><strong>{{ system_date($selected['expires_at']) }}</strong></div><dl class="md-facts"><div><dt>{{ ui('Start date') }}</dt><dd>{{ system_date($selected['starts_at']) }}</dd></div><div><dt>{{ ui('Expiry date') }}</dt><dd>{{ system_date($selected['expires_at']) }}</dd></div></dl><form method="POST" action="{{ route('admin.member-design.membership-status.preview') }}">@csrf<input type="hidden" name="operation" value="status"><div class="md-button-stack"><button class="md-button md-success" name="status_action" value="renew">{{ ui('Renew membership') }}</button><button class="md-button" name="status_action" value="suspend">{{ ui('Suspend') }}</button><button class="md-button" name="status_action" value="reactivate">{{ ui('Reactivate') }}</button><button class="md-button md-danger-outline" name="status_action" value="cancel">{{ ui('Cancel membership') }}</button></div></form></section><section class="md-panel"><h2>{{ ui('Status history') }}</h2>@include('admin.membership-design.timeline')</section></aside></div>
+diff --git a/routes/web.php b/routes/web.php
+index fdd89d2..d988c8b 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -431,6 +431,8 @@
+     Route::get('/memberships/{person}/details', [MemberController::class, 'membershipDetails'])->whereNumber('person')->middleware('can:memberships.view')->name('memberships.show');
+ 
+     // Member Search & Verification (real data; the sample-data "verification" screen is skipped in the loop below)
++    Route::get('/membership-status', [MemberController::class, 'membershipStatus'])->middleware('can:memberships.status')->name('memberships.status');
++    Route::post('/memberships/{membership}/status', [MemberController::class, 'updateMembershipStatus'])->whereNumber('membership')->middleware('can:memberships.status')->name('memberships.status.update');
+     Route::get('/member-verification', [MemberController::class, 'verification'])->middleware('can:memberships.verify')->name('memberships.verification');
+     Route::get('/member-verification/members', [MemberController::class, 'verificationMembers'])->middleware('can:memberships.verify')->name('memberships.verification.members');
+ 
+@@ -440,7 +442,7 @@
+     Route::get('/memberships/{person}/documents/{document}/download', [MemberDocumentManagementController::class, 'download'])->whereNumber('person')->whereIn('document', ['nid', 'photo'])->middleware('can:member-documents.view')->name('memberships.documents.download');
+ 
+     foreach (MemberController::SCREENS as $screen => $definition) {
+-        if (in_array($screen, ['directory', 'memberships', 'member-details', 'documents', 'verification', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
++        if (in_array($screen, ['directory', 'memberships', 'member-details', 'documents', 'verification', 'membership-status', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
+             continue;
+         }
+         Route::get('/' . $definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:' . $definition['permission'])->name($definition['route']);
+-- 
+2.43.0
+

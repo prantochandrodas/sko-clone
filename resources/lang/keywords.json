@@ -11845,5 +11845,73 @@
     "পিডিএফ ফাইল": {"bn": "পিডিএফ ফাইল", "en": "PDF file"},
     "একসাথে সর্বোচ্চ :count টি ফাইল নির্বাচন করা যাবে": {"bn": "একসাথে সর্বোচ্চ :count টি ফাইল নির্বাচন করা যাবে", "en": "You can select up to :count files at once"},
     "প্রকাশনার শিরোনাম": {"bn": "শিরোনাম", "en": "Title"},
-    "This member is not in any committee": {"bn": "এই সদস্য কোনো কমিটিতে নেই", "en": "This member is not in any committee"}
+    "This member is not in any committee": {"bn": "এই সদস্য কোনো কমিটিতে নেই", "en": "This member is not in any committee"},
+    "Only approved memberships can be renewed": {
+        "bn": "শুধুমাত্র অনুমোদিত সদস্যপদ নবায়ন করা যায়",
+        "en": "Only approved memberships can be renewed"
+    },
+    "Lifetime memberships do not need renewal": {
+        "bn": "আজীবন সদস্যপদ নবায়নের প্রয়োজন নেই",
+        "en": "Lifetime memberships do not need renewal"
+    },
+    "A canceled membership cannot be renewed": {
+        "bn": "বাতিল সদস্যপদ নবায়ন করা যায় না",
+        "en": "A canceled membership cannot be renewed"
+    },
+    "This member is already suspended or canceled": {
+        "bn": "এই সদস্য ইতিমধ্যে স্থগিত বা বাতিল",
+        "en": "This member is already suspended or canceled"
+    },
+    "Only suspended or canceled members can be reactivated": {
+        "bn": "শুধুমাত্র স্থগিত বা বাতিল সদস্যকে পুনরায় সক্রিয় করা যায়",
+        "en": "Only suspended or canceled members can be reactivated"
+    },
+    "This membership is already canceled": {
+        "bn": "এই সদস্যপদ ইতিমধ্যে বাতিল",
+        "en": "This membership is already canceled"
+    },
+    "Membership renewed": {
+        "bn": "সদস্যপদ নবায়ন করা হয়েছে",
+        "en": "Membership renewed"
+    },
+    "Member suspended": {
+        "bn": "সদস্য স্থগিত করা হয়েছে",
+        "en": "Member suspended"
+    },
+    "Member reactivated": {
+        "bn": "সদস্য পুনরায় সক্রিয় করা হয়েছে",
+        "en": "Member reactivated"
+    },
+    "Membership canceled": {
+        "bn": "সদস্যপদ বাতিল করা হয়েছে",
+        "en": "Membership canceled"
+    },
+    "Are you sure?": {
+        "bn": "আপনি কি নিশ্চিত?",
+        "en": "Are you sure?"
+    },
+    "Remarks (optional)": {
+        "bn": "মন্তব্য (ঐচ্ছিক)",
+        "en": "Remarks (optional)"
+    },
+    "Renewed": {
+        "bn": "নবায়িত",
+        "en": "Renewed"
+    },
+    "Reactivated": {
+        "bn": "পুনরায় সক্রিয়",
+        "en": "Reactivated"
+    },
+    "No status changes yet": {
+        "bn": "এখনও কোনো অবস্থা পরিবর্তন নেই",
+        "en": "No status changes yet"
+    },
+    "Event": {
+        "bn": "ঘটনা",
+        "en": "Event"
+    },
+    "By": {
+        "bn": "কর্তৃক",
+        "en": "By"
+    }
 }
