@@ -115,7 +115,7 @@ class CommitteeApproval
     public static function viewableIds(?User $user): ?array
     {
         $assigned = UserAccess::committeeIds($user);
-        if ($assigned === null || ! $user->can('committees.approve')) {
+        if ($assigned === null || ! $user->can('committee-applications.approve')) {
             return $assigned;
         }
         $approval = new self;

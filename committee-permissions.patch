@@ -1,0 +1,261 @@
+diff --git a/app/Helpers/CommitteeApproval.php b/app/Helpers/CommitteeApproval.php
+index d94c782..4b3d87a 100644
+--- a/app/Helpers/CommitteeApproval.php
++++ b/app/Helpers/CommitteeApproval.php
+@@ -115,7 +115,7 @@ public function open(CommitteeMemberApplication $application, array $authority):
+     public static function viewableIds(?User $user): ?array
+     {
+         $assigned = UserAccess::committeeIds($user);
+-        if ($assigned === null || ! $user->can('committees.approve')) {
++        if ($assigned === null || ! $user->can('committee-applications.approve')) {
+             return $assigned;
+         }
+         $approval = new self;
+diff --git a/app/Http/Controllers/Admin/CommitteeController.php b/app/Http/Controllers/Admin/CommitteeController.php
+index c18d339..dba7b2f 100644
+--- a/app/Http/Controllers/Admin/CommitteeController.php
++++ b/app/Http/Controllers/Admin/CommitteeController.php
+@@ -710,6 +710,9 @@ public function destroyDocument(Committee $committee, CommitteeDocument $documen
+ 
+     public function memberSearch(Request $request): JsonResponse
+     {
++        // Used by the committee pages and by the application form
++        abort_unless($request->user()->canAny(['committees.view', 'committee-applications.create']), 403);
++
+         $term = trim((string) $request->query('q', ''));
+         $excludeCommitteeId = $request->integer('committee_id') ?: null;
+ 
+diff --git a/database/seeders/PermissionSeeder.php b/database/seeders/PermissionSeeder.php
+index 20e12a2..d6c8a4e 100644
+--- a/database/seeders/PermissionSeeder.php
++++ b/database/seeders/PermissionSeeder.php
+@@ -236,6 +236,8 @@ public function run(): void
+                         'delete' => 'কমিটি মুছে ফেলা',
+                     ],
+                 ],
++                'committee-members' => ['কমিটির সদস্য তালিকা', ['view' => 'কমিটির সদস্য তালিকা দেখা']],
++                'committee-applications' => ['কমিটি সদস্য আবেদন', ['view' => 'কমিটি সদস্য আবেদন তালিকা ও বিস্তারিত দেখা', 'create' => 'কমিটি সদস্য আবেদন করা', 'approve' => 'কমিটি সদস্য আবেদন অনুমোদন বা প্রত্যাখ্যান করা']],
+                 'news' => ['সংবাদ ব্যবস্থাপনা', ['view' => 'সংবাদ তালিকা দেখা', 'create' => 'নতুন সংবাদ তৈরি', 'edit' => 'সংবাদ সম্পাদনা ও প্রকাশ', 'delete' => 'সংবাদ মুছে ফেলা']],
+                 'events' => ['অনুষ্ঠান ব্যবস্থাপনা', ['view' => 'অনুষ্ঠান তালিকা দেখা', 'create' => 'নতুন অনুষ্ঠান তৈরি', 'edit' => 'অনুষ্ঠান সম্পাদনা ও প্রকাশ', 'delete' => 'অনুষ্ঠান মুছে ফেলা']],
+                 'notice-categories' => ['নোটিশ ক্যাটাগরি ব্যবস্থাপনা', ['view' => 'নোটিশ ক্যাটাগরি তালিকা দেখা', 'create' => 'নতুন নোটিশ ক্যাটাগরি তৈরি', 'edit' => 'নোটিশ ক্যাটাগরি সম্পাদনা', 'delete' => 'নোটিশ ক্যাটাগরি মুছে ফেলা']],
+@@ -332,11 +334,15 @@ public function run(): void
+             }
+         }
+ 
++        $created = [];
+         foreach ($permissions as $name => $metadata) {
+-            Permission::query()->updateOrCreate(
++            $permission = Permission::query()->updateOrCreate(
+                 ['name' => $name, 'guard_name' => 'web'],
+                 [...$metadata, 'is_system' => true],
+             );
++            if ($permission->wasRecentlyCreated) {
++                $created[] = $name;
++            }
+         }
+ 
+         app(PermissionRegistrar::class)->forgetCachedPermissions();
+@@ -361,6 +367,23 @@ public function run(): void
+             $legacy->delete();
+         }
+ 
++        // Only when a permission is new: whoever had access before keeps it
++        $inherited = [
++            'committee-members.view' => 'committees.view',
++            'committee-applications.view' => 'committees.view',
++            'committee-applications.create' => 'committees.edit',
++            'committee-applications.approve' => 'committees.approve',
++        ];
++        foreach (array_intersect_key($inherited, array_flip($created)) as $new => $old) {
++            $source = Permission::query()->where('name', $old)->where('guard_name', 'web')->first();
++            foreach ($source?->roles()->get() ?? [] as $role) {
++                $role->givePermissionTo($new);
++            }
++            foreach ($source?->users()->get() ?? [] as $user) {
++                $user->givePermissionTo($new);
++            }
++        }
++
+         Role::findOrCreate('superadmin', 'web')->syncPermissions(
+             Permission::query()->where('guard_name', 'web')->get(),
+         );
+diff --git a/resources/views/admin/committees/_top-tabs.blade.php b/resources/views/admin/committees/_top-tabs.blade.php
+index eb48bb9..741e0a9 100644
+--- a/resources/views/admin/committees/_top-tabs.blade.php
++++ b/resources/views/admin/committees/_top-tabs.blade.php
+@@ -1,9 +1,11 @@
+ @php($activeTab = $activeTab ?? 'list')
+ <div class="cm-tabs-strip">
+-    <a class="cm-tab-btn {{ $activeTab === 'list' ? 'active' : '' }}" href="{{ route('admin.committees.index') }}">
+-        <i class="fa-solid fa-list-ul"></i>
+-        <span>কমিটির তালিকা<small>(Committee List)</small></span>
+-    </a>
++    @can('committees.view')
++        <a class="cm-tab-btn {{ $activeTab === 'list' ? 'active' : '' }}" href="{{ route('admin.committees.index') }}">
++            <i class="fa-solid fa-list-ul"></i>
++            <span>কমিটির তালিকা<small>(Committee List)</small></span>
++        </a>
++    @endcan
+     @can('committees.create')
+         <a class="cm-tab-btn {{ $activeTab === 'create' ? 'active' : '' }}" href="{{ route('admin.committees.create') }}">
+             <i class="fa-solid fa-circle-plus"></i>
+@@ -16,13 +18,13 @@
+             <span>কমিটির অনুমোদন<small>(Approval)</small></span>
+         </a>
+     @endcan
+-    @can('committees.view')
++    @can('committee-members.view')
+         <a class="cm-tab-btn {{ $activeTab === 'members' ? 'active' : '' }}" href="{{ route('admin.committees.members.index') }}">
+             <i class="fa-solid fa-users"></i>
+             <span>সদস্য তালিকা<small>(All Members)</small></span>
+         </a>
+     @endcan
+-    @can('committees.view')
++    @can('committee-applications.view')
+         <a class="cm-tab-btn {{ $activeTab === 'member-applications' ? 'active' : '' }}" href="{{ route('admin.committees.member-applications.index') }}">
+             <i class="fa-solid fa-file-signature"></i>
+             <span>সদস্য আবেদন<small>(Applications)</small></span>
+diff --git a/resources/views/admin/committees/member-applications/index.blade.php b/resources/views/admin/committees/member-applications/index.blade.php
+index 01a4ebc..07cc46f 100644
+--- a/resources/views/admin/committees/member-applications/index.blade.php
++++ b/resources/views/admin/committees/member-applications/index.blade.php
+@@ -116,7 +116,7 @@
+         <section class="cm-panel">
+             <div class="cm-panel-header">
+                 <h2><i class="fa-solid fa-list-check"></i> আবেদন তালিকা ({{ system_number($items->total()) }} টি)</h2>
+-                @can('committees.edit')
++                @can('committee-applications.create')
+                     <div class="cm-panel-tools">
+                         <a href="{{ route('admin.committees.member-applications.create') }}" class="cm-btn cm-btn-sm cm-btn-green">
+                             <i class="fa-solid fa-plus"></i> নতুন সদস্য আবেদন
+diff --git a/resources/views/admin/committees/member-applications/show.blade.php b/resources/views/admin/committees/member-applications/show.blade.php
+index 7c9d074..30294b1 100644
+--- a/resources/views/admin/committees/member-applications/show.blade.php
++++ b/resources/views/admin/committees/member-applications/show.blade.php
+@@ -37,7 +37,7 @@
+                         <dt>কমিটি</dt>
+                         <dd>
+                             @if ($application->committee)
+-                                <a href="{{ route('admin.committees.show', $application->committee) }}" class="fw-semibold text-decoration-none text-primary">
++                                <a @can('committees.view') href="{{ route('admin.committees.show', $application->committee) }}" @endcan class="fw-semibold text-decoration-none text-primary">
+                                     {{ $application->committee->displayNameWithOrganization('bn') }}
+                                 </a>
+                             @else
+@@ -78,7 +78,7 @@
+                     </dl>
+ 
+                     @if ($application->approval_status === 'pending')
+-                        @can('committees.approve')
++                        @can('committee-applications.approve')
+                             @if ($authority)
+                             <div class="border-top pt-3">
+                                 <form method="POST" action="{{ route('admin.committees.member-applications.decide', $application) }}" class="d-grid gap-2">
+diff --git a/resources/views/admin/committees/members.blade.php b/resources/views/admin/committees/members.blade.php
+index bf8cdd5..2a4d51c 100644
+--- a/resources/views/admin/committees/members.blade.php
++++ b/resources/views/admin/committees/members.blade.php
+@@ -119,16 +119,18 @@
+         <section class="cm-panel">
+             <div class="cm-panel-header">
+                 <h2><i class="fa-solid fa-users"></i> কমিটিতে যুক্ত সদস্যবৃন্দ ({{ system_number($items->total()) }} জন)</h2>
+-                @can('committees.edit')
+-                    <div class="cm-panel-tools">
++                <div class="cm-panel-tools">
++                    @can('committee-applications.view')
+                         <a href="{{ route('admin.committees.member-applications.index') }}" class="cm-btn cm-btn-sm cm-btn-light">
+                             <i class="fa-solid fa-file-signature"></i> সদস্য আবেদন তালিকা
+                         </a>
++                    @endcan
++                    @can('committee-applications.create')
+                         <a href="{{ route('admin.committees.member-applications.create', ['committee_id' => $filters['committee_id']]) }}" class="cm-btn cm-btn-sm cm-btn-green">
+                             <i class="fa-solid fa-user-plus"></i> নতুন সদস্য যোগ করুন (আবেদন)
+                         </a>
+-                    </div>
+-                @endcan
++                    @endcan
++                </div>
+             </div>
+ 
+             <div class="cm-table-wrap">
+@@ -170,7 +172,7 @@
+                                 </td>
+                                 <td>
+                                     @if ($member->committee)
+-                                        <a href="{{ route('admin.committees.show', $member->committee) }}" class="fw-semibold text-decoration-none text-primary">
++                                        <a @can('committees.view') href="{{ route('admin.committees.show', $member->committee) }}" @endcan class="fw-semibold text-decoration-none text-primary">
+                                             {{ $member->committee->name_bn }}
+                                         </a>
+                                     @else
+diff --git a/resources/views/partials/admin/sidebar.blade.php b/resources/views/partials/admin/sidebar.blade.php
+index ec7f46c..540054c 100644
+--- a/resources/views/partials/admin/sidebar.blade.php
++++ b/resources/views/partials/admin/sidebar.blade.php
+@@ -204,7 +204,7 @@ class="fa-solid fa-chevron-down arrow"></i></button>
+         @endif
+ 
+         @if (system_feature_enabled('committee'))
+-            @canany(['committees.view', 'committees.create', 'committee-types.view', 'committee-levels.view', 'committee-designations.view'])
++            @canany(['committee-members.view', 'committee-applications.view', 'committees.view', 'committees.create', 'committee-types.view', 'committee-levels.view', 'committee-designations.view'])
+                 @php($committeeRoutes = ['admin.committee-types.*', 'admin.committee-levels.*', 'admin.committee-designations.*', 'admin.committees.*'])
+                 <button class="side-link has-sub {{ request()->routeIs($committeeRoutes) ? 'expanded selected' : '' }}"
+                     data-target="committee" aria-controls="committee"
+@@ -227,12 +227,12 @@ class="fa-regular fa-clipboard"></i>
+                             href="{{ route('admin.committees.approvals') }}"
+                             @if (request()->routeIs('admin.committees.approvals')) aria-current="page" @endif>কমিটির অনুমোদন</a>
+                     @endcan
+-                    @can('committees.view')
++                    @can('committee-members.view')
+                         <a class="{{ request()->routeIs('admin.committees.members.index') ? 'active' : '' }}"
+                             href="{{ route('admin.committees.members.index') }}"
+                             @if (request()->routeIs('admin.committees.members.index')) aria-current="page" @endif>কমিটির সদস্য তালিকা</a>
+                     @endcan
+-                    @can('committees.view')
++                    @can('committee-applications.view')
+                         <a class="{{ request()->routeIs('admin.committees.member-applications.*') ? 'active' : '' }}"
+                             href="{{ route('admin.committees.member-applications.index') }}"
+                             @if (request()->routeIs('admin.committees.member-applications.*')) aria-current="page" @endif>সদস্য আবেদন তালিকা</a>
+diff --git a/routes/web.php b/routes/web.php
+index 677a09e..4c38d5b 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -296,25 +296,25 @@
+         ->middleware('can:committees.approve')
+         ->name('committees.approval.decide');
+     Route::get('committees/member-applications', [CommitteeMemberApplicationController::class, 'index'])
+-        ->middleware('can:committees.view')
++        ->middleware('can:committee-applications.view')
+         ->name('committees.member-applications.index');
+     Route::get('committees/member-applications/create', [CommitteeMemberApplicationController::class, 'create'])
+-        ->middleware('can:committees.edit')
++        ->middleware('can:committee-applications.create')
+         ->name('committees.member-applications.create');
+     Route::post('committees/member-applications', [CommitteeMemberApplicationController::class, 'store'])
+-        ->middleware('can:committees.edit')
++        ->middleware('can:committee-applications.create')
+         ->name('committees.member-applications.store');
+     Route::get('committees/member-applications/{application}', [CommitteeMemberApplicationController::class, 'show'])
+-        ->middleware('can:committees.view')
++        ->middleware('can:committee-applications.view')
+         ->name('committees.member-applications.show');
+     Route::get('committees/member-applications/{application}/document', [CommitteeMemberApplicationController::class, 'document'])
+-        ->middleware('can:committees.view')
++        ->middleware('can:committee-applications.view')
+         ->name('committees.member-applications.document');
+     Route::post('committees/member-applications/{application}/decide', [CommitteeMemberApplicationController::class, 'decide'])
+-        ->middleware('can:committees.approve')
++        ->middleware('can:committee-applications.approve')
+         ->name('committees.member-applications.decide');
+     Route::get('committees/members', [CommitteeController::class, 'membersIndex'])
+-        ->middleware('can:committees.view')
++        ->middleware('can:committee-members.view')
+         ->name('committees.members.index');
+     Route::post('committees/members', [CommitteeController::class, 'storeAnyMember'])
+         ->middleware('can:committees.edit')
+@@ -336,7 +336,6 @@
+         ->middleware('can:committees.view')
+         ->name('committees.pdf');
+     Route::get('committees/member-search', [CommitteeController::class, 'memberSearch'])
+-        ->middleware('can:committees.view')
+         ->name('committees.member-search');
+     Route::resource('committees', CommitteeController::class)
+         ->middlewareFor(['index', 'show'], 'can:committees.view')

@@ -116,7 +116,7 @@
         <section class="cm-panel">
             <div class="cm-panel-header">
                 <h2><i class="fa-solid fa-list-check"></i> আবেদন তালিকা ({{ system_number($items->total()) }} টি)</h2>
-                @can('committees.edit')
+                @can('committee-applications.create')
                     <div class="cm-panel-tools">
                         <a href="{{ route('admin.committees.member-applications.create') }}" class="cm-btn cm-btn-sm cm-btn-green">
                             <i class="fa-solid fa-plus"></i> নতুন সদস্য আবেদন

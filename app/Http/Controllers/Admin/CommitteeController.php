@@ -710,6 +710,9 @@ class CommitteeController extends Controller
 
     public function memberSearch(Request $request): JsonResponse
     {
+        // Used by the committee pages and by the application form
+        abort_unless($request->user()->canAny(['committees.view', 'committee-applications.create']), 403);
+
         $term = trim((string) $request->query('q', ''));
         $excludeCommitteeId = $request->integer('committee_id') ?: null;
 

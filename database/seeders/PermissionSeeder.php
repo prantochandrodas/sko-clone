@@ -236,6 +236,8 @@ class PermissionSeeder extends Seeder
                         'delete' => 'কমিটি মুছে ফেলা',
                     ],
                 ],
+                'committee-members' => ['কমিটির সদস্য তালিকা', ['view' => 'কমিটির সদস্য তালিকা দেখা']],
+                'committee-applications' => ['কমিটি সদস্য আবেদন', ['view' => 'কমিটি সদস্য আবেদন তালিকা ও বিস্তারিত দেখা', 'create' => 'কমিটি সদস্য আবেদন করা', 'approve' => 'কমিটি সদস্য আবেদন অনুমোদন বা প্রত্যাখ্যান করা']],
                 'news' => ['সংবাদ ব্যবস্থাপনা', ['view' => 'সংবাদ তালিকা দেখা', 'create' => 'নতুন সংবাদ তৈরি', 'edit' => 'সংবাদ সম্পাদনা ও প্রকাশ', 'delete' => 'সংবাদ মুছে ফেলা']],
                 'events' => ['অনুষ্ঠান ব্যবস্থাপনা', ['view' => 'অনুষ্ঠান তালিকা দেখা', 'create' => 'নতুন অনুষ্ঠান তৈরি', 'edit' => 'অনুষ্ঠান সম্পাদনা ও প্রকাশ', 'delete' => 'অনুষ্ঠান মুছে ফেলা']],
                 'notice-categories' => ['নোটিশ ক্যাটাগরি ব্যবস্থাপনা', ['view' => 'নোটিশ ক্যাটাগরি তালিকা দেখা', 'create' => 'নতুন নোটিশ ক্যাটাগরি তৈরি', 'edit' => 'নোটিশ ক্যাটাগরি সম্পাদনা', 'delete' => 'নোটিশ ক্যাটাগরি মুছে ফেলা']],
@@ -332,11 +334,15 @@ class PermissionSeeder extends Seeder
             }
         }
 
+        $created = [];
         foreach ($permissions as $name => $metadata) {
-            Permission::query()->updateOrCreate(
+            $permission = Permission::query()->updateOrCreate(
                 ['name' => $name, 'guard_name' => 'web'],
                 [...$metadata, 'is_system' => true],
             );
+            if ($permission->wasRecentlyCreated) {
+                $created[] = $name;
+            }
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -359,6 +365,23 @@ class PermissionSeeder extends Seeder
                 $user->givePermissionTo($actions);
             }
             $legacy->delete();
+        }
+
+        // Only when a permission is new: whoever had access before keeps it
+        $inherited = [
+            'committee-members.view' => 'committees.view',
+            'committee-applications.view' => 'committees.view',
+            'committee-applications.create' => 'committees.edit',
+            'committee-applications.approve' => 'committees.approve',
+        ];
+        foreach (array_intersect_key($inherited, array_flip($created)) as $new => $old) {
+            $source = Permission::query()->where('name', $old)->where('guard_name', 'web')->first();
+            foreach ($source?->roles()->get() ?? [] as $role) {
+                $role->givePermissionTo($new);
+            }
+            foreach ($source?->users()->get() ?? [] as $user) {
+                $user->givePermissionTo($new);
+            }
         }
 
         Role::findOrCreate('superadmin', 'web')->syncPermissions(

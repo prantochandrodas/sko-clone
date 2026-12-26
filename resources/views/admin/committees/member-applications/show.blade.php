@@ -37,7 +37,7 @@
                         <dt>কমিটি</dt>
                         <dd>
                             @if ($application->committee)
-                                <a href="{{ route('admin.committees.show', $application->committee) }}" class="fw-semibold text-decoration-none text-primary">
+                                <a @can('committees.view') href="{{ route('admin.committees.show', $application->committee) }}" @endcan class="fw-semibold text-decoration-none text-primary">
                                     {{ $application->committee->displayNameWithOrganization('bn') }}
                                 </a>
                             @else
@@ -78,7 +78,7 @@
                     </dl>
 
                     @if ($application->approval_status === 'pending')
-                        @can('committees.approve')
+                        @can('committee-applications.approve')
                             @if ($authority)
                             <div class="border-top pt-3">
                                 <form method="POST" action="{{ route('admin.committees.member-applications.decide', $application) }}" class="d-grid gap-2">
