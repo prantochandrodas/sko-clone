@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="bn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#052a5c">
+    <title>সদস্য ফি পরিশোধ | SKO সদস্য পোর্টাল</title>
+    <meta name="description" content="SKO সদস্য পোর্টাল — প্রোফাইল, সদস্যপদ, আবেদন, পেমেন্ট, ডিজিটাল আইডি ও সেবা ব্যবস্থাপনা।">
+    <link rel="icon" href="assets/images/favicon.png">
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/payment.css">
+</head>
+
+<body data-page="payment">
+    <a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
+
+    <div class="app">
+        <aside class="sidebar" id="sidebar" aria-label="সাইডবার মেনু">
+            <div class="sidebar__brand">
+                <a href="index.html" aria-label="SKO হোম"><img src="assets/images/logo-white.png" alt="SKO" width="100" height="38"></a>
+                <button class="sidebar__close" type="button" data-close-menu aria-label="মেনু বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sidebar__user">
+                <img src="assets/images/member-avatar.jpg" alt="" width="44" height="44">
+                <div><b>মোঃ রফিকুল ইসলাম</b><small><i class="fa-solid fa-circle-check"></i> যাচাইকৃত সদস্য</small></div>
+            </div>
+            <nav class="nav" aria-label="প্রধান নেভিগেশন"><a class="nav__link" href="index.html"><i class="fa-solid fa-house"></i><span>ড্যাশবোর্ড</span></a><a class="nav__link" href="profile.html"><i class="fa-regular fa-user"></i><span>আমার প্রোফাইল</span></a>
+                <details class="nav__group" open>
+                    <summary class="nav__group-head"><i class="fa-regular fa-credit-card"></i><span>সদস্যপদ ও ফি</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="membership.html"><i class="fa-solid fa-users"></i><span>সদস্যপদ তথ্য</span></a><a class="nav__link nav__link--sub" href="renewal.html"><i class="fa-solid fa-arrows-rotate"></i><span>সদস্যপদ নবায়ন</span></a>
+                        <a class="nav__link nav__link--sub is-active" aria-current="page" href="payment.html"><i class="fa-regular fa-credit-card"></i><span>ফি পরিশোধ</span></a><a class="nav__link nav__link--sub" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i><span>পেমেন্ট ইতিহাস</span></a></div>
+                </details>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-signature"></i><span>সেবাসমূহের আবেদন</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা আবেদন</span></a><a class="nav__link nav__link--sub" href="application.html"><i class="fa-regular fa-file-lines"></i><span>সদস্যপদ আবেদন</span></a>
+                        <a class="nav__link nav__link--sub" href="tracking.html"><i class="fa-solid fa-list-check"></i><span>আবেদনের অবস্থা</span></a><a class="nav__link nav__link--sub" href="requests.html"><i class="fa-solid fa-inbox"></i><span>আমার সেবা অনুরোধ</span></a></div>
+                </details><a class="nav__link" href="events.html"><i class="fa-regular fa-calendar-check"></i><span>অনুষ্ঠান ও নিবন্ধন</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-circle-check"></i><span>সনদপত্র ও ডকুমেন্ট</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>ডিজিটাল আইডি কার্ড</span></a><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-award"></i><span>সনদপত্র আবেদন</span></a></div>
+                </details><a class="nav__link" href="notifications.html"><i class="fa-regular fa-newspaper"></i><span>সংবাদ ও নোটিশ</span></a><button class="nav__link" type="button" data-toast="প্রকাশনা (পত্রিকা) বিভাগটি শীঘ্রই চালু হচ্ছে।"><i class="fa-solid fa-book-open"></i><span>প্রকাশনা (পত্রিকা)</span></button>
+                <a class="nav__link" href="committee.html"><i class="fa-solid fa-people-group"></i><span>সহযোগী সংগঠন</span></a><a class="nav__link" href="notifications.html"><i class="fa-regular fa-envelope"></i><span>বার্তা/ইনবক্স</span><span class="nav__badge nav__badge--red">২</span></a>
+                <button class="nav__link" type="button" data-feedback><i class="fa-regular fa-comment-dots"></i><span>অভিযোগ ও পরামর্শ</span></button><button class="nav__link" type="button" data-faq><i class="fa-regular fa-circle-question"></i><span>সহায়তা কেন্দ্র (FAQ)</span></button></nav>
+            <div class="sidebar__footer">
+                <button class="logout-btn" type="button" data-logout><i class="fa-solid fa-power-off"></i> লগআউট</button>
+                <i class="fa-solid fa-book-open-reader sidebar__deco" aria-hidden="true"></i>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim" hidden></div>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="topbar__left">
+                    <button class="icon-btn menu-btn" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars-staggered"></i></button>
+                    <a class="topbar__brand" href="index.html" aria-label="SKO হোম"><img src="assets/images/logo.png" alt="SKO" width="84" height="32"></a>
+                    <div class="org notranslate" translate="no"><b>শিক্ষক কর্মচারী ঐক্য জোট (SKO)</b><small>কেন্দ্রীয় সংগঠন ও সহযোগী সংগঠনসমূহ</small></div>
+                    <span class="portal-pill"><i class="fa-regular fa-user"></i> সদস্য পোর্টাল</span>
+                    <nav class="breadcrumb" aria-label="Breadcrumb"><span>সদস্য পোর্টাল</span><i class="fa-solid fa-chevron-right"></i><b>ফি পরিশোধ</b></nav>
+                </div>
+                <div class="topbar__right">
+                    <button class="search-trigger" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i><span>পেজ খুঁজুন…</span><kbd>Ctrl K</kbd></button>
+                    <button class="icon-btn search-icon" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="নোটিফিকেশন"><i class="fa-regular fa-bell"></i><span class="badge-dot" data-unread>৪</span></a>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="বার্তা"><i class="fa-regular fa-envelope"></i><span class="badge-dot">২</span></a>
+                    <div class="lang notranslate" translate="no">
+                        <button class="lang-btn" type="button" data-lang aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="ভাষা পরিবর্তন"><i class="fa-solid fa-globe"></i> <span>বাংলা</span> <i class="fa-solid fa-chevron-down lang-btn__caret"></i></button>
+                        <div class="lang__menu" id="langMenu" hidden><button type="button" data-set-lang="bn">বাংলা</button><button type="button" data-set-lang="en">English</button></div>
+                    </div>
+                    <div class="profile">
+                        <button class="profile__btn" id="profileBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu">
+              <img src="assets/images/member-avatar.jpg" alt="প্রোফাইল" width="38" height="38">
+              <span class="profile__meta"><b>মোঃ রফিকুল ইসলাম</b><small>SKO সদস্য</small></span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+                        <div class="profile__menu" id="profileMenu" hidden>
+                            <a href="profile.html"><i class="fa-regular fa-id-card"></i> আমার প্রোফাইল</a>
+                            <a href="security.html"><i class="fa-solid fa-shield-halved"></i> নিরাপত্তা সেটিংস</a>
+                            <hr>
+                            <button class="is-danger" type="button" data-logout><i class="fa-solid fa-arrow-right-from-bracket"></i> লগআউট</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page pay" id="main" tabindex="-1">
+
+                <!-- Hero -->
+                <header class="pay-hero">
+                    <div class="pay-hero__icon" aria-hidden="true"><i class="fa-regular fa-credit-card"></i></div>
+                    <div class="pay-hero__copy">
+                        <h1>Membership Fee &amp; Payment <span>– সদস্য ফি পরিশোধ</span></h1>
+                        <p>আপনার সদস্যপদের ফি নিরাপদ ও সহজ উপায়ে অনলাইনে পরিশোধ করুন।</p>
+                    </div>
+                    <div class="pay-hero__art" aria-hidden="true">
+                        <i class="fa-solid fa-laptop pay-hero__laptop"></i>
+                        <span class="pay-hero__check"><i class="fa-solid fa-check"></i></span>
+                        <i class="fa-solid fa-credit-card pay-hero__card"></i>
+                    </div>
+                </header>
+
+                <!-- Progress -->
+                <ol class="pay-steps" aria-label="পেমেন্টের ধাপ">
+                    <li class="is-active" data-step-indicator="1" aria-current="step"><b>১</b><span>ফি নির্বাচন<small>(Select Fee)</small></span></li>
+                    <li data-step-indicator="2"><b>২</b><span>বিস্তারিত যাচাই<small>(Verify Details)</small></span></li>
+                    <li data-step-indicator="3"><b>৩</b><span>পেমেন্ট<small>(Payment)</small></span></li>
+                    <li data-step-indicator="4"><b>৪</b><span>রসিদ<small>(Receipt)</small></span></li>
+                </ol>
+
+                <!-- Member + membership -->
+                <section class="pay-member" aria-label="সদস্য ও সদস্যপদের তথ্য">
+                    <article class="pay-card pay-profile">
+                        <div class="pay-profile__photo">
+                            <img src="assets/images/member-avatar.jpg" alt="মোঃ রফিকুল ইসলামের প্রোফাইল ছবি" width="96" height="96">
+                            <span class="pay-profile__verified" title="যাচাইকৃত সদস্য"><i class="fa-solid fa-check"></i></span>
+                        </div>
+                        <div class="pay-profile__info">
+                            <h2>মোঃ রফিকুল ইসলাম</h2>
+                            <p class="pay-profile__id"><i class="fa-regular fa-id-badge"></i> SKO ID : <b>SKO-102458</b></p>
+                            <a href="tel:+8801712345678"><i class="fa-solid fa-phone"></i> +880 1712-345678</a>
+                            <a href="mailto:rafiqul.islam@gmail.com"><i class="fa-regular fa-envelope"></i> rafiqul.islam@gmail.com</a>
+                        </div>
+                    </article>
+
+                    <article class="pay-card pay-membership">
+                        <h2 class="pay-card__title"><i class="fa-regular fa-file-lines"></i> সদস্যপদের সারসংক্ষেপ</h2>
+                        <dl class="pay-membership__grid">
+                            <div><i class="fa-solid fa-people-group"></i><dt>সংগঠন</dt><dd id="payOrg">BSTA</dd></div>
+                            <div><i class="fa-regular fa-address-card"></i><dt>সদস্য নং</dt><dd id="payMemberNo">BSTA-45896</dd></div>
+                            <div><i class="fa-regular fa-calendar-days"></i><dt>বর্তমান মেয়াদ</dt><dd>০১ জানু, ২০২৫ – ৩১ ডিসে, ২০২৫</dd></div>
+                            <div class="is-expiry"><i class="fa-regular fa-calendar-xmark"></i><dt>নবায়নের শেষ তারিখ</dt><dd>৩১ ডিসেম্বর, ২০২৫ <em>(আর ২০ দিন)</em></dd></div>
+                        </dl>
+                    </article>
+                </section>
+
+                <!-- Steps -->
+                <div class="pay-layout" id="payLayout">
+
+                    <!-- STEP 1 -->
+                    <section class="pay-step pay-step--1" data-payment-step="1" aria-label="ধাপ ১: ফি ও পেমেন্ট মাধ্যম নির্বাচন">
+                        <article class="pay-card pay-fees">
+                            <header class="pay-card__head">
+                                <h2 class="pay-card__title"><i class="fa-regular fa-square-check"></i> পরিশোধযোগ্য ফি নির্বাচন করুন</h2>
+                                <span class="pay-card__hint">একটি নির্বাচন করুন</span>
+                            </header>
+                            <div class="pay-options" role="radiogroup" aria-label="ফি নির্বাচন">
+                                <label class="pay-opt is-selected">
+                                    <input type="radio" name="feeType" value="renewal" data-amount="500" checked>
+                                    <span class="pay-opt__check"><i class="fa-solid fa-check"></i></span>
+                                    <span class="pay-opt__icon"><i class="fa-regular fa-calendar-check"></i></span>
+                                    <span class="pay-opt__text"><b>বার্ষিক সদস্য ফি (নবায়ন)</b><small>Annual Membership Fee (Renewal)</small></span>
+                                    <strong class="pay-opt__price">৳ ৫০০</strong>
+                                </label>
+                                <label class="pay-opt">
+                                    <input type="radio" name="feeType" value="new" data-amount="1000">
+                                    <span class="pay-opt__check"><i class="fa-solid fa-check"></i></span>
+                                    <span class="pay-opt__icon"><i class="fa-solid fa-circle-plus"></i></span>
+                                    <span class="pay-opt__text"><b>নতুন সদস্যপদ ফি</b><small>New Membership Fee</small></span>
+                                    <strong class="pay-opt__price">৳ ১,০০০</strong>
+                                </label>
+                                <label class="pay-opt is-disabled">
+                                    <input type="radio" name="feeType" value="due" data-amount="0" disabled>
+                                    <span class="pay-opt__check"><i class="fa-solid fa-check"></i></span>
+                                    <span class="pay-opt__icon"><i class="fa-solid fa-arrows-rotate"></i></span>
+                                    <span class="pay-opt__text"><b>পূর্বের বকেয়া ফি (যদি থাকে)</b><small>Previous Due (if any)</small></span>
+                                    <strong class="pay-opt__price">৳ ০</strong>
+                                    <em class="pay-opt__tag">কোনো বকেয়া নেই</em>
+                                </label>
+                                <label class="pay-opt">
+                                    <input type="radio" name="feeType" value="other" data-amount="100">
+                                    <span class="pay-opt__check"><i class="fa-solid fa-check"></i></span>
+                                    <span class="pay-opt__icon"><i class="fa-regular fa-file-lines"></i></span>
+                                    <span class="pay-opt__text"><b>অন্যান্য ফি</b><small>Other Fee (e.g. ID Card, Certificate)</small></span>
+                                    <strong class="pay-opt__price">৳ ১০০</strong>
+                                </label>
+                            </div>
+                            <div class="pay-field pay-other" id="otherFeeField" hidden>
+                                <label for="otherFeeNote">ফি-এর বিবরণ <span class="pay-req">*</span></label>
+                                <input class="input" id="otherFeeNote" maxlength="100" placeholder="যেমন: আইডি কার্ড ফি / সনদ ফি" autocomplete="off" aria-describedby="otherFeeError">
+                                <p class="pay-error" id="otherFeeError" role="alert" hidden></p>
+                            </div>
+                        </article>
+
+                        <article class="pay-card pay-methods">
+                            <header class="pay-card__head">
+                                <h2 class="pay-card__title"><i class="fa-regular fa-credit-card"></i> পেমেন্টের মাধ্যম নির্বাচন করুন</h2>
+                            </header>
+                            <div class="pay-method-list" role="radiogroup" aria-label="পেমেন্টের মাধ্যম">
+                                <label class="pay-method is-selected">
+                                    <input type="radio" name="paymentMethod" value="bkash" checked>
+                                    <span class="pay-method__radio"></span>
+                                    <span class="pay-brand pay-brand--bkash">bKash</span>
+                                    <span class="pay-method__name"><b>bKash</b><small>মোবাইল ব্যাংকিং</small></span>
+                                </label>
+                                <label class="pay-method">
+                                    <input type="radio" name="paymentMethod" value="nagad">
+                                    <span class="pay-method__radio"></span>
+                                    <span class="pay-brand pay-brand--nagad">নগদ</span>
+                                    <span class="pay-method__name"><b>নগদ</b><small>মোবাইল ব্যাংকিং</small></span>
+                                </label>
+                                <label class="pay-method">
+                                    <input type="radio" name="paymentMethod" value="rocket">
+                                    <span class="pay-method__radio"></span>
+                                    <span class="pay-brand pay-brand--rocket">রকেট</span>
+                                    <span class="pay-method__name"><b>রকেট</b><small>মোবাইল ব্যাংকিং</small></span>
+                                </label>
+                                <label class="pay-method">
+                                    <input type="radio" name="paymentMethod" value="card">
+                                    <span class="pay-method__radio"></span>
+                                    <span class="pay-brand pay-brand--card"><i class="fa-brands fa-cc-visa"></i><i class="fa-brands fa-cc-mastercard"></i></span>
+                                    <span class="pay-method__name"><b>কার্ড পেমেন্ট</b><small>Visa / Mastercard</small></span>
+                                </label>
+                                <label class="pay-method">
+                                    <input type="radio" name="paymentMethod" value="bank">
+                                    <span class="pay-method__radio"></span>
+                                    <span class="pay-brand pay-brand--bank"><i class="fa-solid fa-building-columns"></i></span>
+                                    <span class="pay-method__name"><b>ব্যাংক ট্রান্সফার</b><small>(অনলাইন ব্যাংকিং)</small></span>
+                                </label>
+                            </div>
+
+                            <div class="pay-field pay-account" id="paymentAccountField">
+                                <label for="paymentAccount" id="paymentAccountLabel">পেমেন্ট অ্যাকাউন্ট / মোবাইল নম্বর <span class="pay-req">*</span></label>
+                                <div class="pay-input" id="paymentInputWrap">
+                                    <i class="fa-solid fa-mobile-screen-button" id="paymentAccountIcon" aria-hidden="true"></i>
+                                    <input class="input" id="paymentAccount" type="tel" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="01XXXXXXXXX" aria-describedby="paymentAccountHint paymentAccountError">
+                                </div>
+                                <p class="pay-hint" id="paymentAccountHint">যে bKash নম্বর থেকে পেমেন্ট করবেন সেটি লিখুন।</p>
+                                <p class="pay-error" id="paymentAccountError" role="alert" hidden></p>
+                            </div>
+                            <div class="pay-gateway-note" id="gatewayNote" hidden>
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <p>কার্ড পেমেন্টের জন্য আপনাকে অনুমোদিত পেমেন্ট গেটওয়েতে পাঠানো হবে। <b>এখানে কার্ড নম্বর, PIN বা OTP দেবেন না।</b></p>
+                            </div>
+                        </article>
+                    </section>
+
+                    <!-- STEP 2 -->
+                    <section class="pay-card pay-step pay-review" data-payment-step="2" hidden aria-label="ধাপ ২: বিস্তারিত যাচাই">
+                        <header class="pay-card__head">
+                            <h2 class="pay-card__title"><i class="fa-solid fa-clipboard-check"></i> পেমেন্টের বিস্তারিত যাচাই করুন</h2>
+                            <button class="pay-edit" type="button" data-edit-step="1"><i class="fa-solid fa-pen"></i> পরিবর্তন</button>
+                        </header>
+                        <dl class="pay-review__grid">
+                            <div><dt>সদস্যের নাম</dt><dd>মোঃ রফিকুল ইসলাম</dd></div>
+                            <div><dt>সদস্য আইডি</dt><dd>SKO-102458</dd></div>
+                            <div><dt>নির্বাচিত ফি</dt><dd id="reviewFee">বার্ষিক সদস্য ফি (নবায়ন)</dd></div>
+                            <div><dt>পেমেন্ট মাধ্যম</dt><dd id="reviewMethod">bKash</dd></div>
+                            <div><dt>পেমেন্ট অ্যাকাউন্ট</dt><dd id="reviewAccount">—</dd></div>
+                            <div><dt>ইনভয়েস নম্বর</dt><dd>INV-SKO-2026-1025</dd></div>
+                        </dl>
+                        <div class="pay-review__total"><span>সর্বমোট পরিশোধযোগ্য</span><strong id="reviewTotal">৳ ৫০০</strong></div>
+                        <label class="pay-consent" id="consentLabel">
+                            <input type="checkbox" id="paymentConsent">
+                            <span class="pay-consent__box"><i class="fa-solid fa-check"></i></span>
+                            <span class="pay-consent__text">আমি পেমেন্টের বিবরণ যাচাই করেছি এবং প্রদত্ত তথ্য সঠিক বলে নিশ্চিত করছি।</span>
+                        </label>
+                        <p class="pay-error" id="consentError" role="alert" hidden>এগিয়ে যেতে উপরের ঘরে টিক দিয়ে সম্মতি দিন।</p>
+                    </section>
+
+                    <!-- STEP 3 -->
+                    <section class="pay-card pay-step pay-confirm" data-payment-step="3" hidden aria-label="ধাপ ৩: পেমেন্ট নিশ্চিতকরণ">
+                        <div class="pay-confirm__icon"><i class="fa-solid fa-lock"></i></div>
+                        <h2>পেমেন্ট নিশ্চিতকরণ</h2>
+                        <p>আপনার নির্বাচিত পেমেন্ট মাধ্যমের মাধ্যমে লেনদেন চালিয়ে যেতে প্রস্তুত।</p>
+                        <div class="pay-confirm__amount"><small>পরিশোধযোগ্য পরিমাণ</small><strong id="processingTotal">৳ ৫০০</strong><span id="processingMethod">bKash</span></div>
+                        <div class="pay-demo"><i class="fa-solid fa-circle-info"></i><span>এটি একটি ফ্রন্টএন্ড ডেমো। কোনো প্রকৃত অর্থ লেনদেন হবে না। লাইভ পেমেন্টের জন্য অনুমোদিত পেমেন্ট গেটওয়ে সংযুক্ত করতে হবে।</span></div>
+                    </section>
+
+                    <!-- STEP 4 -->
+                    <section class="pay-card pay-step pay-receipt" data-payment-step="4" hidden aria-label="ধাপ ৪: রসিদ">
+                        <div class="pay-receipt__success"><i class="fa-solid fa-check"></i></div>
+                        <h2>পেমেন্ট অনুরোধ সম্পন্ন হয়েছে</h2>
+                        <p class="pay-receipt__sub">এটি একটি ডেমো রসিদ; কোনো প্রকৃত লেনদেন হয়নি।</p>
+                        <dl class="pay-receipt__details">
+                            <div><dt>রসিদ / ট্রানজ্যাকশন আইডি</dt><dd id="receiptTxn">—</dd></div>
+                            <div><dt>সদস্য</dt><dd>মোঃ রফিকুল ইসলাম · SKO-102458</dd></div>
+                            <div><dt>ফি</dt><dd id="receiptFee">—</dd></div>
+                            <div><dt>পেমেন্ট মাধ্যম</dt><dd id="receiptMethod">—</dd></div>
+                            <div><dt>তারিখ</dt><dd id="receiptDate">—</dd></div>
+                            <div class="is-total"><dt>মোট</dt><dd id="receiptTotal">—</dd></div>
+                        </dl>
+                        <div class="pay-receipt__actions">
+                            <button class="btn btn--primary" type="button" id="printReceipt"><i class="fa-solid fa-print"></i> রসিদ প্রিন্ট</button>
+                            <button class="btn btn--outline" type="button" id="downloadReceipt"><i class="fa-solid fa-download"></i> রসিদ ডাউনলোড</button>
+                            <a class="btn btn--ghost" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> পেমেন্ট ইতিহাস</a>
+                        </div>
+                    </section>
+
+                    <!-- Sidebar summary -->
+                    <aside class="pay-side" id="paySide" aria-label="পেমেন্ট সারসংক্ষেপ">
+                        <article class="pay-card pay-summary">
+                            <header class="pay-card__head"><h2 class="pay-card__title"><i class="fa-solid fa-receipt"></i> পেমেন্ট সারসংক্ষেপ</h2></header>
+                            <dl class="pay-summary__rows">
+                                <div><dt>নির্বাচিত ফি</dt><dd id="selectedFeeName">৳ ৫০০</dd></div>
+                                <div><dt>সার্ভিস চার্জ</dt><dd id="serviceCharge">৳ ০</dd></div>
+                            </dl>
+                            <div class="pay-summary__total"><span><i class="fa-regular fa-circle-check"></i> মোট পরিশোধযোগ্য</span><strong id="grandTotal">৳ ৫০০</strong></div>
+                            <div class="pay-note"><i class="fa-solid fa-circle-info"></i><p><b>নোট:</b> সদস্যদের জন্য কোনো অতিরিক্ত সফটওয়্যার সার্ভিস চার্জ প্রযোজ্য নয়।</p></div>
+                        </article>
+                        <article class="pay-card pay-secure">
+                            <header class="pay-card__head"><h2 class="pay-card__title"><i class="fa-solid fa-shield-halved"></i> নিরাপদ পেমেন্ট</h2></header>
+                            <ul>
+                                <li><i class="fa-solid fa-circle-check"></i> SSL সুরক্ষিত পেমেন্ট গেটওয়ে</li>
+                                <li><i class="fa-solid fa-circle-check"></i> নির্ভরযোগ্য পেমেন্ট গেটওয়ে</li>
+                                <li><i class="fa-solid fa-circle-check"></i> তাৎক্ষণিক পেমেন্ট নিশ্চিতকরণ</li>
+                                <li><i class="fa-solid fa-circle-check"></i> ডিজিটাল রসিদ (PDF) ডাউনলোড সুবিধা</li>
+                            </ul>
+                        </article>
+                    </aside>
+                </div>
+
+                <!-- Action bar (sticky on mobile) -->
+                <div class="pay-bar" id="paymentActions">
+                    <a class="btn btn--outline pay-bar__back" id="paymentBack" href="renewal.html"><i class="fa-solid fa-arrow-left"></i> <span>পূর্বের ধাপে যান</span></a>
+                    <div class="pay-bar__total" aria-live="polite"><small>মোট</small><b id="barTotal">৳ ৫০০</b></div>
+                    <button class="btn btn--success pay-bar__next" type="button" id="paymentNext"><span>পেমেন্ট এখনই করুন</span> <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+                <p class="pay-footnote"><i class="fa-solid fa-lock"></i> নিরাপত্তার স্বার্থে কখনো আপনার PIN, OTP বা সম্পূর্ণ কার্ডের তথ্য এই পোর্টালে শেয়ার করবেন না।</p>
+            </main>
+
+            <footer class="footer">
+                <span>© ২০২৬ শিক্ষক কর্মচারী ঐক্য জোট (SKO)। সর্বস্বত্ব সংরক্ষিত।</span>
+                <span>সদস্য সেবা <b>•</b> নিরাপদ ও নির্ভরযোগ্য</span>
+            </footer>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="দ্রুত নেভিগেশন"><a class="bottom-nav__item" href="index.html"><i class="fa-solid fa-house"></i><span>হোম</span></a><a class="bottom-nav__item" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা</span></a>
+        <a class="bottom-nav__item" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>আইডি</span></a><a class="bottom-nav__item" href="notifications.html"><i class="fa-regular fa-bell"></i><span>নোটিস</span><span class="badge-dot" data-unread>৪</span></a>
+        <button class="bottom-nav__item" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars"></i><span>মেনু</span></button>
+    </nav>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <dialog class="modal" id="modal" aria-labelledby="modalTitle">
+        <div class="modal__head">
+            <h2 id="modalTitle"></h2><button class="icon-btn" type="button" data-modal-close aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal__body" id="modalBody"></div>
+        <div class="modal__foot"><button class="btn btn--ghost" type="button" id="modalCancel" data-modal-close>বাতিল</button><button class="btn btn--primary" type="button" id="modalConfirm">নিশ্চিত করুন</button></div>
+    </dialog>
+
+    <dialog class="modal palette" id="palette" aria-label="পেজ খুঁজুন">
+        <div class="palette__input"><i class="fa-solid fa-magnifying-glass"></i><input id="paletteInput" type="search" placeholder="কোন পেজে যেতে চান?" autocomplete="off" aria-label="পেজ খুঁজুন"></div>
+        <div class="palette__list" id="paletteList"></div>
+    </dialog>
+
+    <script src="js/pages.js"></script>
+    <script src="js/payment.js"></script>
+</body>
+
+</html>

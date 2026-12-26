@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="bn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#052a5c">
+    <title>নতুন সদস্যপদের আবেদন | SKO সদস্য পোর্টাল</title>
+    <meta name="description" content="SKO সদস্য পোর্টাল — প্রোফাইল, সদস্যপদ, আবেদন, পেমেন্ট, ডিজিটাল আইডি ও সেবা ব্যবস্থাপনা।">
+    <link rel="icon" href="assets/images/favicon.png">
+    <link rel="preload" href="assets/fonts/NotoSansBengali.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+
+<body data-page="application">
+    <a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
+
+    <div class="app">
+        <aside class="sidebar" id="sidebar" aria-label="সাইডবার মেনু">
+            <div class="sidebar__brand">
+                <a href="index.html" aria-label="SKO হোম"><img src="assets/images/logo-white.png" alt="SKO" width="100" height="38"></a>
+                <button class="sidebar__close" type="button" data-close-menu aria-label="মেনু বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sidebar__user">
+                <img src="assets/images/member-avatar.jpg" alt="" width="44" height="44">
+                <div><b>মোঃ রফিকুল ইসলাম</b><small><i class="fa-solid fa-circle-check"></i> যাচাইকৃত সদস্য</small></div>
+            </div>
+            <nav class="nav" aria-label="প্রধান নেভিগেশন"><a class="nav__link" href="index.html"><i class="fa-solid fa-house"></i><span>ড্যাশবোর্ড</span></a><a class="nav__link" href="profile.html"><i class="fa-regular fa-user"></i><span>আমার প্রোফাইল</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-regular fa-credit-card"></i><span>সদস্যপদ ও ফি</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="membership.html"><i class="fa-solid fa-users"></i><span>সদস্যপদ তথ্য</span></a><a class="nav__link nav__link--sub" href="renewal.html"><i class="fa-solid fa-arrows-rotate"></i><span>সদস্যপদ নবায়ন</span></a>
+                        <a class="nav__link nav__link--sub" href="payment.html"><i class="fa-regular fa-credit-card"></i><span>ফি পরিশোধ</span></a><a class="nav__link nav__link--sub" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i><span>পেমেন্ট ইতিহাস</span></a></div>
+                </details>
+                <details class="nav__group" open>
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-signature"></i><span>সেবাসমূহের আবেদন</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা আবেদন</span></a><a class="nav__link nav__link--sub is-active" aria-current="page" href="application.html"><i class="fa-regular fa-file-lines"></i><span>সদস্যপদ আবেদন</span></a>
+                        <a class="nav__link nav__link--sub" href="tracking.html"><i class="fa-solid fa-list-check"></i><span>আবেদনের অবস্থা</span></a><a class="nav__link nav__link--sub" href="requests.html"><i class="fa-solid fa-inbox"></i><span>আমার সেবা অনুরোধ</span></a></div>
+                </details><a class="nav__link" href="events.html"><i class="fa-regular fa-calendar-check"></i><span>অনুষ্ঠান ও নিবন্ধন</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-circle-check"></i><span>সনদপত্র ও ডকুমেন্ট</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>ডিজিটাল আইডি কার্ড</span></a><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-award"></i><span>সনদপত্র আবেদন</span></a></div>
+                </details><a class="nav__link" href="notifications.html"><i class="fa-regular fa-newspaper"></i><span>সংবাদ ও নোটিশ</span></a><button class="nav__link" type="button" data-toast="প্রকাশনা (পত্রিকা) বিভাগটি শীঘ্রই চালু হচ্ছে।"><i class="fa-solid fa-book-open"></i><span>প্রকাশনা (পত্রিকা)</span></button>
+                <a class="nav__link" href="committee.html"><i class="fa-solid fa-people-group"></i><span>সহযোগী সংগঠন</span></a><a class="nav__link" href="notifications.html"><i class="fa-regular fa-envelope"></i><span>বার্তা/ইনবক্স</span><span class="nav__badge nav__badge--red">২</span></a>
+                <button class="nav__link" type="button" data-feedback><i class="fa-regular fa-comment-dots"></i><span>অভিযোগ ও পরামর্শ</span></button><button class="nav__link" type="button" data-faq><i class="fa-regular fa-circle-question"></i><span>সহায়তা কেন্দ্র (FAQ)</span></button></nav>
+            <div class="sidebar__footer">
+                <button class="logout-btn" type="button" data-logout><i class="fa-solid fa-power-off"></i> লগআউট</button>
+                <i class="fa-solid fa-book-open-reader sidebar__deco" aria-hidden="true"></i>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim" hidden></div>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="topbar__left">
+                    <button class="icon-btn menu-btn" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars-staggered"></i></button>
+                    <a class="topbar__brand" href="index.html" aria-label="SKO হোম"><img src="assets/images/logo.png" alt="SKO" width="84" height="32"></a>
+                    <div class="org notranslate" translate="no"><b>শিক্ষক কর্মচারী ঐক্য জোট (SKO)</b><small>কেন্দ্রীয় সংগঠন ও সহযোগী সংগঠনসমূহ</small></div>
+                    <span class="portal-pill"><i class="fa-regular fa-user"></i> সদস্য পোর্টাল</span>
+                    <nav class="breadcrumb" aria-label="Breadcrumb"><span>সদস্য পোর্টাল</span><i class="fa-solid fa-chevron-right"></i><b>সদস্যপদ আবেদন</b></nav>
+                </div>
+                <div class="topbar__right">
+                    <button class="search-trigger" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i><span>পেজ খুঁজুন…</span><kbd>Ctrl K</kbd></button>
+                    <button class="icon-btn search-icon" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="নোটিফিকেশন"><i class="fa-regular fa-bell"></i><span class="badge-dot" data-unread>৪</span></a>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="বার্তা"><i class="fa-regular fa-envelope"></i><span class="badge-dot">২</span></a>
+                    <div class="lang notranslate" translate="no">
+                        <button class="lang-btn" type="button" data-lang aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="ভাষা পরিবর্তন"><i class="fa-solid fa-globe"></i> <span>বাংলা</span> <i class="fa-solid fa-chevron-down lang-btn__caret"></i></button>
+                        <div class="lang__menu" id="langMenu" hidden><button type="button" data-set-lang="bn">বাংলা</button><button type="button" data-set-lang="en">English</button></div>
+                    </div>
+                    <div class="profile">
+                        <button class="profile__btn" id="profileBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu">
+              <img src="assets/images/member-avatar.jpg" alt="প্রোফাইল" width="38" height="38">
+              <span class="profile__meta"><b>মোঃ রফিকুল ইসলাম</b><small>SKO সদস্য</small></span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+                        <div class="profile__menu" id="profileMenu" hidden>
+                            <a href="profile.html"><i class="fa-regular fa-id-card"></i> আমার প্রোফাইল</a>
+                            <a href="security.html"><i class="fa-solid fa-shield-halved"></i> নিরাপত্তা সেটিংস</a>
+                            <hr>
+                            <button class="is-danger" type="button" data-logout><i class="fa-solid fa-arrow-right-from-bracket"></i> লগআউট</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page" id="main" tabindex="-1">
+
+
+                <section class="app-hero" aria-labelledby="applicationTitle">
+                    <div class="app-hero__copy">
+                        <div class="app-breadcrumb"><span>সদস্য পোর্টাল</span><i class="fa-solid fa-chevron-right"></i><b>নতুন সদস্যপদের আবেদন</b></div>
+                        <h1 id="applicationTitle"><i class="fa-solid fa-user-plus"></i> নতুন সদস্যপদের আবেদন <span>(Apply for Membership)</span></h1>
+                        <p>আপনার পছন্দের সহযোগী সংগঠনে নতুন সদস্যপদের জন্য অনলাইনে আবেদন করুন।</p>
+                    </div>
+                    <div class="app-hero__art" aria-hidden="true"><img src="assets/images/hero-art.svg" alt="" width="600" height="240" decoding="async"></div>
+                </section>
+
+                <section class="apply-stepper-wrap" aria-label="আবেদনের ধাপ">
+                    <ol class="apply-stepper" id="applyStepper">
+                        <li class="is-current" aria-current="step"><span class="apply-stepper__num">1</span><span><b>সংগঠন নির্বাচন</b><small>Select Organization</small></span></li>
+                        <li><span class="apply-stepper__num">2</span><span><b>আবেদনকারীর তথ্য</b><small>Applicant Information</small></span></li>
+                        <li><span class="apply-stepper__num">3</span><span><b>প্রয়োজনীয় ডকুমেন্ট</b><small>Upload Documents</small></span></li>
+                        <li><span class="apply-stepper__num">4</span><span><b>আবেদন যাচাই ও দাখিল</b><small>Review &amp; Submit</small></span></li>
+                    </ol>
+                    <p class="apply-stepper-mobile" id="applyStepLabel" aria-live="polite"></p>
+                    <div class="apply-progress"><span id="applyProgressBar"></span></div>
+                </section>
+
+                <div class="apply-layout" id="membershipApplication">
+                    <section class="apply-main-card">
+                        <form id="membershipApplyForm" novalidate>
+                            <!-- STEP 1: Organization and membership plan -->
+                            <section class="apply-step" data-apply-step="0">
+                                <div class="apply-section-head">
+                                    <div>
+                                        <h2><i class="fa-solid fa-building-columns"></i> ধাপ ১: সংগঠন নির্বাচন (Select Organization)</h2>
+                                        <p>আপনি যে সহযোগী সংগঠনে সদস্য হতে চান, তা নির্বাচন করুন এবং প্রয়োজনীয় তথ্য পূরণ করুন।</p>
+                                    </div>
+                                    <span class="apply-required-note">* আবশ্যক</span>
+                                </div>
+                                <fieldset class="apply-fieldset">
+                                    <legend><i class="fa-solid fa-landmark"></i> সহযোগী সংগঠন নির্বাচন করুন <em>*</em></legend>
+                                    <div class="org-choice-grid">
+                                        <label class="org-choice is-selected">
+              <input type="radio" name="organization" value="বাংলাদেশ মাধ্যমিক শিক্ষক সমিতি (BSTA)" checked required>
+              <span class="org-choice__check"><i class="fa-solid fa-check"></i></span>
+              <img class="org-choice__logo" src="assets/images/logo-bsta.svg" alt="" width="56" height="56" loading="lazy">
+              <b>BSTA</b><span>বাংলাদেশ মাধ্যমিক<br>শিক্ষক সমিতি (BSTA)</span>
+            </label>
+                                        <label class="org-choice">
+              <input type="radio" name="organization" value="বাংলাদেশ শিক্ষক সমিতি (BTA)">
+              <span class="org-choice__check"><i class="fa-solid fa-check"></i></span>
+              <img class="org-choice__logo" src="assets/images/logo-bta.svg" alt="" width="56" height="56" loading="lazy">
+              <b>BTA</b><span>বাংলাদেশ<br>শিক্ষক সমিতি (BTA)</span>
+            </label>
+                                        <label class="org-choice">
+              <input type="radio" name="organization" value="বাংলাদেশ প্রধান শিক্ষক সমিতি">
+              <span class="org-choice__check"><i class="fa-solid fa-check"></i></span>
+              <i class="fa-solid fa-people-group org-choice__icon org-choice__icon--purple"></i>
+              <b>প্রধান শিক্ষক</b><span>বাংলাদেশ<br>প্রধান শিক্ষক সমিতি</span>
+            </label>
+                                        <label class="org-choice">
+              <input type="radio" name="organization" value="মাদ্রাসা শিক্ষক সমিতি">
+              <span class="org-choice__check"><i class="fa-solid fa-check"></i></span>
+              <i class="fa-solid fa-mosque org-choice__icon org-choice__icon--green"></i>
+              <b>মাদ্রাসা</b><span>মাদ্রাসা<br>শিক্ষক সমিতি</span>
+            </label>
+                                        <label class="org-choice">
+              <input type="radio" name="organization" value="কর্মচারী শিক্ষক সমিতি">
+              <span class="org-choice__check"><i class="fa-solid fa-check"></i></span>
+              <i class="fa-solid fa-users org-choice__icon org-choice__icon--blue"></i>
+              <b>কর্মচারী</b><span>কর্মচারী<br>শিক্ষক সমিতি</span>
+            </label>
+                                    </div>
+                                </fieldset>
+                                <div class="apply-plan-grid">
+                                    <fieldset class="apply-fieldset apply-choice-list">
+                                        <legend><i class="fa-solid fa-id-card"></i> সদস্যপদের ধরন <em>*</em></legend>
+                                        <label class="apply-radio-row is-selected"><input type="radio" name="memberType" value="সাধারণ সদস্য" checked><span class="apply-radio"></span><b>সাধারণ সদস্য</b></label>
+                                        <label class="apply-radio-row"><input type="radio" name="memberType" value="সহযোগী সদস্য"><span class="apply-radio"></span><b>সহযোগী সদস্য</b></label>
+                                        <label class="apply-radio-row"><input type="radio" name="memberType" value="জীবন সদস্য"><span class="apply-radio"></span><b>জীবন সদস্য</b></label>
+                                        <label class="apply-radio-row"><input type="radio" name="memberType" value="সম্মানীয় সদস্য"><span class="apply-radio"></span><b>সম্মানীয় সদস্য</b></label>
+                                    </fieldset>
+                                    <fieldset class="apply-fieldset apply-choice-list">
+                                        <legend><i class="fa-solid fa-wallet"></i> সদস্যপদ ফি পরিকল্পনা (Membership Fee Plan) <em>*</em></legend>
+                                        <label class="apply-radio-row is-selected"><input type="radio" name="feePlan" value="নিয়মিত সদস্যপদ – বার্ষিক" data-fee="500" data-label="বার্ষিক" checked><span class="apply-radio"></span><b>নিয়মিত সদস্যপদ – ৳ ৫০০ (বার্ষিক)</b></label>
+                                        <label class="apply-radio-row"><input type="radio" name="feePlan" value="৩ বছর মেয়াদি সদস্যপদ" data-fee="1400" data-label="৩ বছর মেয়াদি"><span class="apply-radio"></span><b>৩ বছর মেয়াদি সদস্যপদ – ৳ ১,৪০০ (ছাড়সহ)</b></label>
+                                        <label class="apply-radio-row"><input type="radio" name="feePlan" value="জীবন সদস্যপদ" data-fee="10000" data-label="আজীবন"><span class="apply-radio"></span><b>জীবন সদস্যপদ – ৳ ১০,০০০</b></label>
+                                    </fieldset>
+                                </div>
+                                <div class="apply-selection-summary">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                    <span><b>নির্বাচিত সংগঠন:</b> <strong data-summary-org>বাংলাদেশ মাধ্যমিক শিক্ষক সমিতি (BSTA)</strong></span>
+                                    <span class="apply-summary-divider"></span>
+                                    <span><i class="fa-regular fa-calendar"></i> সদস্যপদ ফি: <strong data-summary-fee>৳ ৫০০ (বার্ষিক)</strong></span>
+                                    <a href="membership.html"><i class="fa-solid fa-book-open"></i> সদস্যপদ নির্দেশিকা দেখুন</a>
+                                </div>
+                            </section>
+
+                            <!-- STEP 2: Applicant details -->
+                            <section class="apply-step" data-apply-step="1" hidden>
+                                <div class="apply-section-head">
+                                    <div>
+                                        <h2><i class="fa-solid fa-user-pen"></i> ধাপ ২: আবেদনকারীর তথ্য (Applicant Information)</h2>
+                                        <p>আপনার ব্যক্তিগত ও পেশাগত তথ্য সঠিকভাবে প্রদান করুন।</p>
+                                    </div>
+                                </div>
+                                <div class="apply-form-block">
+                                    <h3><i class="fa-regular fa-user"></i> ব্যক্তিগত তথ্য</h3>
+                                    <div class="apply-form-grid">
+                                        <div class="field"><label for="ap_fullname">পূর্ণ নাম (বাংলা) <em>*</em></label><input class="input" id="ap_fullname" name="fullName" required autocomplete="name" placeholder="আপনার পূর্ণ নাম"></div>
+                                        <div class="field"><label for="ap_english">পূর্ণ নাম (ইংরেজি)</label><input class="input" id="ap_english" name="englishName" autocomplete="name" placeholder="Full name in English"></div>
+                                        <div class="field"><label for="ap_father">পিতার নাম <em>*</em></label><input class="input" id="ap_father" name="fatherName" required placeholder="পিতার পূর্ণ নাম"></div>
+                                        <div class="field"><label for="ap_mother">মাতার নাম</label><input class="input" id="ap_mother" name="motherName" placeholder="মাতার পূর্ণ নাম"></div>
+                                        <div class="field"><label for="ap_dob">জন্ম তারিখ <em>*</em></label><input class="input" id="ap_dob" name="dob" type="date" autocomplete="bday" required></div>
+                                        <div class="field"><label for="ap_gender">লিঙ্গ <em>*</em></label><select class="select" id="ap_gender" name="gender" required><option value="">নির্বাচন করুন</option><option>পুরুষ</option><option>মহিলা</option><option>অন্যান্য</option></select></div>
+                                        <div class="field"><label for="ap_mobile">মোবাইল নম্বর <em>*</em></label><input class="input" id="ap_mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="14" required placeholder="01XXXXXXXXX"></div>
+                                        <div class="field"><label for="ap_email">ইমেইল ঠিকানা</label><input class="input" id="ap_email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"></div>
+                                        <div class="field"><label for="ap_nid">জাতীয় পরিচয়পত্র (NID) <em>*</em></label><input class="input" id="ap_nid" name="nid" inputmode="numeric" autocomplete="off" maxlength="17" required placeholder="NID নম্বর (১০/১৩/১৭ সংখ্যা)"></div>
+                                        <div class="field"><label for="ap_marital">বৈবাহিক অবস্থা</label><select class="select" id="ap_marital" name="marital"><option value="">নির্বাচন করুন</option><option>অবিবাহিত</option><option>বিবাহিত</option><option>অন্যান্য</option></select></div>
+                                    </div>
+                                </div>
+                                <div class="apply-form-block">
+                                    <h3><i class="fa-solid fa-briefcase"></i> পেশাগত ও ঠিকানার তথ্য</h3>
+                                    <div class="apply-form-grid">
+                                        <div class="field"><label for="ap_institute">প্রতিষ্ঠানের নাম <em>*</em></label><input class="input" id="ap_institute" name="institute" required placeholder="প্রতিষ্ঠানের নাম"></div>
+                                        <div class="field"><label for="ap_designation">পদবি <em>*</em></label><input class="input" id="ap_designation" name="designation" required placeholder="আপনার পদবি"></div>
+                                        <div class="field"><label for="ap_category">পেশার ধরন <em>*</em></label><select class="select" id="ap_category" name="category" required><option value="">নির্বাচন করুন</option><option>শিক্ষক</option><option>কর্মচারী</option><option>প্রধান শিক্ষক</option><option>মাদ্রাসা শিক্ষক</option><option>অন্যান্য</option></select></div>
+                                        <div class="field"><label for="ap_joining">যোগদানের তারিখ</label><input class="input" id="ap_joining" name="joiningDate" type="date"></div>
+                                        <div class="field"><label for="ap_district">জেলা <em>*</em></label><select class="select" id="ap_district" name="district" required><option value="">জেলা নির্বাচন করুন</option><option>ঢাকা</option><option>চট্টগ্রাম</option><option>কুমিল্লা</option><option>রাজশাহী</option><option>খুলনা</option><option>বরিশাল</option><option>সিলেট</option><option>রংপুর</option><option>ময়মনসিংহ</option><option>অন্যান্য</option></select></div>
+                                        <div class="field"><label for="ap_upazila">উপজেলা / থানা <em>*</em></label><input class="input" id="ap_upazila" name="upazila" required placeholder="উপজেলা / থানা"></div>
+                                        <div class="field field--full"><label for="ap_address">বর্তমান ঠিকানা <em>*</em></label><textarea class="textarea" id="ap_address" name="address" required placeholder="বাড়ি, সড়ক, এলাকা ও ডাকঘর"></textarea></div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- STEP 3: Documents -->
+                            <section class="apply-step" data-apply-step="2" hidden>
+                                <div class="apply-section-head">
+                                    <div>
+                                        <h2><i class="fa-solid fa-cloud-arrow-up"></i> ধাপ ৩: প্রয়োজনীয় ডকুমেন্ট (Upload Documents)</h2>
+                                        <p>পরিষ্কার ও পাঠযোগ্য ছবি বা PDF ফাইল আপলোড করুন। প্রতিটি ফাইল সর্বোচ্চ ২ MB।</p>
+                                    </div>
+                                </div>
+                                <div class="apply-doc-grid">
+                                    <label class="apply-upload" for="ap_photo"><span class="apply-upload__icon"><i class="fa-regular fa-image"></i></span><b>পাসপোর্ট সাইজ ছবি <em>*</em></b><small>JPG / PNG · সর্বোচ্চ ২ MB</small><span class="apply-upload__filename" data-file-name="ap_photo">ফাইল নির্বাচন করুন</span><input id="ap_photo" name="photo" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required></label>
+                                    <label class="apply-upload" for="ap_nidfile"><span class="apply-upload__icon"><i class="fa-regular fa-id-card"></i></span><b>জাতীয় পরিচয়পত্রের কপি <em>*</em></b><small>JPG / PNG / PDF · সর্বোচ্চ ২ MB</small><span class="apply-upload__filename" data-file-name="ap_nidfile">ফাইল নির্বাচন করুন</span><input id="ap_nidfile" name="nidFile" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required></label>
+                                    <label class="apply-upload" for="ap_proof"><span class="apply-upload__icon"><i class="fa-regular fa-file-pdf"></i></span><b>নিয়োগপত্র / পরিচয়পত্র</b><small>JPG / PNG / PDF · ঐচ্ছিক · ২ MB</small><span class="apply-upload__filename" data-file-name="ap_proof">ফাইল নির্বাচন করুন</span><input id="ap_proof" name="proof" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"></label>
+                                    <label class="apply-upload" for="ap_signature"><span class="apply-upload__icon"><i class="fa-solid fa-signature"></i></span><b>আবেদনকারীর স্বাক্ষর</b><small>JPG / PNG · ঐচ্ছিক · ২ MB</small><span class="apply-upload__filename" data-file-name="ap_signature">ফাইল নির্বাচন করুন</span><input id="ap_signature" name="signature" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></label>
+                                </div>
+                                <div class="apply-doc-note"><i class="fa-solid fa-shield-halved"></i><span><b>নিরাপত্তা নির্দেশনা:</b> আপনার ডকুমেন্ট শুধুমাত্র আবেদন যাচাইয়ের কাজে ব্যবহারের জন্য। পাবলিক বা শেয়ারড ডিভাইস থেকে আপলোড করলে কাজ শেষে লগআউট করুন।</span></div>
+                            </section>
+
+                            <!-- STEP 4: Review -->
+                            <section class="apply-step" data-apply-step="3" hidden>
+                                <div class="apply-section-head">
+                                    <div>
+                                        <h2><i class="fa-solid fa-clipboard-check"></i> ধাপ ৪: আবেদন যাচাই ও দাখিল (Review &amp; Submit)</h2>
+                                        <p>আবেদন জমা দেওয়ার আগে আপনার দেওয়া তথ্যগুলো ভালোভাবে যাচাই করুন।</p>
+                                    </div>
+                                </div>
+                                <div id="applyReview" class="apply-review"></div>
+                                <label class="apply-declaration"><input type="checkbox" id="ap_declare" required><span>আমি ঘোষণা করছি যে, এই আবেদনে প্রদত্ত সকল তথ্য ও সংযুক্ত ডকুমেন্ট আমার জানা মতে সত্য ও সঠিক। ভুল বা মিথ্যা তথ্যের জন্য কর্তৃপক্ষের সিদ্ধান্ত মেনে নিতে সম্মত আছি। <em>*</em></span></label>
+                            </section>
+
+                            <div class="apply-actions">
+                                <button class="btn btn--ghost apply-actions__draft" type="button" id="applySaveDraft" aria-label="খসড়া সংরক্ষণ"><i class="fa-regular fa-floppy-disk"></i><span>খসড়া সংরক্ষণ</span></button>
+                                <span class="apply-actions__spacer"></span>
+                                <button class="btn btn--outline" type="button" id="applyPrev" hidden><i class="fa-solid fa-arrow-left"></i> পূর্বের ধাপ</button>
+                                <button class="btn btn--primary" type="button" id="applyNext">পরবর্তী ধাপে যান <i class="fa-solid fa-arrow-right"></i></button>
+                                <button class="btn btn--success" type="submit" id="applySubmit" hidden><i class="fa-solid fa-paper-plane"></i> আবেদন জমা দিন</button>
+                            </div>
+                        </form>
+                        <section class="apply-success" id="applySuccess" hidden>
+                            <div class="apply-success__icon"><i class="fa-solid fa-check"></i></div>
+                            <h2>আবেদন সফলভাবে জমা হয়েছে!</h2>
+                            <p>আপনার আবেদন নম্বর:</p><strong id="applyReference">SKO-APP-0000</strong>
+                            <p class="apply-success__hint">আবেদনের অগ্রগতি জানতে ট্র্যাকিং পেজে আপনার আবেদন নম্বর ব্যবহার করুন।</p>
+                            <div class="apply-success__actions"><a class="btn btn--primary" href="tracking.html"><i class="fa-solid fa-list-check"></i> আবেদনের অবস্থা দেখুন</a><a class="btn btn--outline" href="index.html">ড্যাশবোর্ডে ফিরুন</a></div>
+                        </section>
+                    </section>
+
+                    <aside class="apply-sidebar">
+                        <section class="apply-aside-card">
+                            <h2><i class="fa-solid fa-circle-info"></i> আবেদনের আগে যা জানবেন</h2>
+                            <ul class="apply-check-list">
+                                <li>একটি কেন্দ্রীয় SKO প্রোফাইল ব্যবহার করে একাধিক সহযোগী সংগঠনে সদস্য হওয়ার আবেদন করা যাবে।</li>
+                                <li>আবেদনের তথ্য সঠিকভাবে পূরণ করুন।</li>
+                                <li>প্রয়োজনীয় ডকুমেন্ট স্পষ্ট ও সঠিক ফরম্যাটে আপলোড করুন।</li>
+                                <li>আবেদন জমা দেওয়ার পর যাচাই-বাছাই শেষে অনুমোদনের বিষয়ে জানানো হবে।</li>
+                            </ul>
+                        </section>
+                        <section class="apply-aside-card">
+                            <h2><i class="fa-solid fa-star"></i> সদস্য হলে আপনি যা পাবেন</h2>
+                            <ul class="apply-benefit-list">
+                                <li><i class="fa-solid fa-users"></i> সরকারি ও নীতিগত বিষয়ে সংগঠনের প্রতিনিধিত্ব</li>
+                                <li><i class="fa-solid fa-graduation-cap"></i> প্রশিক্ষণ, সেমিনার ও দক্ষতা উন্নয়ন কর্মসূচি</li>
+                                <li><i class="fa-solid fa-file-circle-check"></i> সনদপত্র, পরিচয়পত্র ও সদস্য সুবিধা</li>
+                                <li><i class="fa-solid fa-hand-holding-heart"></i> কল্যাণমূলক সহায়তা ও জরুরি সহযোগিতা</li>
+                                <li><i class="fa-solid fa-people-group"></i> সংগঠনের বিভিন্ন কার্যক্রমে অংশগ্রহণের সুযোগ</li>
+                            </ul>
+                        </section>
+                        <section class="apply-aside-card apply-help-card">
+                            <h2><i class="fa-solid fa-headset"></i> সদস্যপদ সংক্রান্ত সহায়তা</h2>
+                            <a href="tel:01757769498"><i class="fa-solid fa-phone"></i> 01757-769498, 01834-163689</a>
+                            <a href="mailto:info@skobd.org"><i class="fa-regular fa-envelope"></i> info@skobd.org</a>
+                            <p><i class="fa-regular fa-clock"></i> অফিস সময়: রবি – বৃহস্পতি, সকাল ৯টা – বিকাল ৫টা</p>
+                        </section>
+                    </aside>
+                </div>
+            </main>
+
+            <footer class="footer">
+                <span>© ২০২৬ শিক্ষক কর্মচারী ঐক্য জোট (SKO)। সর্বস্বত্ব সংরক্ষিত।</span>
+                <span>সদস্য সেবা <b>•</b> নিরাপদ ও নির্ভরযোগ্য</span>
+            </footer>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="দ্রুত নেভিগেশন"><a class="bottom-nav__item" href="index.html"><i class="fa-solid fa-house"></i><span>হোম</span></a><a class="bottom-nav__item" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা</span></a>
+        <a class="bottom-nav__item" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>আইডি</span></a><a class="bottom-nav__item" href="notifications.html"><i class="fa-regular fa-bell"></i><span>নোটিস</span><span class="badge-dot" data-unread>৪</span></a>
+        <button class="bottom-nav__item" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars"></i><span>মেনু</span></button>
+    </nav>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <dialog class="modal" id="modal" aria-labelledby="modalTitle">
+        <div class="modal__head">
+            <h2 id="modalTitle"></h2><button class="icon-btn" type="button" data-modal-close aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal__body" id="modalBody"></div>
+        <div class="modal__foot"><button class="btn btn--ghost" type="button" id="modalCancel" data-modal-close>বাতিল</button><button class="btn btn--primary" type="button" id="modalConfirm">নিশ্চিত করুন</button></div>
+    </dialog>
+
+    <dialog class="modal palette" id="palette" aria-label="পেজ খুঁজুন">
+        <div class="palette__input"><i class="fa-solid fa-magnifying-glass"></i><input id="paletteInput" type="search" placeholder="কোন পেজে যেতে চান?" autocomplete="off" aria-label="পেজ খুঁজুন"></div>
+        <div class="palette__list" id="paletteList"></div>
+    </dialog>
+
+    <script src="js/pages.js"></script>
+</body>
+
+</html>

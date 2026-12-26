@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="bn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#052a5c">
+    <title>সেবা আবেদন | SKO সদস্য পোর্টাল</title>
+    <meta name="description" content="SKO সদস্য পোর্টাল — প্রোফাইল, সদস্যপদ, আবেদন, পেমেন্ট, ডিজিটাল আইডি ও সেবা ব্যবস্থাপনা।">
+    <link rel="icon" href="assets/images/favicon.png">
+    <link rel="preload" href="assets/fonts/NotoSansBengali.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+
+<body data-page="services">
+    <a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
+
+    <div class="app">
+        <aside class="sidebar" id="sidebar" aria-label="সাইডবার মেনু">
+            <div class="sidebar__brand">
+                <a href="index.html" aria-label="SKO হোম"><img src="assets/images/logo-white.png" alt="SKO" width="100" height="38"></a>
+                <button class="sidebar__close" type="button" data-close-menu aria-label="মেনু বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sidebar__user">
+                <img src="assets/images/member-avatar.jpg" alt="" width="44" height="44">
+                <div><b>মোঃ রফিকুল ইসলাম</b><small><i class="fa-solid fa-circle-check"></i> যাচাইকৃত সদস্য</small></div>
+            </div>
+            <nav class="nav" aria-label="প্রধান নেভিগেশন"><a class="nav__link" href="index.html"><i class="fa-solid fa-house"></i><span>ড্যাশবোর্ড</span></a><a class="nav__link" href="profile.html"><i class="fa-regular fa-user"></i><span>আমার প্রোফাইল</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-regular fa-credit-card"></i><span>সদস্যপদ ও ফি</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="membership.html"><i class="fa-solid fa-users"></i><span>সদস্যপদ তথ্য</span></a><a class="nav__link nav__link--sub" href="renewal.html"><i class="fa-solid fa-arrows-rotate"></i><span>সদস্যপদ নবায়ন</span></a>
+                        <a class="nav__link nav__link--sub" href="payment.html"><i class="fa-regular fa-credit-card"></i><span>ফি পরিশোধ</span></a><a class="nav__link nav__link--sub" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i><span>পেমেন্ট ইতিহাস</span></a></div>
+                </details>
+                <details class="nav__group" open>
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-signature"></i><span>সেবাসমূহের আবেদন</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub is-active" aria-current="page" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা আবেদন</span></a><a class="nav__link nav__link--sub" href="application.html"><i class="fa-regular fa-file-lines"></i><span>সদস্যপদ আবেদন</span></a>
+                        <a class="nav__link nav__link--sub" href="tracking.html"><i class="fa-solid fa-list-check"></i><span>আবেদনের অবস্থা</span></a><a class="nav__link nav__link--sub" href="requests.html"><i class="fa-solid fa-inbox"></i><span>আমার সেবা অনুরোধ</span></a></div>
+                </details><a class="nav__link" href="events.html"><i class="fa-regular fa-calendar-check"></i><span>অনুষ্ঠান ও নিবন্ধন</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-circle-check"></i><span>সনদপত্র ও ডকুমেন্ট</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>ডিজিটাল আইডি কার্ড</span></a><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-award"></i><span>সনদপত্র আবেদন</span></a></div>
+                </details><a class="nav__link" href="notifications.html"><i class="fa-regular fa-newspaper"></i><span>সংবাদ ও নোটিশ</span></a><button class="nav__link" type="button" data-toast="প্রকাশনা (পত্রিকা) বিভাগটি শীঘ্রই চালু হচ্ছে।"><i class="fa-solid fa-book-open"></i><span>প্রকাশনা (পত্রিকা)</span></button>
+                <a class="nav__link" href="committee.html"><i class="fa-solid fa-people-group"></i><span>সহযোগী সংগঠন</span></a><a class="nav__link" href="notifications.html"><i class="fa-regular fa-envelope"></i><span>বার্তা/ইনবক্স</span><span class="nav__badge nav__badge--red">২</span></a>
+                <button class="nav__link" type="button" data-feedback><i class="fa-regular fa-comment-dots"></i><span>অভিযোগ ও পরামর্শ</span></button><button class="nav__link" type="button" data-faq><i class="fa-regular fa-circle-question"></i><span>সহায়তা কেন্দ্র (FAQ)</span></button></nav>
+            <div class="sidebar__footer">
+                <button class="logout-btn" type="button" data-logout><i class="fa-solid fa-power-off"></i> লগআউট</button>
+                <i class="fa-solid fa-book-open-reader sidebar__deco" aria-hidden="true"></i>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim" hidden></div>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="topbar__left">
+                    <button class="icon-btn menu-btn" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars-staggered"></i></button>
+                    <a class="topbar__brand" href="index.html" aria-label="SKO হোম"><img src="assets/images/logo.png" alt="SKO" width="84" height="32"></a>
+                    <div class="org notranslate" translate="no"><b>শিক্ষক কর্মচারী ঐক্য জোট (SKO)</b><small>কেন্দ্রীয় সংগঠন ও সহযোগী সংগঠনসমূহ</small></div>
+                    <span class="portal-pill"><i class="fa-regular fa-user"></i> সদস্য পোর্টাল</span>
+                    <nav class="breadcrumb" aria-label="Breadcrumb"><span>সদস্য পোর্টাল</span><i class="fa-solid fa-chevron-right"></i><b>সেবা আবেদন</b></nav>
+                </div>
+                <div class="topbar__right">
+                    <button class="search-trigger" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i><span>পেজ খুঁজুন…</span><kbd>Ctrl K</kbd></button>
+                    <button class="icon-btn search-icon" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="নোটিফিকেশন"><i class="fa-regular fa-bell"></i><span class="badge-dot" data-unread>৪</span></a>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="বার্তা"><i class="fa-regular fa-envelope"></i><span class="badge-dot">২</span></a>
+                    <div class="lang notranslate" translate="no">
+                        <button class="lang-btn" type="button" data-lang aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="ভাষা পরিবর্তন"><i class="fa-solid fa-globe"></i> <span>বাংলা</span> <i class="fa-solid fa-chevron-down lang-btn__caret"></i></button>
+                        <div class="lang__menu" id="langMenu" hidden><button type="button" data-set-lang="bn">বাংলা</button><button type="button" data-set-lang="en">English</button></div>
+                    </div>
+                    <div class="profile">
+                        <button class="profile__btn" id="profileBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu">
+              <img src="assets/images/member-avatar.jpg" alt="প্রোফাইল" width="38" height="38">
+              <span class="profile__meta"><b>মোঃ রফিকুল ইসলাম</b><small>SKO সদস্য</small></span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+                        <div class="profile__menu" id="profileMenu" hidden>
+                            <a href="profile.html"><i class="fa-regular fa-id-card"></i> আমার প্রোফাইল</a>
+                            <a href="security.html"><i class="fa-solid fa-shield-halved"></i> নিরাপত্তা সেটিংস</a>
+                            <hr>
+                            <button class="is-danger" type="button" data-logout><i class="fa-solid fa-arrow-right-from-bracket"></i> লগআউট</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page services-page" id="main" tabindex="-1">
+                <section class="svc-hero">
+                    <div class="svc-hero__copy">
+                        <nav class="svc-breadcrumb" aria-label="Breadcrumb"><a href="index.html">সদস্য পোর্টাল</a><i class="fa-solid fa-chevron-right"></i><a href="services.html">সেবা সমূহ</a><i class="fa-solid fa-chevron-right"></i><b>সেবার আবেদন</b></nav>
+                        <div class="svc-hero__title"><span><i class="fa-solid fa-file-circle-plus"></i></span>
+                            <div>
+                                <h1>Service Application – সেবার আবেদন</h1>
+                                <p>আপনার প্রয়োজনীয় সেবার জন্য অনলাইনে আবেদন করুন এবং আবেদনের অগ্রগতি ট্র্যাক করুন।</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="svc-hero__visual" aria-hidden="true">
+                        <div class="svc-hero__paper"><i class="fa-solid fa-file-lines"></i><i class="fa-solid fa-circle-check"></i></div>
+                    </div>
+                </section>
+
+                <nav class="svc-categories" aria-label="সেবার বিভাগ">
+                    <button type="button" class="is-active" data-service-category="all" aria-pressed="true"><i class="fa-solid fa-border-all"></i><span>সব সেবা <small>(১০)</small></span></button>
+                    <button type="button" data-service-category="cert" aria-pressed="false"><i class="fa-solid fa-award"></i><span>সনদ ও প্রত্যয়ন <small>(৩)</small></span></button>
+                    <button type="button" data-service-category="member" aria-pressed="false"><i class="fa-solid fa-people-group"></i><span>সদস্যপদ সংক্রান্ত <small>(২)</small></span></button>
+                    <button type="button" data-service-category="train" aria-pressed="false"><i class="fa-solid fa-graduation-cap"></i><span>প্রশিক্ষণ ও উন্নয়ন <small>(২)</small></span></button>
+                    <button type="button" data-service-category="help" aria-pressed="false"><i class="fa-regular fa-heart"></i><span>কল্যাণ ও সহায়তা <small>(২)</small></span></button>
+                    <button type="button" data-service-category="other" aria-pressed="false"><i class="fa-solid fa-ellipsis"></i><span>অন্যান্য সেবা <small>(১)</small></span></button>
+                </nav>
+
+                <section class="svc-panel svc-catalog" aria-labelledby="svcCatalogTitle">
+                    <header class="svc-panel__head">
+                        <div><i class="fa-regular fa-star"></i>
+                            <h2 id="svcCatalogTitle">সেবা নির্বাচন করুন</h2>
+                        </div>
+                        <span class="svc-carousel-count" id="svcCatalogCount" aria-live="polite">৫টি সেবা দেখানো হচ্ছে</span>
+                    </header>
+                    <div class="svc-catalog__viewport" id="svcCatalogViewport">
+                        <button type="button" class="svc-nav svc-nav--prev" data-service-scroll="-1" aria-label="আগের সেবা"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button type="button" class="svc-nav svc-nav--next" data-service-scroll="1" aria-label="পরের সেবা"><i class="fa-solid fa-chevron-right"></i></button>
+                        <div class="svc-catalog__track" id="svcCatalogTrack" tabindex="0" role="region" aria-label="সেবার তালিকা">
+                            <article class="svc-tile svc-tile--blue" data-service-kind="cert"><i class="fa-solid fa-award"></i>
+                                <h3>সদস্যপদ সনদপত্র</h3>
+                                <p>সদস্য হিসেবে সনদপত্রের জন্য আবেদন</p><button type="button" data-service-pick="সদস্যপদ সনদপত্র">আবেদন করুন <i class="fa-solid fa-arrow-right"></i></button></article>
+                            <article class="svc-tile svc-tile--green" data-service-kind="member"><i class="fa-regular fa-address-card"></i>
+                                <h3>সদস্য পরিচয়পত্র (ডুপ্লিকেট)</h3>
+                                <p>হারিয়ে গেলে বা নষ্ট হলে নতুন কার্ড</p><button type="button" data-service-pick="ডুপ্লিকেট পরিচয়পত্র">আবেদন করুন <i class="fa-solid fa-arrow-right"></i></button></article>
+                            <article class="svc-tile svc-tile--purple" data-service-kind="cert"><i class="fa-solid fa-file-signature"></i>
+                                <h3>সদস্যতা প্রত্যয়নপত্র</h3>
+                                <p>সদস্যতার প্রমাণপত্রের জন্য</p><button type="button" data-service-pick="সদস্যতা প্রত্যয়নপত্র">আবেদন করুন <i class="fa-solid fa-arrow-right"></i></button></article>
+                            <article class="svc-tile svc-tile--orange" data-service-kind="help"><i class="fa-solid fa-hand-holding-heart"></i>
+                                <h3>কল্যাণ সহায়তা</h3>
+                                <p>চিকিৎসা/দুর্ঘটনা/জরুরি সহায়তার আবেদন</p><button type="button" data-service-pick="কল্যাণ সহায়তা">আবেদন করুন <i class="fa-solid fa-arrow-right"></i></button></article>
+                            <article class="svc-tile svc-tile--cyan" data-service-kind="train"><i class="fa-solid fa-chalkboard-user"></i>
+                                <h3>প্রশিক্ষণে অংশগ্রহণ</h3>
+                                <p>সংগঠনের আয়োজিত প্রশিক্ষণে নিবন্ধন</p><button type="button" data-service-pick="প্রশিক্ষণে অংশগ্রহণ">আবেদন করুন <i class="fa-solid fa-arrow-right"></i></button></article>
+                            <article class="svc-tile svc-tile--blue" data-service-kind="cert"><i class="fa-solid fa-file-circle-check"></i>
+                                <h3>চারিত্রিক প্রত্যয়ন</h3>
+                                <p>প্রয়োজনীয় কাজে প্রত্যয়নপত্র সংগ্রহ</p><button type="button" data-service-pick="চারিত্রিক প্রত্যয়ন">আবেদন করুন <i class="fa-solid fa-arrow-right"></i></button></article>
+                            <article class="svc-tile svc-tile--green" data-service-kind="member"><i class="fa-solid fa-user-pen"></i>
+                                <h3>সদস্য তথ্য সংশোধন</h3>
+                                <p>সদস্য প্রোফাইলের তথ্য হালনাগাদ</p><button type="button" data-service-pick="সদস্য তথ্য সংশোধন">আবেদন করুন <i class="fa-solid fa-arrow-right"></i></button></article>
+                            <article class="svc-tile svc-tile--purple" data-service-kind="train"><i class="fa-solid fa-book-open"></i>
+                                <h3>উন্নয়ন কর্মসূচি</h3>
+                                <p>পেশাগত উন্নয়ন কার্যক্রমে অংশগ্রহণ</p><button type="button" data-service-pick="উন্নয়ন কর্মসূচি">আবেদন করুন <i class="fa-solid fa-arrow-right"></i></button></article>
+                            <article class="svc-tile svc-tile--orange" data-service-kind="help"><i class="fa-solid fa-handshake-angle"></i>
+                                <h3>আইনি পরামর্শ</h3>
+                                <p>সদস্যদের প্রয়োজনীয় পরামর্শ সহায়তা</p><button type="button" data-service-pick="আইনি পরামর্শ">আবেদন করুন <i class="fa-solid fa-arrow-right"></i></button></article>
+                            <article class="svc-tile svc-tile--cyan" data-service-kind="other"><i class="fa-solid fa-comments"></i>
+                                <h3>অন্যান্য আবেদন</h3>
+                                <p>তালিকাভুক্ত নয় এমন সেবার অনুরোধ</p><button type="button" data-service-pick="অন্যান্য আবেদন">আবেদন করুন <i class="fa-solid fa-arrow-right"></i></button></article>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="svc-content-grid">
+                    <section class="svc-panel svc-form-panel" aria-labelledby="svcFormTitle">
+                        <header class="svc-panel__head">
+                            <div><i class="fa-regular fa-file-lines"></i>
+                                <h2 id="svcFormTitle">সেবার আবেদন ফর্ম</h2>
+                            </div><span class="svc-required-note"><b>*</b> আবশ্যক তথ্য</span></header>
+                        <form id="serviceApplicationForm" data-form data-warn-unsaved novalidate>
+                            <div class="svc-form-grid">
+                                <div class="field"><label for="serviceType">আবেদনের সেবার ধরন <span class="req">*</span></label><select class="select" id="serviceType" name="type" required><option value="সদস্যপদ সনদপত্র">সদস্যপদ সনদপত্র</option><option value="ডুপ্লিকেট পরিচয়পত্র">সদস্য পরিচয়পত্র (ডুপ্লিকেট)</option><option value="সদস্যতা প্রত্যয়নপত্র">সদস্যতা প্রত্যয়নপত্র</option><option value="কল্যাণ সহায়তা">কল্যাণ সহায়তা</option><option value="প্রশিক্ষণে অংশগ্রহণ">প্রশিক্ষণে অংশগ্রহণ</option><option value="চারিত্রিক প্রত্যয়ন">চারিত্রিক প্রত্যয়ন</option><option value="সদস্য তথ্য সংশোধন">সদস্য তথ্য সংশোধন</option><option value="উন্নয়ন কর্মসূচি">উন্নয়ন কর্মসূচি</option><option value="আইনি পরামর্শ">আইনি পরামর্শ</option><option value="অন্যান্য আবেদন">অন্যান্য আবেদন</option></select></div>
+                                <div class="field"><label for="serviceOrg">সম্পর্কিত সংগঠন <span class="req">*</span></label><select class="select" id="serviceOrg" name="org" required><option value="বাংলাদেশ মাধ্যমিক শিক্ষক সমিতি (BSTA)">বাংলাদেশ মাধ্যমিক শিক্ষক সমিতি (BSTA)</option><option value="বাংলাদেশ শিক্ষক সমিতি (BTA)">বাংলাদেশ শিক্ষক সমিতি (BTA)</option><option value="শিক্ষক কর্মচারী ঐক্য জোট (SKO)">শিক্ষক কর্মচারী ঐক্য জোট (SKO)</option></select></div>
+                            </div>
+                            <div class="field"><label for="serviceSubject">আবেদনের বিষয় <span class="req">*</span></label><input class="input" id="serviceSubject" name="subject" required value="সদস্যপদ সনদপত্রের জন্য আবেদন" placeholder="আবেদনের বিষয় লিখুন"></div>
+                            <div class="field"><label for="serviceDetails">আবেদনের বিস্তারিত বিবরণ <span class="req">*</span></label><textarea class="textarea" id="serviceDetails" name="detail" rows="4" minlength="10" required placeholder="আপনার আবেদনের কারণ ও প্রয়োজনীয় তথ্য বিস্তারিত লিখুন">আমি BSTA-এর একজন সক্রিয় সদস্য। আমার প্রয়োজনীয় কাজে ব্যবহারের জন্য একটি সদস্যপদ সনদপত্র প্রদানের অনুরোধ করছি।</textarea></div>
+                            <div class="svc-upload-section">
+                                <div class="svc-upload-title"><b>প্রয়োজনীয় ডকুমেন্ট সংযুক্ত করুন</b><span>(ঐচ্ছিক)</span><i class="fa-solid fa-circle-info" title="প্রয়োজন অনুযায়ী ডকুমেন্ট সংযুক্ত করুন"></i></div>
+                                <div class="svc-upload-grid">
+                                    <label class="svc-dropzone" for="serviceFiles"><i class="fa-solid fa-cloud-arrow-up"></i><b>ফাইল আপলোড করুন বা এখানে ড্র্যাগ করুন</b><small>PDF, JPG, PNG · সর্বোচ্চ ৫ MB · একাধিক ফাইল যুক্ত করা যাবে</small><input id="serviceFiles" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple data-max-mb="5"></label>
+                                    <div class="svc-file-list" id="serviceFileList" aria-live="polite">
+                                        <div class="svc-file-placeholder"><i class="fa-regular fa-file-pdf"></i><span>এখনো কোনো ফাইল যুক্ত করা হয়নি</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="svc-info-note"><i class="fa-solid fa-circle-info"></i><span>আবেদন জমা দেওয়ার পর আপনার আবেদনটি সংশ্লিষ্ট কর্তৃপক্ষের কাছে পর্যালোচনার জন্য পাঠানো হবে। অনুমোদন হলে আপনি ড্যাশবোর্ড থেকে পরবর্তী নির্দেশনা পাবেন।</span></div>
+                            <div class="svc-form-actions"><button type="reset" class="btn btn--ghost"><i class="fa-solid fa-rotate-left"></i> রিসেট</button><button type="button" class="btn btn--outline" id="saveServiceDraft"><i class="fa-regular fa-floppy-disk"></i> খসড়া সংরক্ষণ</button>
+                                <button type="submit" class="btn btn--success"><i class="fa-regular fa-paper-plane"></i> আবেদন জমা দিন <i class="fa-solid fa-arrow-right"></i></button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <aside class="svc-side-column">
+                        <section class="svc-panel svc-progress-panel">
+                            <header class="svc-panel__head">
+                                <div><i class="fa-solid fa-people-group"></i>
+                                    <h2>সেবার আবেদনের ধাপসমূহ</h2>
+                                </div>
+                            </header>
+                            <ol class="svc-progress" aria-label="আবেদনের ধাপ">
+                                <li class="is-current" aria-current="step"><span><i class="fa-regular fa-file-lines"></i></span><b>আবেদন<br>জমা</b></li>
+                                <li><span><i class="fa-solid fa-magnifying-glass"></i></span><b>পর্যালোচনা<br>চলছে</b></li>
+                                <li><span><i class="fa-solid fa-check"></i></span><b>অনুমোদন</b></li>
+                                <li><span><i class="fa-solid fa-download"></i></span><b>সেবা<br>গ্রহণ</b></li>
+                            </ol>
+                        </section>
+                        <section class="svc-panel svc-recent-panel">
+                            <header class="svc-panel__head">
+                                <div><i class="fa-regular fa-credit-card"></i>
+                                    <h2>আমার সাম্প্রতিক আবেদনসমূহ</h2>
+                                </div><a href="requests.html">সব দেখুন <i class="fa-solid fa-arrow-right"></i></a></header>
+                            <div class="svc-recent-list" id="serviceRecentList">
+                                <article class="svc-recent-item"><i class="fa-regular fa-file-lines svc-recent-icon svc-recent-icon--green"></i>
+                                    <div class="svc-recent-item__main"><b>সদস্যপদ সনদপত্র</b><small>BSTA · আবেদন নং: SRV-2026-0145</small></div><time datetime="2026-11-12">১২ নভে, ২০২৬</time><span class="svc-status svc-status--approved">অনুমোদিত</span><a class="svc-recent-action" href="tracking.html"
+                                        aria-label="আবেদন ডাউনলোড"><i class="fa-solid fa-download"></i></a></article>
+                                <article class="svc-recent-item"><i class="fa-solid fa-hand-holding-heart svc-recent-icon svc-recent-icon--orange"></i>
+                                    <div class="svc-recent-item__main"><b>কল্যাণ সহায়তা</b><small>BSTA · আবেদন নং: SRV-2026-0138</small></div><time datetime="2026-11-05">০৫ নভে, ২০২৬</time><span class="svc-status svc-status--review">পর্যালোচনাধীন</span><a class="svc-recent-action" href="tracking.html"
+                                        aria-label="আবেদনের বিস্তারিত"><i class="fa-regular fa-eye"></i></a></article>
+                                <article class="svc-recent-item"><i class="fa-solid fa-graduation-cap svc-recent-icon svc-recent-icon--blue"></i>
+                                    <div class="svc-recent-item__main"><b>প্রশিক্ষণে অংশগ্রহণ</b><small>BSTA · আবেদন নং: SRV-2026-0127</small></div><time datetime="2026-10-28">২৮ অক্টো, ২০২৬</time><span class="svc-status svc-status--approved">অনুমোদিত</span><a class="svc-recent-action"
+                                        href="tracking.html" aria-label="আবেদন ডাউনলোড"><i class="fa-solid fa-download"></i></a></article>
+                            </div>
+                        </section>
+                        <section class="svc-help-card"><i class="fa-regular fa-circle-question"></i>
+                            <div><b>আবেদন করতে সহায়তা প্রয়োজন?</b>
+                                <p>সেবা আবেদন সংক্রান্ত সহযোগিতার জন্য সহায়তা কেন্দ্রে যোগাযোগ করুন।</p><a href="notifications.html">সহায়তা নিন <i class="fa-solid fa-arrow-right"></i></a></div>
+                        </section>
+                    </aside>
+                </div>
+            </main>
+
+            <footer class="footer">
+                <span>© ২০২৬ শিক্ষক কর্মচারী ঐক্য জোট (SKO)। সর্বস্বত্ব সংরক্ষিত।</span>
+                <span>সদস্য সেবা <b>•</b> নিরাপদ ও নির্ভরযোগ্য</span>
+            </footer>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="দ্রুত নেভিগেশন"><a class="bottom-nav__item" href="index.html"><i class="fa-solid fa-house"></i><span>হোম</span></a><a class="bottom-nav__item is-active" href="services.html" aria-current="page"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা</span></a>
+        <a class="bottom-nav__item" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>আইডি</span></a><a class="bottom-nav__item" href="notifications.html"><i class="fa-regular fa-bell"></i><span>নোটিস</span><span class="badge-dot" data-unread>৪</span></a>
+        <button class="bottom-nav__item" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars"></i><span>মেনু</span></button>
+    </nav>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <dialog class="modal" id="modal" aria-labelledby="modalTitle">
+        <div class="modal__head">
+            <h2 id="modalTitle"></h2><button class="icon-btn" type="button" data-modal-close aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal__body" id="modalBody"></div>
+        <div class="modal__foot"><button class="btn btn--ghost" type="button" id="modalCancel" data-modal-close>বাতিল</button><button class="btn btn--primary" type="button" id="modalConfirm">নিশ্চিত করুন</button></div>
+    </dialog>
+
+    <dialog class="modal palette" id="palette" aria-label="পেজ খুঁজুন">
+        <div class="palette__input"><i class="fa-solid fa-magnifying-glass"></i><input id="paletteInput" type="search" placeholder="কোন পেজে যেতে চান?" autocomplete="off" aria-label="পেজ খুঁজুন"></div>
+        <div class="palette__list" id="paletteList"></div>
+    </dialog>
+
+    <script src="js/pages.js"></script>
+</body>
+
+</html>

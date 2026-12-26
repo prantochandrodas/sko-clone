@@ -177,7 +177,7 @@
         @if (system_feature_enabled('membership'))
             {{-- the review page (membership-applications.show) belongs to the approval list item --}}
             @php($approvalMenuRoutes = ['admin.membership-applications.index', 'admin.membership-applications.show', 'admin.membership-applications.decision', 'admin.membership-applications.bulk', 'admin.membership-applications.update', 'admin.membership-payments.*', 'admin.memberships.status', 'admin.member-requests.*'])
-            @php($menuScreens = collect(\App\Http\Controllers\Admin\MemberController::SCREENS)->only(['applications', 'payments', /* 'approval', */ 'membership-status']))
+            @php($menuScreens = collect(\App\Http\Controllers\Admin\MemberController::SCREENS)->only(['applications', 'payments', /* 'approval', */ /* 'membership-status' */]))
             @canany([...$menuScreens->pluck('permission')->all(), 'member-requests.view'])
                 <button
                     class="side-link has-sub {{ request()->routeIs($approvalMenuRoutes) ? 'expanded selected' : '' }}"

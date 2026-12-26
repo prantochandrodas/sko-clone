@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="bn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#052a5c">
+    <title>নিরাপত্তা সেটিংস | SKO সদস্য পোর্টাল</title>
+    <meta name="description" content="SKO সদস্য পোর্টাল — প্রোফাইল, সদস্যপদ, আবেদন, পেমেন্ট, ডিজিটাল আইডি ও সেবা ব্যবস্থাপনা।">
+    <link rel="icon" href="assets/images/favicon.png">
+    <link rel="preload" href="assets/fonts/NotoSansBengali.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+
+<body data-page="security">
+    <a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
+
+    <div class="app">
+        <aside class="sidebar" id="sidebar" aria-label="সাইডবার মেনু">
+            <div class="sidebar__brand">
+                <a href="index.html" aria-label="SKO হোম"><img src="assets/images/logo-white.png" alt="SKO" width="100" height="38"></a>
+                <button class="sidebar__close" type="button" data-close-menu aria-label="মেনু বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sidebar__user">
+                <img src="assets/images/member-avatar.jpg" alt="" width="44" height="44">
+                <div><b>মোঃ রফিকুল ইসলাম</b><small><i class="fa-solid fa-circle-check"></i> যাচাইকৃত সদস্য</small></div>
+            </div>
+            <nav class="nav" aria-label="প্রধান নেভিগেশন"><a class="nav__link" href="index.html"><i class="fa-solid fa-house"></i><span>ড্যাশবোর্ড</span></a><a class="nav__link is-active" aria-current="page" href="profile.html"><i class="fa-regular fa-user"></i><span>আমার প্রোফাইল</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-regular fa-credit-card"></i><span>সদস্যপদ ও ফি</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="membership.html"><i class="fa-solid fa-users"></i><span>সদস্যপদ তথ্য</span></a><a class="nav__link nav__link--sub" href="renewal.html"><i class="fa-solid fa-arrows-rotate"></i><span>সদস্যপদ নবায়ন</span></a>
+                        <a class="nav__link nav__link--sub" href="payment.html"><i class="fa-regular fa-credit-card"></i><span>ফি পরিশোধ</span></a><a class="nav__link nav__link--sub" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i><span>পেমেন্ট ইতিহাস</span></a></div>
+                </details>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-signature"></i><span>সেবাসমূহের আবেদন</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা আবেদন</span></a><a class="nav__link nav__link--sub" href="application.html"><i class="fa-regular fa-file-lines"></i><span>সদস্যপদ আবেদন</span></a>
+                        <a class="nav__link nav__link--sub" href="tracking.html"><i class="fa-solid fa-list-check"></i><span>আবেদনের অবস্থা</span></a><a class="nav__link nav__link--sub" href="requests.html"><i class="fa-solid fa-inbox"></i><span>আমার সেবা অনুরোধ</span></a></div>
+                </details><a class="nav__link" href="events.html"><i class="fa-regular fa-calendar-check"></i><span>অনুষ্ঠান ও নিবন্ধন</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-circle-check"></i><span>সনদপত্র ও ডকুমেন্ট</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>ডিজিটাল আইডি কার্ড</span></a><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-award"></i><span>সনদপত্র আবেদন</span></a></div>
+                </details><a class="nav__link" href="notifications.html"><i class="fa-regular fa-newspaper"></i><span>সংবাদ ও নোটিশ</span></a><button class="nav__link" type="button" data-toast="প্রকাশনা (পত্রিকা) বিভাগটি শীঘ্রই চালু হচ্ছে।"><i class="fa-solid fa-book-open"></i><span>প্রকাশনা (পত্রিকা)</span></button>
+                <a class="nav__link" href="committee.html"><i class="fa-solid fa-people-group"></i><span>সহযোগী সংগঠন</span></a><a class="nav__link" href="notifications.html"><i class="fa-regular fa-envelope"></i><span>বার্তা/ইনবক্স</span><span class="nav__badge nav__badge--red">২</span></a>
+                <button class="nav__link" type="button" data-feedback><i class="fa-regular fa-comment-dots"></i><span>অভিযোগ ও পরামর্শ</span></button><button class="nav__link" type="button" data-faq><i class="fa-regular fa-circle-question"></i><span>সহায়তা কেন্দ্র (FAQ)</span></button></nav>
+            <div class="sidebar__footer">
+                <button class="logout-btn" type="button" data-logout><i class="fa-solid fa-power-off"></i> লগআউট</button>
+                <i class="fa-solid fa-book-open-reader sidebar__deco" aria-hidden="true"></i>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim" hidden></div>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="topbar__left">
+                    <button class="icon-btn menu-btn" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars-staggered"></i></button>
+                    <a class="topbar__brand" href="index.html" aria-label="SKO হোম"><img src="assets/images/logo.png" alt="SKO" width="84" height="32"></a>
+                    <div class="org notranslate" translate="no"><b>শিক্ষক কর্মচারী ঐক্য জোট (SKO)</b><small>কেন্দ্রীয় সংগঠন ও সহযোগী সংগঠনসমূহ</small></div>
+                    <span class="portal-pill"><i class="fa-regular fa-user"></i> সদস্য পোর্টাল</span>
+                    <nav class="breadcrumb" aria-label="Breadcrumb"><span>সদস্য পোর্টাল</span><i class="fa-solid fa-chevron-right"></i><b>নিরাপত্তা সেটিংস</b></nav>
+                </div>
+                <div class="topbar__right">
+                    <button class="search-trigger" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i><span>পেজ খুঁজুন…</span><kbd>Ctrl K</kbd></button>
+                    <button class="icon-btn search-icon" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="নোটিফিকেশন"><i class="fa-regular fa-bell"></i><span class="badge-dot" data-unread>৪</span></a>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="বার্তা"><i class="fa-regular fa-envelope"></i><span class="badge-dot">২</span></a>
+                    <div class="lang notranslate" translate="no">
+                        <button class="lang-btn" type="button" data-lang aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="ভাষা পরিবর্তন"><i class="fa-solid fa-globe"></i> <span>বাংলা</span> <i class="fa-solid fa-chevron-down lang-btn__caret"></i></button>
+                        <div class="lang__menu" id="langMenu" hidden><button type="button" data-set-lang="bn">বাংলা</button><button type="button" data-set-lang="en">English</button></div>
+                    </div>
+                    <div class="profile">
+                        <button class="profile__btn" id="profileBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu">
+              <img src="assets/images/member-avatar.jpg" alt="প্রোফাইল" width="38" height="38">
+              <span class="profile__meta"><b>মোঃ রফিকুল ইসলাম</b><small>SKO সদস্য</small></span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+                        <div class="profile__menu" id="profileMenu" hidden>
+                            <a href="profile.html"><i class="fa-regular fa-id-card"></i> আমার প্রোফাইল</a>
+                            <a href="security.html"><i class="fa-solid fa-shield-halved"></i> নিরাপত্তা সেটিংস</a>
+                            <hr>
+                            <button class="is-danger" type="button" data-logout><i class="fa-solid fa-arrow-right-from-bracket"></i> লগআউট</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page security-page" id="main" tabindex="-1">
+                <section class="security-hero">
+                    <div class="security-hero__copy">
+                        <div class="security-breadcrumb"><span>সদস্য পোর্টাল</span><i class="fa-solid fa-chevron-right"></i><b>অ্যাকাউন্ট ও নিরাপত্তা</b></div>
+                        <h1><i class="fa-solid fa-gear"></i> Account Settings &amp; Security – অ্যাকাউন্ট ও নিরাপত্তা</h1>
+                        <p>আপনার প্রোফাইলের তথ্য হালনাগাদ করুন, লগইন নিরাপত্তা শক্তিশালী করুন এবং অ্যাকাউন্ট নিয়ন্ত্রণ করুন।</p>
+                    </div>
+                    <div class="security-hero__art" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i><span></span></div>
+                </section>
+
+                <nav class="security-tabs" role="tablist" aria-label="অ্যাকাউন্ট সেটিংস বিভাগ">
+                    <button class="security-tab is-active" type="button" role="tab" id="tab-profile" aria-controls="pane-profile" aria-selected="true" data-security-tab="profile"><i class="fa-regular fa-user"></i><span>প্রোফাইল তথ্য</span></button>
+                    <button class="security-tab" type="button" role="tab" id="tab-security" aria-controls="pane-security" aria-selected="false" data-security-tab="security"><i class="fa-solid fa-lock"></i><span>নিরাপত্তা (Security)</span></button>
+                    <button class="security-tab" type="button" role="tab" id="tab-2fa" aria-controls="pane-2fa" aria-selected="false" data-security-tab="2fa"><i class="fa-solid fa-shield-halved"></i><span>দুই-ধাপ যাচাইকরণ (2FA)</span></button>
+                    <button class="security-tab" type="button" role="tab" id="tab-activity" aria-controls="pane-activity" aria-selected="false" data-security-tab="activity"><i class="fa-solid fa-desktop"></i><span>লগইন কার্যক্রম</span></button>
+                    <button class="security-tab" type="button" role="tab" id="tab-settings" aria-controls="pane-settings" aria-selected="false" data-security-tab="settings"><i class="fa-solid fa-gear"></i><span>অ্যাকাউন্ট সেটিংস</span></button>
+                </nav>
+
+                <div class="security-content">
+                    <section class="security-pane is-active" id="pane-profile" role="tabpanel" aria-labelledby="tab-profile" data-security-pane="profile">
+                        <div class="security-column">
+                            <form class="security-card" id="personalInfoForm" novalidate>
+                                <div class="security-card__head">
+                                    <h2><i class="fa-regular fa-user"></i> ব্যক্তিগত তথ্য (Personal Information)</h2><span class="security-card__hint">* আবশ্যক তথ্য</span></div>
+                                <div class="security-profile-grid">
+                                    <div class="security-avatar-block">
+                                        <div class="security-avatar-wrap"><img id="securityAvatar" src="assets/images/member-avatar.jpg" alt="সদস্যের প্রোফাইল ছবি"><label for="avatarUpload" class="security-avatar-edit" aria-label="প্রোফাইল ছবি পরিবর্তন"><i class="fa-solid fa-camera"></i></label></div>
+                                        <b>প্রোফাইল ছবি</b><small>JPG, PNG (সর্বোচ্চ 2 MB)</small>
+                                        <input class="sr-only" type="file" id="avatarUpload" accept="image/jpeg,image/png">
+                                    </div>
+                                    <div class="security-fields">
+                                        <div class="security-field-grid">
+                                            <label class="security-field"><span>পূর্ণ নাম <em>*</em></span><input class="input" name="fullName" value="মোঃ রফিকুল ইসলাম" required></label>
+                                            <label class="security-field"><span>পদবি / পরিচয়</span><input class="input" name="designation" value="সহকারী শিক্ষক"></label>
+                                            <label class="security-field"><span>মোবাইল নম্বর <em>*</em></span><div class="security-input-icon"><i class="fa-solid fa-phone"></i><input class="input" name="mobile" value="+880 1712-345678" required inputmode="tel"></div></label>
+                                            <label class="security-field"><span>ইমেইল ঠিকানা <em>*</em></span><div class="security-input-icon"><i class="fa-regular fa-envelope"></i><input class="input" name="email" type="email" value="rafiqul.islam@gmail.com" required></div></label>
+                                            <label class="security-field"><span>জাতীয় পরিচয়পত্র (NID)</span><div class="security-input-icon"><i class="fa-regular fa-id-card"></i><input class="input" name="nid" value="198612340567"></div></label>
+                                            <label class="security-field"><span>জন্ম তারিখ</span><div class="security-input-icon"><i class="fa-regular fa-calendar"></i><input class="input" name="birthDate" type="text" value="১৫ মার্চ, ১৯৮৬"></div></label>
+                                            <label class="security-field"><span>লিঙ্গ</span><div class="security-input-icon"><i class="fa-solid fa-users"></i><select class="select" name="gender"><option selected>পুরুষ</option><option>নারী</option><option>অন্যান্য</option></select></div></label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <form class="security-card" id="addressForm" novalidate>
+                                <div class="security-card__head">
+                                    <h2><i class="fa-solid fa-location-dot"></i> ঠিকানা (Address)</h2>
+                                </div>
+                                <div class="security-field-grid security-address-grid">
+                                    <label class="security-field security-field--wide"><span>বর্তমান ঠিকানা <em>*</em></span><textarea class="textarea" name="presentAddress" required rows="2">ধানমন্ডি, ঢাকা-১২০৫</textarea></label>
+                                    <label class="security-field security-field--wide"><span>স্থায়ী ঠিকানা <em>*</em></span><textarea class="textarea" name="permanentAddress" required rows="2">নারায়ণগঞ্জ, নারায়ণগঞ্জ</textarea></label>
+                                    <label class="security-field"><span>বিভাগ</span><select class="select" name="division"><option selected>ঢাকা</option><option>চট্টগ্রাম</option><option>রাজশাহী</option><option>খুলনা</option><option>বরিশাল</option><option>সিলেট</option><option>রংপুর</option><option>ময়মনসিংহ</option></select></label>
+                                    <label class="security-field"><span>জেলা</span><select class="select" name="district"><option selected>ঢাকা</option><option>নারায়ণগঞ্জ</option><option>গাজীপুর</option><option>ফরিদপুর</option></select></label>
+                                    <label class="security-field"><span>উপজেলা / থানা</span><select class="select" name="upazila"><option selected>ধানমন্ডি</option><option>মিরপুর</option><option>গুলশান</option><option>সাভার</option></select></label>
+                                    <label class="security-field"><span>ডাক কোড</span><input class="input" name="postalCode" value="১২০৫" inputmode="numeric"></label>
+                                </div>
+                            </form>
+                            <div class="security-form-actions">
+                                <button class="btn btn--outline" type="button" id="securityReset"><i class="fa-solid fa-rotate-left"></i> পূর্বাবস্থায় ফিরুন</button>
+                                <button class="btn btn--success" type="button" id="securitySaveProfile"><i class="fa-solid fa-check"></i> তথ্য হালনাগাদ করুন</button>
+                            </div>
+                        </div>
+                        <aside class="security-side">
+                            <section class="security-card">
+                                <div class="security-card__head">
+                                    <h2><i class="fa-solid fa-lock"></i> পাসওয়ার্ড পরিবর্তন (Change Password)</h2>
+                                </div>
+                                <form id="securityPasswordForm" class="security-password-form" novalidate>
+                                    <label class="security-password-input"><i class="fa-solid fa-key"></i><input id="securityCurrentPassword" type="password" placeholder="বর্তমান পাসওয়ার্ড" required autocomplete="current-password"><button type="button" data-toggle-password aria-label="পাসওয়ার্ড দেখান"><i class="fa-regular fa-eye"></i></button></label>
+                                    <label class="security-password-input"><i class="fa-solid fa-key"></i><input id="securityNewPassword" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)" required minlength="8" autocomplete="new-password"><button type="button" data-toggle-password aria-label="পাসওয়ার্ড দেখান"><i class="fa-regular fa-eye"></i></button></label>
+                                    <div class="security-strength" id="securityStrength" aria-live="polite"><span></span><span></span><span></span><span></span><small>পাসওয়ার্ডের শক্তি</small></div>
+                                    <label class="security-password-input"><i class="fa-solid fa-key"></i><input id="securityConfirmPassword" type="password" placeholder="নতুন পাসওয়ার্ড পুনরায় লিখুন" required autocomplete="new-password"><button type="button" data-toggle-password aria-label="পাসওয়ার্ড দেখান"><i class="fa-regular fa-eye"></i></button></label>
+                                    <button class="btn btn--success btn--block" type="submit"><i class="fa-solid fa-lock"></i> পাসওয়ার্ড পরিবর্তন করুন</button>
+                                </form>
+                            </section>
+                            <section class="security-card">
+                                <div class="security-card__head">
+                                    <h2><i class="fa-solid fa-shield-halved"></i> দুই-ধাপ যাচাইকরণ (Two-Factor Authentication)</h2><label class="security-switch"><input type="checkbox" id="twoFactorEnabled" checked><span></span><b class="sr-only">দুই-ধাপ যাচাইকরণ চালু/বন্ধ</b></label></div>
+                                <p class="security-muted">অতিরিক্ত নিরাপত্তার জন্য দুই-ধাপ যাচাইকরণ সক্রিয় করুন।</p>
+                                <div class="security-methods" id="securityMethods">
+                                    <label class="security-method is-selected"><input type="radio" name="twoFactorMethod" value="sms" checked><i class="fa-solid fa-mobile-screen-button"></i><b>SMS কোড</b><span class="security-radio"></span></label>
+                                    <label class="security-method"><input type="radio" name="twoFactorMethod" value="authenticator"><i class="fa-solid fa-mobile-screen"></i><b>Authenticator<br>App</b><span class="security-radio"></span></label>
+                                    <label class="security-method"><input type="radio" name="twoFactorMethod" value="email"><i class="fa-regular fa-envelope"></i><b>ইমেইল কোড</b><span class="security-radio"></span></label>
+                                </div>
+                                <button class="btn btn--outline btn--block security-2fa-save" id="saveTwoFactor" type="button">নিরাপত্তা পদ্ধতি সংরক্ষণ করুন</button>
+                            </section>
+                        </aside>
+                    </section>
+
+                    <section class="security-pane" id="pane-security" role="tabpanel" aria-labelledby="tab-security" data-security-pane="security" hidden>
+                        <div class="security-column">
+                            <section class="security-card">
+                                <div class="security-card__head">
+                                    <h2><i class="fa-solid fa-shield-halved"></i> অ্যাকাউন্ট নিরাপত্তা অবস্থা</h2><span class="security-status"><i class="fa-solid fa-circle-check"></i> সুরক্ষিত</span></div>
+                                <div class="security-check-list">
+                                    <div><i class="fa-solid fa-circle-check"></i><span><b>ইমেইল ঠিকানা যাচাইকৃত</b><small>rafiqul.islam@gmail.com</small></span><span class="pill pill--success">যাচাইকৃত</span></div>
+                                    <div><i class="fa-solid fa-circle-check"></i><span><b>মোবাইল নম্বর যাচাইকৃত</b><small>+880 1712-345678</small></span><span class="pill pill--success">যাচাইকৃত</span></div>
+                                    <div><i class="fa-solid fa-circle-check"></i><span><b>দুই-ধাপ যাচাইকরণ</b><small id="twoFactorStatus">SMS কোডের মাধ্যমে সক্রিয়</small></span><span class="pill pill--success" id="twoFactorBadge">চালু</span></div>
+                                </div>
+                            </section>
+                            <section class="security-card">
+                                <div class="security-card__head">
+                                    <h2><i class="fa-solid fa-key"></i> পাসওয়ার্ড ও প্রবেশাধিকার</h2>
+                                </div>
+                                <div class="security-setting-row">
+                                    <div><b>পাসওয়ার্ড পরিবর্তন</b><small>নিয়মিত পাসওয়ার্ড পরিবর্তন করে অ্যাকাউন্ট সুরক্ষিত রাখুন।</small></div><button class="btn btn--outline btn--sm" type="button" data-security-go="profile">পরিবর্তন করুন</button></div>
+                                <div class="security-setting-row">
+                                    <div><b>সকল ডিভাইস থেকে লগআউট</b><small>আপনার অ্যাকাউন্টে প্রবেশ করা অন্য ডিভাইসগুলোর সেশন বন্ধ করুন।</small></div><button class="btn btn--danger btn--sm" type="button" id="securitySignOutAll">সব সেশন বন্ধ করুন</button></div>
+                            </section>
+                        </div>
+                        <aside class="security-side">
+                            <section class="security-card">
+                                <div class="security-card__head">
+                                    <h2><i class="fa-solid fa-lightbulb"></i> নিরাপত্তা পরামর্শ</h2>
+                                </div>
+                                <ul class="security-tips">
+                                    <li>প্রতিটি সাইটে আলাদা ও শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।</li>
+                                    <li>OTP বা পাসওয়ার্ড কারও সঙ্গে শেয়ার করবেন না।</li>
+                                    <li>অপরিচিত ডিভাইস থেকে লগইন করলে সেশন বন্ধ করুন।</li>
+                                    <li>যোগাযোগের তথ্য সবসময় হালনাগাদ রাখুন।</li>
+                                </ul>
+                            </section>
+                        </aside>
+                    </section>
+
+                    <section class="security-pane" id="pane-2fa" role="tabpanel" aria-labelledby="tab-2fa" data-security-pane="2fa" hidden>
+                        <section class="security-card">
+                            <div class="security-card__head">
+                                <h2><i class="fa-solid fa-shield-halved"></i> দুই-ধাপ যাচাইকরণ সেটআপ</h2><label class="security-switch"><input type="checkbox" id="twoFactorEnabledAlt" checked><span></span><b class="sr-only">দুই-ধাপ যাচাইকরণ চালু/বন্ধ</b></label></div>
+                            <p class="security-muted">পাসওয়ার্ডের পাশাপাশি একটি অতিরিক্ত কোড দিয়ে আপনার পরিচয় নিশ্চিত করুন।</p>
+                            <div class="security-methods security-methods--large" id="securityMethodsAlt"><label class="security-method is-selected"><input type="radio" name="twoFactorMethodAlt" value="sms" checked><i class="fa-solid fa-mobile-screen-button"></i><b>SMS কোড</b><small>নিবন্ধিত মোবাইলে OTP</small><span class="security-radio"></span></label>
+                                <label class="security-method"><input type="radio" name="twoFactorMethodAlt" value="authenticator"><i class="fa-solid fa-mobile-screen"></i><b>Authenticator App</b><small>অ্যাপ-ভিত্তিক কোড</small><span class="security-radio"></span></label>
+                                <label class="security-method"><input type="radio" name="twoFactorMethodAlt" value="email"><i class="fa-regular fa-envelope"></i><b>ইমেইল কোড</b><small>নিবন্ধিত ইমেইলে OTP</small><span class="security-radio"></span></label>
+                            </div>
+                            <div class="security-2fa-actions"><button class="btn btn--success" type="button" id="saveTwoFactorAlt"><i class="fa-solid fa-check"></i> সেটিংস সংরক্ষণ করুন</button></div>
+                        </section>
+                    </section>
+
+                    <section class="security-pane" id="pane-activity" role="tabpanel" aria-labelledby="tab-activity" data-security-pane="activity" hidden>
+                        <section class="security-card">
+                            <div class="security-card__head">
+                                <div>
+                                    <h2><i class="fa-solid fa-desktop"></i> লগইন কার্যক্রম (Login Activity)</h2>
+                                    <p class="security-muted">আপনার অ্যাকাউন্টে সাম্প্রতিক প্রবেশের তথ্য</p>
+                                </div><button class="btn btn--danger btn--sm" type="button" id="securitySignOutAllAlt">সব সেশন বন্ধ করুন</button></div>
+                            <div class="security-sessions" id="securitySessions">
+                                <article class="security-session" data-session="current"><i class="fa-solid fa-desktop"></i>
+                                    <div><b>Windows · Chrome</b><small>ঢাকা, বাংলাদেশ · এই ডিভাইস</small><span class="pill pill--success">বর্তমান সেশন</span></div><time>আজ, ১১:২০ AM</time></article>
+                                <article class="security-session" data-session="android"><i class="fa-solid fa-mobile-screen"></i>
+                                    <div><b>Android · Chrome</b><small>ঢাকা, বাংলাদেশ</small><span class="pill pill--neutral">পরিচিত ডিভাইস</span></div><time>১০ নভেম্বর, ২০২৬ · ০৯:৪৫ PM</time><button class="btn btn--outline btn--sm" type="button" data-revoke-session="android">সেশন বন্ধ</button></article>
+                                <article class="security-session" data-session="edge"><i class="fa-regular fa-id-card"></i>
+                                    <div><b>Windows · Edge</b><small>ঢাকা, বাংলাদেশ</small><span class="pill pill--neutral">পূর্ববর্তী লগইন</span></div><time>০৮ নভেম্বর, ২০২৬ · ০৭:১০ PM</time><button class="btn btn--outline btn--sm" type="button" data-revoke-session="edge">সেশন বন্ধ</button></article>
+                            </div>
+                            <p class="security-demo-note"><i class="fa-solid fa-circle-info"></i> প্রদর্শিত লগইন কার্যক্রম নমুনা ডেটা। প্রকৃত সেশন নিয়ন্ত্রণ সার্ভার-সাইড সংযোগের মাধ্যমে কার্যকর করতে হবে।</p>
+                        </section>
+                    </section>
+
+                    <section class="security-pane" id="pane-settings" role="tabpanel" aria-labelledby="tab-settings" data-security-pane="settings" hidden>
+                        <div class="security-column">
+                            <section class="security-card">
+                                <div class="security-card__head">
+                                    <h2><i class="fa-solid fa-sliders"></i> অ্যাকাউন্ট পছন্দসমূহ</h2>
+                                </div>
+                                <div class="security-setting-row">
+                                    <div><b>নিরাপত্তা সতর্কতা</b><small>নতুন ডিভাইস থেকে লগইন হলে নোটিফিকেশন পান।</small></div><label class="security-switch"><input type="checkbox" checked><span></span><b class="sr-only">নিরাপত্তা সতর্কতা</b></label></div>
+                                <div class="security-setting-row">
+                                    <div><b>ইমেইল আপডেট</b><small>অ্যাকাউন্ট ও নিরাপত্তা সংক্রান্ত গুরুত্বপূর্ণ ইমেইল পান।</small></div><label class="security-switch"><input type="checkbox" checked><span></span><b class="sr-only">ইমেইল আপডেট</b></label></div>
+                                <div class="security-setting-row">
+                                    <div><b>স্বয়ংক্রিয় লগআউট</b><small>নিষ্ক্রিয় থাকলে নির্দিষ্ট সময় পর লগআউটের ব্যবস্থা।</small></div><select class="select security-timeout" aria-label="স্বয়ংক্রিয় লগআউট সময়"><option>১৫ মিনিট</option><option selected>৩০ মিনিট</option><option>১ ঘণ্টা</option><option>২ ঘণ্টা</option></select></div>
+                            </section>
+                            <section class="security-card security-danger-zone">
+                                <div class="security-card__head">
+                                    <h2><i class="fa-solid fa-triangle-exclamation"></i> সংবেদনশীল অ্যাকাউন্ট কার্যক্রম</h2>
+                                </div>
+                                <p>অ্যাকাউন্ট বন্ধ বা স্থায়ীভাবে মুছে ফেলার মতো কার্যক্রমের জন্য সংগঠনের প্রশাসনিক সহায়তা প্রয়োজন।</p><a class="btn btn--outline" href="notifications.html"><i class="fa-regular fa-envelope"></i> সহায়তার জন্য যোগাযোগ</a></section>
+                        </div>
+                        <aside class="security-side">
+                            <section class="security-card">
+                                <div class="security-card__head">
+                                    <h2><i class="fa-solid fa-circle-info"></i> দ্রুত নির্দেশিকা</h2>
+                                </div>
+                                <ul class="security-tips">
+                                    <li>আপনার ব্যক্তিগত তথ্য সঠিক রাখুন।</li>
+                                    <li>শক্তিশালী পাসওয়ার্ড ও 2FA ব্যবহার করুন।</li>
+                                    <li>অপরিচিত সেশন নিয়মিত পরীক্ষা করুন।</li>
+                                    <li>সন্দেহজনক কার্যক্রম দেখলে দ্রুত সহায়তা নিন।</li>
+                                </ul>
+                            </section>
+                        </aside>
+                    </section>
+                </div>
+            </main>
+            <footer class="footer">
+                <span>© ২০২৬ শিক্ষক কর্মচারী ঐক্য জোট (SKO)। সর্বস্বত্ব সংরক্ষিত।</span>
+                <span>সদস্য সেবা <b>•</b> নিরাপদ ও নির্ভরযোগ্য</span>
+            </footer>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="দ্রুত নেভিগেশন"><a class="bottom-nav__item" href="index.html"><i class="fa-solid fa-house"></i><span>হোম</span></a><a class="bottom-nav__item" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা</span></a>
+        <a class="bottom-nav__item" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>আইডি</span></a><a class="bottom-nav__item" href="notifications.html"><i class="fa-regular fa-bell"></i><span>নোটিস</span><span class="badge-dot" data-unread>৪</span></a>
+        <button class="bottom-nav__item" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars"></i><span>মেনু</span></button>
+    </nav>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <dialog class="modal" id="modal" aria-labelledby="modalTitle">
+        <div class="modal__head">
+            <h2 id="modalTitle"></h2><button class="icon-btn" type="button" data-modal-close aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal__body" id="modalBody"></div>
+        <div class="modal__foot"><button class="btn btn--ghost" type="button" id="modalCancel" data-modal-close>বাতিল</button><button class="btn btn--primary" type="button" id="modalConfirm">নিশ্চিত করুন</button></div>
+    </dialog>
+
+    <dialog class="modal palette" id="palette" aria-label="পেজ খুঁজুন">
+        <div class="palette__input"><i class="fa-solid fa-magnifying-glass"></i><input id="paletteInput" type="search" placeholder="কোন পেজে যেতে চান?" autocomplete="off" aria-label="পেজ খুঁজুন"></div>
+        <div class="palette__list" id="paletteList"></div>
+    </dialog>
+
+    <script src="js/pages.js"></script>
+</body>
+
+</html>
