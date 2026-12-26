@@ -177,7 +177,7 @@
         @if (system_feature_enabled('membership'))
             {{-- the review page (membership-applications.show) belongs to the approval list item --}}
             @php($approvalMenuRoutes = ['admin.membership-applications.index', 'admin.membership-applications.show', 'admin.membership-applications.decision', 'admin.membership-applications.bulk', 'admin.membership-applications.update', 'admin.membership-payments.*', 'admin.memberships.status', 'admin.member-requests.*'])
-            @php($menuScreens = collect(\App\Http\Controllers\Admin\MemberController::SCREENS)->only(['applications', 'payments', 'approval', 'membership-status']))
+            @php($menuScreens = collect(\App\Http\Controllers\Admin\MemberController::SCREENS)->only(['applications', 'payments', /* 'approval', */ 'membership-status']))
             @canany([...$menuScreens->pluck('permission')->all(), 'member-requests.view'])
                 <button
                     class="side-link has-sub {{ request()->routeIs($approvalMenuRoutes) ? 'expanded selected' : '' }}"
@@ -189,7 +189,7 @@
                     id="approval">
                     @foreach ($menuScreens as $menuScreen)
                         @can($menuScreen['permission'])
-                            @php($isActiveScreen = request()->routeIs('admin.' . $menuScreen['route']) || ($menuScreen['route'] === 'membership-applications.index' && request()->routeIs('admin.membership-applications.show')))
+                            @php($isActiveScreen = request()->routeIs('admin.' . $menuScreen['route']) || ($menuScreen['route'] === 'membership-applications.index' && request()->routeIs(['admin.membership-applications.show', 'admin.membership-applications.decision'])))
                             <a class="{{ $isActiveScreen ? 'active' : '' }}"
                                 href="{{ route('admin.' . $menuScreen['route'], str_contains($menuScreen['path'], '{person}') ? ['person' => 1] : []) }}"
                                 @if ($isActiveScreen) aria-current="page" @endif>{{ ui($menuScreen['title']) }}</a>
