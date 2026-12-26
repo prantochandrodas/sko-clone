@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="bn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#052a5c">
+    <title>আমার সেবা অনুরোধ | SKO সদস্য পোর্টাল</title>
+    <meta name="description" content="SKO সদস্য পোর্টাল — প্রোফাইল, সদস্যপদ, আবেদন, পেমেন্ট, ডিজিটাল আইডি ও সেবা ব্যবস্থাপনা।">
+    <link rel="icon" href="assets/images/favicon.png">
+    <link rel="preload" href="assets/fonts/NotoSansBengali.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/pages.css">
+
+</head>
+
+<body data-page="requests">
+    <a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
+
+    <div class="app">
+        <aside class="sidebar" id="sidebar" aria-label="সাইডবার মেনু">
+            <div class="sidebar__brand">
+                <a href="index.html" aria-label="SKO হোম"><img src="assets/images/logo-white.png" alt="SKO" width="100" height="38"></a>
+                <button class="sidebar__close" type="button" data-close-menu aria-label="মেনু বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sidebar__user">
+                <img src="assets/images/member-avatar.jpg" alt="" width="44" height="44">
+                <div><b>মোঃ রফিকুল ইসলাম</b><small><i class="fa-solid fa-circle-check"></i> যাচাইকৃত সদস্য</small></div>
+            </div>
+            <nav class="nav" aria-label="প্রধান নেভিগেশন"><a class="nav__link" href="index.html"><i class="fa-solid fa-house"></i><span>ড্যাশবোর্ড</span></a><a class="nav__link" href="profile.html"><i class="fa-regular fa-user"></i><span>আমার প্রোফাইল</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-regular fa-credit-card"></i><span>সদস্যপদ ও ফি</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="membership.html"><i class="fa-solid fa-users"></i><span>সদস্যপদ তথ্য</span></a><a class="nav__link nav__link--sub" href="renewal.html"><i class="fa-solid fa-arrows-rotate"></i><span>সদস্যপদ নবায়ন</span></a>
+                        <a class="nav__link nav__link--sub" href="payment.html"><i class="fa-regular fa-credit-card"></i><span>ফি পরিশোধ</span></a><a class="nav__link nav__link--sub" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i><span>পেমেন্ট ইতিহাস</span></a></div>
+                </details>
+                <details class="nav__group" open>
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-signature"></i><span>সেবাসমূহের আবেদন</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা আবেদন</span></a><a class="nav__link nav__link--sub" href="application.html"><i class="fa-regular fa-file-lines"></i><span>সদস্যপদ আবেদন</span></a>
+                        <a class="nav__link nav__link--sub" href="tracking.html"><i class="fa-solid fa-list-check"></i><span>আবেদনের অবস্থা</span></a><a class="nav__link nav__link--sub is-active" aria-current="page" href="requests.html"><i class="fa-solid fa-inbox"></i><span>আমার সেবা অনুরোধ</span></a></div>
+                </details><a class="nav__link" href="events.html"><i class="fa-regular fa-calendar-check"></i><span>অনুষ্ঠান ও নিবন্ধন</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-circle-check"></i><span>সনদপত্র ও ডকুমেন্ট</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>ডিজিটাল আইডি কার্ড</span></a><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-award"></i><span>সনদপত্র আবেদন</span></a></div>
+                </details><a class="nav__link" href="notifications.html"><i class="fa-regular fa-newspaper"></i><span>সংবাদ ও নোটিশ</span></a><button class="nav__link" type="button" data-toast="প্রকাশনা (পত্রিকা) বিভাগটি শীঘ্রই চালু হচ্ছে।"><i class="fa-solid fa-book-open"></i><span>প্রকাশনা (পত্রিকা)</span></button>
+                <a class="nav__link" href="committee.html"><i class="fa-solid fa-people-group"></i><span>সহযোগী সংগঠন</span></a><a class="nav__link" href="notifications.html"><i class="fa-regular fa-envelope"></i><span>বার্তা/ইনবক্স</span><span class="nav__badge nav__badge--red">২</span></a>
+                <button class="nav__link" type="button" data-feedback><i class="fa-regular fa-comment-dots"></i><span>অভিযোগ ও পরামর্শ</span></button><button class="nav__link" type="button" data-faq><i class="fa-regular fa-circle-question"></i><span>সহায়তা কেন্দ্র (FAQ)</span></button></nav>
+            <div class="sidebar__footer">
+                <button class="logout-btn" type="button" data-logout><i class="fa-solid fa-power-off"></i> লগআউট</button>
+                <i class="fa-solid fa-book-open-reader sidebar__deco" aria-hidden="true"></i>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim" hidden></div>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="topbar__left">
+                    <button class="icon-btn menu-btn" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars-staggered"></i></button>
+                    <a class="topbar__brand" href="index.html" aria-label="SKO হোম"><img src="assets/images/logo.png" alt="SKO" width="84" height="32"></a>
+                    <div class="org notranslate" translate="no"><b>শিক্ষক কর্মচারী ঐক্য জোট (SKO)</b><small>কেন্দ্রীয় সংগঠন ও সহযোগী সংগঠনসমূহ</small></div>
+                    <span class="portal-pill"><i class="fa-regular fa-user"></i> সদস্য পোর্টাল</span>
+                    <nav class="breadcrumb" aria-label="Breadcrumb"><span>সদস্য পোর্টাল</span><i class="fa-solid fa-chevron-right"></i><b>আমার সেবা অনুরোধ</b></nav>
+                </div>
+                <div class="topbar__right">
+                    <button class="search-trigger" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i><span>পেজ খুঁজুন…</span><kbd>Ctrl K</kbd></button>
+                    <button class="icon-btn search-icon" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="নোটিফিকেশন"><i class="fa-regular fa-bell"></i><span class="badge-dot" data-unread>৪</span></a>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="বার্তা"><i class="fa-regular fa-envelope"></i><span class="badge-dot">২</span></a>
+                    <div class="lang notranslate" translate="no">
+                        <button class="lang-btn" type="button" data-lang aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="ভাষা পরিবর্তন"><i class="fa-solid fa-globe"></i> <span>বাংলা</span> <i class="fa-solid fa-chevron-down lang-btn__caret"></i></button>
+                        <div class="lang__menu" id="langMenu" hidden><button type="button" data-set-lang="bn">বাংলা</button><button type="button" data-set-lang="en">English</button></div>
+                    </div>
+                    <div class="profile">
+                        <button class="profile__btn" id="profileBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu">
+              <img src="assets/images/member-avatar.jpg" alt="প্রোফাইল" width="38" height="38">
+              <span class="profile__meta"><b>মোঃ রফিকুল ইসলাম</b><small>SKO সদস্য</small></span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+                        <div class="profile__menu" id="profileMenu" hidden>
+                            <a href="profile.html"><i class="fa-regular fa-id-card"></i> আমার প্রোফাইল</a>
+                            <a href="security.html"><i class="fa-solid fa-shield-halved"></i> নিরাপত্তা সেটিংস</a>
+                            <hr>
+                            <button class="is-danger" type="button" data-logout><i class="fa-solid fa-arrow-right-from-bracket"></i> লগআউট</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page requests-page" id="main" tabindex="-1">
+                <section class="rq-hero" aria-labelledby="rqTitle">
+                    <div class="rq-hero__copy">
+                        <div class="rq-breadcrumb"><span>সদস্য পোর্টাল</span><i class="fa-solid fa-chevron-right"></i><span>সেবা আবেদন ও অভিযোগ</span></div>
+                        <div class="rq-title-row">
+                            <span class="rq-title-icon"><i class="fa-regular fa-file-circle-plus"></i></span>
+                            <div>
+                                <h1 id="rqTitle">My Service Requests &amp; Complaints <span>– সেবা আবেদন ও অভিযোগ</span></h1>
+                                <p>আপনার আবেদনকৃত সেবা ও দাখিলকৃত অভিযোগের বর্তমান অবস্থা, অগ্রগতি ও বিস্তারিত তথ্য এখানে দেখুন।</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rq-hero__art" aria-hidden="true"><span><i class="fa-solid fa-file-circle-check"></i></span></div>
+                </section>
+
+                <section class="rq-stats" aria-label="আবেদনের সারসংক্ষেপ">
+                    <article class="rq-stat rq-stat--blue"><span class="rq-stat__icon"><i class="fa-solid fa-clipboard-list"></i></span>
+                        <div><small>মোট আবেদন</small><strong data-stat="total">১৪টি</strong></div>
+                    </article>
+                    <article class="rq-stat rq-stat--green"><span class="rq-stat__icon"><i class="fa-solid fa-hourglass-half"></i></span>
+                        <div><small>চলমান আবেদন</small><strong data-stat="ongoing">৫টি</strong></div>
+                    </article>
+                    <article class="rq-stat rq-stat--sky"><span class="rq-stat__icon"><i class="fa-regular fa-circle-check"></i></span>
+                        <div><small>সম্পন্ন / অনুমোদিত</small><strong data-stat="completed">৯টি</strong></div>
+                    </article>
+                    <article class="rq-stat rq-stat--orange"><span class="rq-stat__icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                        <div><small>সংশোধন প্রয়োজন</small><strong data-stat="revision">১টি</strong></div>
+                    </article>
+                    <article class="rq-stat rq-stat--purple"><span class="rq-stat__icon"><i class="fa-solid fa-bullhorn"></i></span>
+                        <div><small>মোট অভিযোগ</small><strong data-stat="complaints">৩টি</strong></div>
+                    </article>
+                </section>
+
+                <div class="rq-toolbar">
+                    <div class="rq-tabs" role="tablist" aria-label="আবেদনের ধরন">
+                        <button class="rq-tab is-active" id="tabRequests" type="button" role="tab" aria-selected="true" aria-controls="panelRequests" data-tab="requests"><i class="fa-regular fa-file-lines"></i> সেবা আবেদনসমূহ <span>(Service Requests)</span></button>
+                        <button class="rq-tab" id="tabComplaints" type="button" role="tab" aria-selected="false" aria-controls="panelComplaints" data-tab="complaints"><i class="fa-solid fa-bullhorn"></i> অভিযোগসমূহ <span>(Complaints)</span></button>
+                        <button class="rq-tab" id="tabHistory" type="button" role="tab" aria-selected="false" aria-controls="panelHistory" data-tab="history"><i class="fa-solid fa-clock-rotate-left"></i> আর্কাইভ / সমাপ্ত <span>(History)</span></button>
+                    </div>
+                    <a class="btn btn--success rq-new-btn" href="services.html"><i class="fa-solid fa-circle-plus"></i> নতুন সেবা আবেদন করুন</a>
+                </div>
+
+                <div class="rq-layout">
+                    <section class="panel rq-panel rq-primary-panel" id="panelRequests" role="tabpanel" aria-labelledby="tabRequests" data-panel="requests">
+                        <div class="rq-panel-head">
+                            <h2><i class="fa-solid fa-clipboard-list"></i> আমার সেবা আবেদনের তালিকা</h2><span class="rq-count" data-request-count>৫টি আবেদন</span></div>
+                        <div class="rq-filters">
+                            <label class="rq-search"><i class="fa-solid fa-magnifying-glass"></i><span class="sr-only">আবেদন খুঁজুন</span><input type="search" id="requestSearch" placeholder="আবেদন নম্বর বা সেবার নাম লিখুন…" autocomplete="off"></label>
+                            <label class="sr-only" for="orgFilter">সংগঠন অনুযায়ী</label><select id="orgFilter" class="rq-select"><option value="">সব সংগঠন</option><option value="BSTA">BSTA</option><option value="BTA">BTA</option><option value="BSTMA">BSTMA</option></select>
+                            <label class="sr-only" for="statusFilter">অবস্থা অনুযায়ী</label><select id="statusFilter" class="rq-select"><option value="">সব অবস্থা</option><option value="done">সম্পন্ন</option><option value="process">চলমান</option><option value="review">পর্যালোচনাধীন</option><option value="revision">সংশোধন প্রয়োজন</option></select>
+                        </div>
+                        <div class="rq-table-wrap">
+                            <table class="table rq-table" id="requestTable">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>আবেদন নং</th>
+                                        <th>সেবার নাম</th>
+                                        <th>সংগঠন</th>
+                                        <th>আবেদনের তারিখ</th>
+                                        <th>বর্তমান অবস্থা</th>
+                                        <th>কার্যক্রম</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-status="done" data-org="BSTA" data-id="SRV-2026-0145" data-service="সদস্যপদ সনদপত্র" data-date="১২ নভে, ২০২৬" data-updated="১৩ নভে, ২০২৬" data-step="সম্পন্ন ও অনুমোদিত" data-description="আপনার সদস্যপদ সনদপত্র যাচাই ও অনুমোদন সম্পন্ন হয়েছে।">
+                                        <td data-label="#">১</td>
+                                        <td data-label="আবেদন নং"><b>SRV-2026-0145</b></td>
+                                        <td data-label="সেবার নাম"><span class="rq-service-icon"><i class="fa-regular fa-id-card"></i></span> সদস্যপদ সনদপত্র</td>
+                                        <td data-label="সংগঠন">BSTA</td>
+                                        <td data-label="আবেদনের তারিখ">১২ নভে, ২০২৬</td>
+                                        <td data-label="বর্তমান অবস্থা"><span class="rq-status rq-status--done"><i class="fa-solid fa-circle-check"></i> অনুমোদিত</span></td>
+                                        <td data-label="কার্যক্রম"><button class="rq-icon-btn" type="button" data-request-detail aria-label="SRV-2026-0145 বিস্তারিত দেখুন"><i class="fa-regular fa-eye"></i></button><button class="rq-icon-btn" type="button" data-download aria-label="সনদ ডাউনলোড"><i class="fa-solid fa-download"></i></button></td>
+                                    </tr>
+                                    <tr class="is-selected" data-status="review" data-org="BTA" data-id="SRV-2026-0138" data-service="কল্যাণ সহায়তা আবেদন" data-date="০৫ নভে, ২০২৬" data-updated="০৯ নভে, ২০২৬" data-step="কমিটি পর্যালোচনা করছে" data-description="আপনার আবেদনটি সংশ্লিষ্ট কমিটির কাছে পর্যালোচনার জন্য পাঠানো হয়েছে।">
+                                        <td data-label="#">২</td>
+                                        <td data-label="আবেদন নং"><b>SRV-2026-0138</b></td>
+                                        <td data-label="সেবার নাম"><span class="rq-service-icon rq-service-icon--red"><i class="fa-solid fa-hand-holding-heart"></i></span> কল্যাণ সহায়তা</td>
+                                        <td data-label="সংগঠন">BTA</td>
+                                        <td data-label="আবেদনের তারিখ">০৫ নভে, ২০২৬</td>
+                                        <td data-label="বর্তমান অবস্থা"><span class="rq-status rq-status--review"><i class="fa-solid fa-hourglass-half"></i> পর্যালোচনাধীন</span></td>
+                                        <td data-label="কার্যক্রম"><button class="rq-icon-btn" type="button" data-request-detail aria-label="SRV-2026-0138 বিস্তারিত দেখুন"><i class="fa-regular fa-eye"></i></button></td>
+                                    </tr>
+                                    <tr data-status="process" data-org="BSTA" data-id="SRV-2026-0127" data-service="প্রশিক্ষণে অংশগ্রহণ" data-date="২৮ অক্টো, ২০২৬" data-updated="০২ নভে, ২০২৬" data-step="নিবন্ধন নিশ্চিতকরণ" data-description="আপনার প্রশিক্ষণ নিবন্ধন যাচাই করা হচ্ছে।">
+                                        <td data-label="#">৩</td>
+                                        <td data-label="আবেদন নং"><b>SRV-2026-0127</b></td>
+                                        <td data-label="সেবার নাম"><span class="rq-service-icon"><i class="fa-solid fa-graduation-cap"></i></span> প্রশিক্ষণে অংশগ্রহণ</td>
+                                        <td data-label="সংগঠন">BSTA</td>
+                                        <td data-label="আবেদনের তারিখ">২৮ অক্টো, ২০২৬</td>
+                                        <td data-label="বর্তমান অবস্থা"><span class="rq-status rq-status--process"><i class="fa-solid fa-hourglass"></i> চলমান</span></td>
+                                        <td data-label="কার্যক্রম"><button class="rq-icon-btn" type="button" data-request-detail aria-label="SRV-2026-0127 বিস্তারিত দেখুন"><i class="fa-regular fa-eye"></i></button></td>
+                                    </tr>
+                                    <tr data-status="revision" data-org="BSTMA" data-id="SRV-2026-0109" data-service="সদস্যতা প্রত্যয়নপত্র" data-date="২০ অক্টো, ২০২৬" data-updated="২২ অক্টো, ২০২৬" data-step="সংশোধন প্রয়োজন" data-description="আবেদনের সঙ্গে সংযুক্ত নথির একটি অংশ পুনরায় জমা দিতে হবে।">
+                                        <td data-label="#">৪</td>
+                                        <td data-label="আবেদন নং"><b>SRV-2026-0109</b></td>
+                                        <td data-label="সেবার নাম"><span class="rq-service-icon"><i class="fa-regular fa-file-lines"></i></span> সদস্যতা প্রত্যয়নপত্র</td>
+                                        <td data-label="সংগঠন">BSTMA</td>
+                                        <td data-label="আবেদনের তারিখ">২০ অক্টো, ২০২৬</td>
+                                        <td data-label="বর্তমান অবস্থা"><span class="rq-status rq-status--revision"><i class="fa-solid fa-pen-to-square"></i> সংশোধন প্রয়োজন</span></td>
+                                        <td data-label="কার্যক্রম"><button class="rq-icon-btn" type="button" data-request-detail aria-label="SRV-2026-0109 বিস্তারিত দেখুন"><i class="fa-regular fa-eye"></i></button><button class="rq-icon-btn" type="button" data-revise aria-label="আবেদন সংশোধন"><i class="fa-solid fa-pen"></i></button></td>
+                                    </tr>
+                                    <tr data-status="done" data-org="BSTA" data-id="SRV-2026-0098" data-service="সদস্য পরিচয়পত্র সংশোধন" data-date="১৫ অক্টো, ২০২৬" data-updated="১৮ অক্টো, ২০২৬" data-step="সংশোধন সম্পন্ন" data-description="আপনার পরিচয়পত্রের তথ্য সংশোধন সম্পন্ন হয়েছে।">
+                                        <td data-label="#">৫</td>
+                                        <td data-label="আবেদন নং"><b>SRV-2026-0098</b></td>
+                                        <td data-label="সেবার নাম"><span class="rq-service-icon"><i class="fa-regular fa-address-card"></i></span> সদস্য পরিচয়পত্র সংশোধন</td>
+                                        <td data-label="সংগঠন">BSTA</td>
+                                        <td data-label="আবেদনের তারিখ">১৫ অক্টো, ২০২৬</td>
+                                        <td data-label="বর্তমান অবস্থা"><span class="rq-status rq-status--done"><i class="fa-solid fa-circle-check"></i> সম্পন্ন</span></td>
+                                        <td data-label="কার্যক্রম"><button class="rq-icon-btn" type="button" data-request-detail aria-label="SRV-2026-0098 বিস্তারিত দেখুন"><i class="fa-regular fa-eye"></i></button><button class="rq-icon-btn" type="button" data-download aria-label="ডাউনলোড"><i class="fa-solid fa-download"></i></button></td>
+                                    </tr>
+                                    <tr class="rq-empty" hidden>
+                                        <td colspan="7">আপনার অনুসন্ধানের সঙ্গে মিলে এমন কোনো আবেদন পাওয়া যায়নি।</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="rq-table-foot"><span id="requestResults" aria-live="polite">৫টির মধ্যে ৫টি আবেদন দেখানো হচ্ছে</span><button type="button" class="rq-text-btn" id="clearFilters">ফিল্টার মুছুন <i class="fa-solid fa-rotate-left"></i></button></div>
+                    </section>
+
+                    <aside class="rq-side">
+                        <section class="panel rq-progress" aria-labelledby="progressTitle">
+                            <div class="rq-panel-head">
+                                <h2 id="progressTitle"><i class="fa-regular fa-clipboard"></i> নির্বাচিত আবেদনের অগ্রগতি</h2>
+                            </div>
+                            <div class="rq-progress__body">
+                                <div class="rq-selected">
+                                    <span class="rq-selected__icon"><i class="fa-regular fa-file-lines"></i></span>
+                                    <div><b id="selectedId">SRV-2026-0138 – কল্যাণ সহায়তা আবেদন</b><small>সংগঠন: <span id="selectedOrg">বাংলাদেশ শিক্ষক সমিতি (BTA)</span></small></div>
+                                    <span class="rq-status rq-status--review" id="selectedStatus"><i class="fa-solid fa-hourglass-half"></i> পর্যালোচনাধীন</span>
+                                </div>
+                                <ol class="rq-timeline" id="requestTimeline">
+                                    <li class="is-done"><span class="rq-timeline__dot"><i class="fa-solid fa-check"></i></span>
+                                        <div><b>আবেদন জমা হয়েছে</b><small>০৫ নভে, ২০২৬, ১০:৪৫ AM</small></div>
+                                    </li>
+                                    <li class="is-done"><span class="rq-timeline__dot"><i class="fa-solid fa-check"></i></span>
+                                        <div><b>আবেদন গ্রহণ করা হয়েছে</b><small>০৫ নভে, ২০২৬, ১১:২০ AM</small></div>
+                                    </li>
+                                    <li class="is-current"><span class="rq-timeline__dot"></span>
+                                        <div><b>পর্যালোচনাধীন (সংশ্লিষ্ট কমিটি)</b><small id="selectedDescription">বর্তমানে আপনার আবেদনটি পর্যালোচনাধীন রয়েছে।</small></div>
+                                    </li>
+                                    <li><span class="rq-timeline__dot"></span>
+                                        <div><b>সিদ্ধান্ত (অনুমোদন / প্রত্যাখ্যান)</b><small>সিদ্ধান্ত হলে আপনাকে জানানো হবে।</small></div>
+                                    </li>
+                                </ol>
+                                <button type="button" class="btn btn--outline rq-full-btn" id="fullProgress"><i class="fa-solid fa-arrow-up-right-from-square"></i> সম্পূর্ণ অগ্রগতি দেখুন</button>
+                            </div>
+                        </section>
+                        <section class="panel rq-quick">
+                            <div class="rq-panel-head">
+                                <h2><i class="fa-solid fa-bolt"></i> দ্রুত কার্যক্রম</h2>
+                            </div>
+                            <div class="rq-quick__grid">
+                                <a class="rq-quick-card" href="services.html"><i class="fa-regular fa-file-circle-plus"></i><b>নতুন অভিযোগ / সেবা আবেদন দাখিল করুন</b></a>
+                                <button class="rq-quick-card" type="button" id="guidelineBtn"><i class="fa-regular fa-circle-question"></i><b>আবেদন নির্দেশিকা দেখুন</b></button>
+                            </div>
+                        </section>
+                    </aside>
+                </div>
+
+                <section class="panel rq-complaints-panel" id="panelComplaints" role="tabpanel" aria-labelledby="tabComplaints" data-panel="complaints" hidden>
+                    <div class="rq-panel-head">
+                        <h2><i class="fa-solid fa-bullhorn"></i> আমার অভিযোগসমূহ</h2><span class="rq-count">৩টি অভিযোগ</span></div>
+                    <div class="rq-table-wrap">
+                        <table class="table rq-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>অভিযোগ নং</th>
+                                    <th>অভিযোগের বিষয়</th>
+                                    <th>সংগঠন</th>
+                                    <th>দাখিলের তারিখ</th>
+                                    <th>বর্তমান অবস্থা</th>
+                                    <th>কার্যক্রম</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr data-complaint="CMP-2026-0043">
+                                    <td data-label="#">১</td>
+                                    <td data-label="অভিযোগ নং"><b>CMP-2026-0043</b></td>
+                                    <td data-label="অভিযোগের বিষয়">সেবা পাওয়ার বিলম্ব</td>
+                                    <td data-label="সংগঠন">BSTA</td>
+                                    <td data-label="দাখিলের তারিখ">০৬ নভে, ২০২৬</td>
+                                    <td data-label="বর্তমান অবস্থা"><span class="rq-status rq-status--done"><i class="fa-solid fa-circle-check"></i> সমাধান হয়েছে</span></td>
+                                    <td data-label="কার্যক্রম"><button class="rq-icon-btn" type="button" data-complaint-detail><i class="fa-regular fa-eye"></i><span class="sr-only">বিস্তারিত</span></button></td>
+                                </tr>
+                                <tr data-complaint="CMP-2026-0039">
+                                    <td data-label="#">২</td>
+                                    <td data-label="অভিযোগ নং"><b>CMP-2026-0039</b></td>
+                                    <td data-label="অভিযোগের বিষয়">তথ্য সংশোধন সংক্রান্ত</td>
+                                    <td data-label="সংগঠন">BTA</td>
+                                    <td data-label="দাখিলের তারিখ">৩০ অক্টো, ২০২৬</td>
+                                    <td data-label="বর্তমান অবস্থা"><span class="rq-status rq-status--process"><i class="fa-solid fa-hourglass"></i> চলমান</span></td>
+                                    <td data-label="কার্যক্রম"><button class="rq-icon-btn" type="button" data-complaint-detail><i class="fa-regular fa-eye"></i><span class="sr-only">বিস্তারিত</span></button></td>
+                                </tr>
+                                <tr data-complaint="CMP-2026-0031">
+                                    <td data-label="#">৩</td>
+                                    <td data-label="অভিযোগ নং"><b>CMP-2026-0031</b></td>
+                                    <td data-label="অভিযোগের বিষয়">অনলাইন সেবা সম্পর্কিত সমস্যা</td>
+                                    <td data-label="সংগঠন">BSTMA</td>
+                                    <td data-label="দাখিলের তারিখ">২০ অক্টো, ২০২৬</td>
+                                    <td data-label="বর্তমান অবস্থা"><span class="rq-status rq-status--done"><i class="fa-solid fa-circle-check"></i> সমাধান হয়েছে</span></td>
+                                    <td data-label="কার্যক্রম"><button class="rq-icon-btn" type="button" data-complaint-detail><i class="fa-regular fa-eye"></i><span class="sr-only">বিস্তারিত</span></button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="rq-complaint-cta">
+                        <div><b>আপনার কি নতুন কোনো অভিযোগ রয়েছে?</b><small>সেবা সংক্রান্ত সমস্যা বা পরামর্শ আমাদের জানান।</small></div><button class="btn btn--primary" type="button" id="newComplaint"><i class="fa-solid fa-plus"></i> নতুন অভিযোগ দাখিল করুন</button></div>
+                </section>
+
+                <section class="panel rq-history-panel" id="panelHistory" role="tabpanel" aria-labelledby="tabHistory" data-panel="history" hidden>
+                    <div class="rq-panel-head">
+                        <h2><i class="fa-solid fa-clock-rotate-left"></i> আর্কাইভ / সমাপ্ত আবেদন</h2><span class="rq-count">পূর্ববর্তী রেকর্ড</span></div>
+                    <div class="rq-history-grid">
+                        <article class="rq-history-card"><span class="rq-history-icon"><i class="fa-solid fa-certificate"></i></span>
+                            <div><b>SRV-2026-0145 · সদস্যপদ সনদপত্র</b><small>BSTA · ১২ নভে, ২০২৬</small><span class="rq-status rq-status--done"><i class="fa-solid fa-check"></i> অনুমোদিত</span></div><button class="rq-icon-btn" type="button" data-history-detail><i class="fa-regular fa-eye"></i></button></article>
+                        <article class="rq-history-card"><span class="rq-history-icon"><i class="fa-regular fa-address-card"></i></span>
+                            <div><b>SRV-2026-0098 · সদস্য পরিচয়পত্র সংশোধন</b><small>BSTA · ১৫ অক্টো, ২০২৬</small><span class="rq-status rq-status--done"><i class="fa-solid fa-check"></i> সম্পন্ন</span></div><button class="rq-icon-btn" type="button" data-history-detail><i class="fa-regular fa-eye"></i></button></article>
+                        <article class="rq-history-card"><span class="rq-history-icon"><i class="fa-solid fa-bullhorn"></i></span>
+                            <div><b>CMP-2026-0043 · সেবা পাওয়ার বিলম্ব</b><small>BSTA · ০৬ নভে, ২০২৬</small><span class="rq-status rq-status--done"><i class="fa-solid fa-check"></i> সমাধান হয়েছে</span></div><button class="rq-icon-btn" type="button" data-history-detail><i class="fa-regular fa-eye"></i></button></article>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="footer">
+                <span>© ২০২৬ শিক্ষক কর্মচারী ঐক্য জোট (SKO)। সর্বস্বত্ব সংরক্ষিত।</span>
+                <span>সদস্য সেবা <b>•</b> নিরাপদ ও নির্ভরযোগ্য</span>
+            </footer>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="দ্রুত নেভিগেশন"><a class="bottom-nav__item" href="index.html"><i class="fa-solid fa-house"></i><span>হোম</span></a><a class="bottom-nav__item" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা</span></a>
+        <a class="bottom-nav__item" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>আইডি</span></a><a class="bottom-nav__item" href="notifications.html"><i class="fa-regular fa-bell"></i><span>নোটিস</span><span class="badge-dot" data-unread>৪</span></a>
+        <button class="bottom-nav__item" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars"></i><span>মেনু</span></button>
+    </nav>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <dialog class="modal" id="modal" aria-labelledby="modalTitle">
+        <div class="modal__head">
+            <h2 id="modalTitle"></h2><button class="icon-btn" type="button" data-modal-close aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal__body" id="modalBody"></div>
+        <div class="modal__foot"><button class="btn btn--ghost" type="button" id="modalCancel" data-modal-close>বাতিল</button><button class="btn btn--primary" type="button" id="modalConfirm">নিশ্চিত করুন</button></div>
+    </dialog>
+
+    <dialog class="modal palette" id="palette" aria-label="পেজ খুঁজুন">
+        <div class="palette__input"><i class="fa-solid fa-magnifying-glass"></i><input id="paletteInput" type="search" placeholder="কোন পেজে যেতে চান?" autocomplete="off" aria-label="পেজ খুঁজুন"></div>
+        <div class="palette__list" id="paletteList"></div>
+    </dialog>
+
+    <script src="js/pages.js"></script>
+</body>
+
+</html>

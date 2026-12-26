@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="BSTA">
+<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b6fe0"/><stop offset="1" stop-color="#0a3d9c"/></linearGradient></defs>
+<path d="M60 12c-5 5-11 8-17 9-2 14 1 26 6 34M60 12c5 5 11 8 17 9 2 14-1 26-6 34" fill="none" stroke="#1f9d55" stroke-width="5" stroke-linecap="round"/>
+<path d="M22 44c-4 20 4 38 24 48M98 44c4 20-4 38-24 48" fill="none" stroke="#1f9d55" stroke-width="5" stroke-linecap="round"/>
+<path d="M60 30v34M35 38c8-3 17-2 25 4 8-6 17-7 25-4v30c-8-3-17-2-25 4-8-6-17-7-25-4z" fill="url(#a)"/>
+<path d="M60 42v30" stroke="#fff" stroke-width="2.5"/>
+<path d="M42 48c5-1 10 0 14 3M42 56c5-1 10 0 14 3M78 48c-5-1-10 0-14 3M78 56c-5-1-10 0-14 3" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".85"/>
+<text x="60" y="108" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="800" fill="#0a3d9c">BSTA</text>
+</svg>

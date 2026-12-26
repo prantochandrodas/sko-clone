@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="bn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#052a5c">
+    <title>সদস্যপদ তথ্য | SKO সদস্য পোর্টাল</title>
+    <meta name="description" content="SKO সদস্য পোর্টাল — প্রোফাইল, সদস্যপদ, আবেদন, পেমেন্ট, ডিজিটাল আইডি ও সেবা ব্যবস্থাপনা।">
+    <link rel="icon" href="assets/images/favicon.png">
+    <link rel="preload" href="assets/fonts/NotoSansBengali.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+
+<body data-page="membership">
+    <a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
+
+    <div class="app">
+        <aside class="sidebar" id="sidebar" aria-label="সাইডবার মেনু">
+            <div class="sidebar__brand">
+                <a href="index.html" aria-label="SKO হোম"><img src="assets/images/logo-white.png" alt="SKO" width="100" height="38"></a>
+                <button class="sidebar__close" type="button" data-close-menu aria-label="মেনু বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sidebar__user">
+                <img src="assets/images/member-avatar.jpg" alt="" width="44" height="44">
+                <div><b>মোঃ রফিকুল ইসলাম</b><small><i class="fa-solid fa-circle-check"></i> যাচাইকৃত সদস্য</small></div>
+            </div>
+            <nav class="nav" aria-label="প্রধান নেভিগেশন"><a class="nav__link" href="index.html"><i class="fa-solid fa-house"></i><span>ড্যাশবোর্ড</span></a><a class="nav__link" href="profile.html"><i class="fa-regular fa-user"></i><span>আমার প্রোফাইল</span></a>
+                <details class="nav__group" open>
+                    <summary class="nav__group-head"><i class="fa-regular fa-credit-card"></i><span>সদস্যপদ ও ফি</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub is-active" aria-current="page" href="membership.html"><i class="fa-solid fa-users"></i><span>সদস্যপদ তথ্য</span></a><a class="nav__link nav__link--sub" href="renewal.html"><i class="fa-solid fa-arrows-rotate"></i><span>সদস্যপদ নবায়ন</span></a>
+                        <a class="nav__link nav__link--sub" href="payment.html"><i class="fa-regular fa-credit-card"></i><span>ফি পরিশোধ</span></a><a class="nav__link nav__link--sub" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i><span>পেমেন্ট ইতিহাস</span></a></div>
+                </details>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-signature"></i><span>সেবাসমূহের আবেদন</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা আবেদন</span></a><a class="nav__link nav__link--sub" href="application.html"><i class="fa-regular fa-file-lines"></i><span>সদস্যপদ আবেদন</span></a>
+                        <a class="nav__link nav__link--sub" href="tracking.html"><i class="fa-solid fa-list-check"></i><span>আবেদনের অবস্থা</span></a><a class="nav__link nav__link--sub" href="requests.html"><i class="fa-solid fa-inbox"></i><span>আমার সেবা অনুরোধ</span></a></div>
+                </details><a class="nav__link" href="events.html"><i class="fa-regular fa-calendar-check"></i><span>অনুষ্ঠান ও নিবন্ধন</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-circle-check"></i><span>সনদপত্র ও ডকুমেন্ট</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>ডিজিটাল আইডি কার্ড</span></a><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-award"></i><span>সনদপত্র আবেদন</span></a></div>
+                </details><a class="nav__link" href="notifications.html"><i class="fa-regular fa-newspaper"></i><span>সংবাদ ও নোটিশ</span></a><button class="nav__link" type="button" data-toast="প্রকাশনা (পত্রিকা) বিভাগটি শীঘ্রই চালু হচ্ছে।"><i class="fa-solid fa-book-open"></i><span>প্রকাশনা (পত্রিকা)</span></button>
+                <a class="nav__link" href="committee.html"><i class="fa-solid fa-people-group"></i><span>সহযোগী সংগঠন</span></a><a class="nav__link" href="notifications.html"><i class="fa-regular fa-envelope"></i><span>বার্তা/ইনবক্স</span><span class="nav__badge nav__badge--red">২</span></a>
+                <button class="nav__link" type="button" data-feedback><i class="fa-regular fa-comment-dots"></i><span>অভিযোগ ও পরামর্শ</span></button><button class="nav__link" type="button" data-faq><i class="fa-regular fa-circle-question"></i><span>সহায়তা কেন্দ্র (FAQ)</span></button></nav>
+            <div class="sidebar__footer">
+                <button class="logout-btn" type="button" data-logout><i class="fa-solid fa-power-off"></i> লগআউট</button>
+                <i class="fa-solid fa-book-open-reader sidebar__deco" aria-hidden="true"></i>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim" hidden></div>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="topbar__left">
+                    <button class="icon-btn menu-btn" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars-staggered"></i></button>
+                    <a class="topbar__brand" href="index.html" aria-label="SKO হোম"><img src="assets/images/logo.png" alt="SKO" width="84" height="32"></a>
+                    <div class="org notranslate" translate="no"><b>শিক্ষক কর্মচারী ঐক্য জোট (SKO)</b><small>কেন্দ্রীয় সংগঠন ও সহযোগী সংগঠনসমূহ</small></div>
+                    <span class="portal-pill"><i class="fa-regular fa-user"></i> সদস্য পোর্টাল</span>
+                    <nav class="breadcrumb" aria-label="Breadcrumb"><span>সদস্য পোর্টাল</span><i class="fa-solid fa-chevron-right"></i><b>সদস্যপদ তথ্য</b></nav>
+                </div>
+                <div class="topbar__right">
+                    <button class="search-trigger" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i><span>পেজ খুঁজুন…</span><kbd>Ctrl K</kbd></button>
+                    <button class="icon-btn search-icon" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="নোটিফিকেশন"><i class="fa-regular fa-bell"></i><span class="badge-dot" data-unread>৪</span></a>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="বার্তা"><i class="fa-regular fa-envelope"></i><span class="badge-dot">২</span></a>
+                    <div class="lang notranslate" translate="no">
+                        <button class="lang-btn" type="button" data-lang aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="ভাষা পরিবর্তন"><i class="fa-solid fa-globe"></i> <span>বাংলা</span> <i class="fa-solid fa-chevron-down lang-btn__caret"></i></button>
+                        <div class="lang__menu" id="langMenu" hidden><button type="button" data-set-lang="bn">বাংলা</button><button type="button" data-set-lang="en">English</button></div>
+                    </div>
+                    <div class="profile">
+                        <button class="profile__btn" id="profileBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu">
+              <img src="assets/images/member-avatar.jpg" alt="প্রোফাইল" width="38" height="38">
+              <span class="profile__meta"><b>মোঃ রফিকুল ইসলাম</b><small>SKO সদস্য</small></span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+                        <div class="profile__menu" id="profileMenu" hidden>
+                            <a href="profile.html"><i class="fa-regular fa-id-card"></i> আমার প্রোফাইল</a>
+                            <a href="security.html"><i class="fa-solid fa-shield-halved"></i> নিরাপত্তা সেটিংস</a>
+                            <hr>
+                            <button class="is-danger" type="button" data-logout><i class="fa-solid fa-arrow-right-from-bracket"></i> লগআউট</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page membership-page" id="main" tabindex="-1">
+                <header class="membership-hero">
+                    <div class="membership-hero__copy">
+                        <nav class="membership-crumb" aria-label="Breadcrumb"><a href="index.html">সদস্য পোর্টাল</a><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><b aria-current="page">আমার সংগঠন ও সদস্যপদ</b></nav>
+                        <h1>
+                            <span class="membership-hero__icon" aria-hidden="true"><i class="fa-solid fa-people-group"></i></span>
+                            <span class="membership-hero__title">আমার সংগঠন ও সদস্যপদ <small>(My Organizations &amp; Memberships)</small></span>
+                        </h1>
+                        <p>আপনি বর্তমানে SKO এবং নিম্নোক্ত সহযোগী সংগঠনসমূহের সদস্য। এখানে আপনার সকল সদস্যপদের তথ্য, অবস্থান ও নবায়ন ব্যবস্থাপনা দেখুন।</p>
+                    </div>
+                    <img class="membership-hero__art" src="assets/images/hero-art.svg" alt="" width="600" height="240" aria-hidden="true" loading="lazy">
+                </header>
+
+                <section class="membership-stats" aria-label="সদস্যপদের সারসংক্ষেপ">
+                    <button class="membership-stat" type="button" data-stat="orgs" data-stat-go="memberships:all" aria-label="মোট সংগঠন দেখুন">
+                        <span class="membership-stat__icon"><i class="fa-solid fa-people-group"></i></span>
+                        <span class="membership-stat__text"><small>মোট সংগঠন</small><strong data-stat-value>৩টি</strong></span>
+                    </button>
+                    <button class="membership-stat" type="button" data-stat="active" data-stat-go="memberships:active" aria-label="সক্রিয় সদস্যপদ দেখুন">
+                        <span class="membership-stat__icon"><i class="fa-solid fa-id-card"></i></span>
+                        <span class="membership-stat__text"><small>সক্রিয় সদস্যপদ</small><strong data-stat-value>২টি</strong></span>
+                    </button>
+                    <button class="membership-stat" type="button" data-stat="renewal" data-stat-go="memberships:renewal" aria-label="নবায়ন প্রয়োজন এমন সদস্যপদ দেখুন">
+                        <span class="membership-stat__icon"><i class="fa-regular fa-clock"></i></span>
+                        <span class="membership-stat__text"><small>মেয়াদ সমাপ্ত হবে</small><strong data-stat-value>১টি</strong></span>
+                    </button>
+                    <button class="membership-stat" type="button" data-stat="roles" data-stat-go="roles" aria-label="সাংগঠনিক পদবি দেখুন">
+                        <span class="membership-stat__icon"><i class="fa-solid fa-award"></i></span>
+                        <span class="membership-stat__text"><small>সাংগঠনিক পদবি</small><strong data-stat-value>১টি</strong></span>
+                    </button>
+                    <button class="membership-stat" type="button" data-stat="apps" data-stat-go="applications" aria-label="আবেদনসমূহের অবস্থা দেখুন">
+                        <span class="membership-stat__icon"><i class="fa-regular fa-file-lines"></i></span>
+                        <span class="membership-stat__text"><small>মোট আবেদন</small><strong data-stat-value>৪টি</strong></span>
+                    </button>
+                </section>
+
+                <div class="membership-layout">
+                    <div class="membership-main">
+                        <div class="membership-tabs-wrap" id="tabsWrap">
+                            <div class="membership-tabs" role="tablist" aria-label="সদস্যপদ বিভাগ">
+                                <button class="membership-tab" id="tab-memberships" type="button" role="tab" aria-selected="true" aria-controls="panel-memberships"><i class="fa-solid fa-users" aria-hidden="true"></i><span>আমার সদস্যপদসমূহ</span></button>
+                                <button class="membership-tab" id="tab-roles" type="button" role="tab" aria-selected="false" aria-controls="panel-roles" tabindex="-1"><i class="fa-solid fa-sitemap" aria-hidden="true"></i><span>সাংগঠনিক পদবি</span></button>
+                                <button class="membership-tab" id="tab-applications" type="button" role="tab" aria-selected="false" aria-controls="panel-applications" tabindex="-1"><i class="fa-regular fa-file-lines" aria-hidden="true"></i><span>আবেদনসমূহের অবস্থা</span></button>
+                                <button class="membership-tab" id="tab-history" type="button" role="tab" aria-selected="false" aria-controls="panel-history" tabindex="-1"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>সদস্যপদ ইতিহাস</span></button>
+                            </div>
+                        </div>
+
+                        <section class="membership-panel is-active" id="panel-memberships" role="tabpanel" aria-labelledby="tab-memberships" tabindex="0">
+                            <div class="membership-filter" role="group" aria-label="সদস্যপদ ফিল্টার">
+                                <button class="membership-chip is-active" type="button" data-filter="all" aria-pressed="true">সব <b>৩</b></button>
+                                <button class="membership-chip" type="button" data-filter="active" aria-pressed="false">সক্রিয় <b>২</b></button>
+                                <button class="membership-chip" type="button" data-filter="renewal" aria-pressed="false">নবায়ন প্রয়োজন <b>১</b></button>
+                                <span class="membership-count" id="membershipCount" aria-live="polite"></span>
+                            </div>
+
+                            <div class="membership-list" id="membershipList">
+                                <article class="membership-card" data-status="active" data-org="sko" data-role="general">
+                                    <div class="membership-card__logo"><img src="assets/images/logo.png" alt="SKO লোগো" width="76" height="76"></div>
+                                    <div class="membership-card__body">
+                                        <h2 class="membership-card__title">শিক্ষক কর্মচারী ঐক্য জোট (SKO) <span class="membership-tag membership-tag--central">কেন্দ্রীয় সংগঠন</span></h2>
+                                        <dl class="membership-data">
+                                            <div><dt><i class="fa-regular fa-id-badge" aria-hidden="true"></i>সদস্য নম্বর</dt><dd><b>SKO-102458</b><button class="membership-copy" type="button" data-member-copy="SKO-102458" aria-label="সদস্য নম্বর কপি করুন"><i class="fa-regular fa-copy"></i></button></dd></div>
+                                            <div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i>সদস্যপদ মেয়াদ</dt><dd>১৫ জানু, ২০২৫ – ১৪ জানু, ২০২৭</dd></div>
+                                        </dl>
+                                    </div>
+                                    <div class="membership-card__side">
+                                        <span class="membership-status membership-status--ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> সক্রিয়</span>
+                                        <div class="membership-role"><small>আমার পদবি</small><b><i class="fa-regular fa-user" aria-hidden="true"></i> সাধারণ সদস্য</b></div>
+                                    </div>
+                                    <div class="membership-actions">
+                                        <button class="membership-action" type="button" data-membership-details="sko" aria-expanded="false" aria-controls="details-sko"><i class="fa-regular fa-eye" aria-hidden="true"></i><span>বিস্তারিত দেখুন</span></button>
+                                        <a class="membership-action" href="id-card.html"><i class="fa-solid fa-download" aria-hidden="true"></i><span>সদস্যপদ কার্ড</span></a>
+                                    </div>
+                                    <div class="membership-card__details" id="details-sko" hidden>
+                                        <h3><i class="fa-solid fa-circle-info" aria-hidden="true"></i> সদস্যপদের বিস্তারিত তথ্য</h3>
+                                        <ul>
+                                            <li><span>সদস্যের ধরন</span><b>সাধারণ সদস্য</b></li>
+                                            <li><span>অনুমোদনের তারিখ</span><b>১২ জানুয়ারি, ২০২৫</b></li>
+                                            <li><span>মেয়াদ শেষ</span><b>১৪ জানুয়ারি, ২০২৭</b></li>
+                                            <li><span>অবস্থা</span><b>সক্রিয় ও যাচাইকৃত</b></li>
+                                        </ul>
+                                    </div>
+                                </article>
+
+                                <article class="membership-card" data-status="active" data-org="bsta" data-role="leader">
+                                    <div class="membership-card__logo"><img src="assets/images/logo-bsta.svg" alt="BSTA লোগো" width="76" height="76"></div>
+                                    <div class="membership-card__body">
+                                        <h2 class="membership-card__title">বাংলাদেশ মাধ্যমিক শিক্ষক সমিতি (BSTA) <span class="membership-tag membership-tag--partner">সহযোগী সংগঠন</span></h2>
+                                        <dl class="membership-data">
+                                            <div><dt><i class="fa-regular fa-id-badge" aria-hidden="true"></i>সদস্য নম্বর</dt><dd><b>BSTA-45896</b><button class="membership-copy" type="button" data-member-copy="BSTA-45896" aria-label="সদস্য নম্বর কপি করুন"><i class="fa-regular fa-copy"></i></button></dd></div>
+                                            <div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i>সদস্যপদ মেয়াদ</dt><dd>০১ জানু, ২০২৫ – ৩১ ডিসে, ২০২৬</dd></div>
+                                        </dl>
+                                    </div>
+                                    <div class="membership-card__side">
+                                        <span class="membership-status membership-status--ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> সক্রিয়</span>
+                                        <div class="membership-role"><small>আমার পদবি</small><b class="is-leader"><i class="fa-solid fa-award" aria-hidden="true"></i> জেলা সহ-সভাপতি</b></div>
+                                    </div>
+                                    <div class="membership-actions">
+                                        <button class="membership-action" type="button" data-membership-details="bsta" aria-expanded="false" aria-controls="details-bsta"><i class="fa-regular fa-eye" aria-hidden="true"></i><span>বিস্তারিত দেখুন</span></button>
+                                        <a class="membership-action" href="id-card.html"><i class="fa-solid fa-download" aria-hidden="true"></i><span>সদস্যপদ কার্ড</span></a>
+                                    </div>
+                                    <div class="membership-card__details" id="details-bsta" hidden>
+                                        <h3><i class="fa-solid fa-circle-info" aria-hidden="true"></i> সদস্যপদের বিস্তারিত তথ্য</h3>
+                                        <ul>
+                                            <li><span>সদস্যের ধরন</span><b>সহযোগী সংগঠনের সদস্য</b></li>
+                                            <li><span>সাংগঠনিক পদবি</span><b>জেলা সহ-সভাপতি</b></li>
+                                            <li><span>মেয়াদ শেষ</span><b>৩১ ডিসেম্বর, ২০২৬</b></li>
+                                            <li><span>পরামর্শ</span><b>মেয়াদ শেষের আগে নবায়ন সম্পন্ন করুন</b></li>
+                                        </ul>
+                                    </div>
+                                </article>
+
+                                <article class="membership-card" data-status="renewal" data-org="bta" data-role="general">
+                                    <div class="membership-card__logo"><img src="assets/images/logo-bta.svg" alt="BTA লোগো" width="76" height="76"></div>
+                                    <div class="membership-card__body">
+                                        <h2 class="membership-card__title">বাংলাদেশ শিক্ষক সমিতি (BTA) <span class="membership-tag membership-tag--partner">সহযোগী সংগঠন</span></h2>
+                                        <dl class="membership-data">
+                                            <div><dt><i class="fa-regular fa-id-badge" aria-hidden="true"></i>সদস্য নম্বর</dt><dd><b>BTA-77821</b><button class="membership-copy" type="button" data-member-copy="BTA-77821" aria-label="সদস্য নম্বর কপি করুন"><i class="fa-regular fa-copy"></i></button></dd></div>
+                                            <div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i>সদস্যপদ মেয়াদ</dt><dd>০১ জানু, ২০২৪ – ৩১ ডিসে, ২০২৫</dd></div>
+                                        </dl>
+                                    </div>
+                                    <div class="membership-card__side">
+                                        <span class="membership-status membership-status--warn"><i class="fa-regular fa-clock" aria-hidden="true"></i> নবায়ন বাকি (২৪ দিন)</span>
+                                        <div class="membership-role"><small>আমার পদবি</small><b><i class="fa-regular fa-user" aria-hidden="true"></i> সাধারণ সদস্য</b></div>
+                                    </div>
+                                    <div class="membership-actions">
+                                        <a class="membership-action membership-action--primary" href="renewal.html"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span>এখনই নবায়ন করুন</span></a>
+                                        <button class="membership-action" type="button" data-membership-details="bta" aria-expanded="false" aria-controls="details-bta"><i class="fa-regular fa-eye" aria-hidden="true"></i><span>বিস্তারিত দেখুন</span></button>
+                                    </div>
+                                    <div class="membership-card__details" id="details-bta" hidden>
+                                        <h3><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> নবায়ন প্রয়োজন</h3>
+                                        <ul>
+                                            <li><span>সদস্যের ধরন</span><b>সাধারণ সদস্য</b></li>
+                                            <li><span>বর্তমান মেয়াদ</span><b>৩১ ডিসেম্বর, ২০২৫ পর্যন্ত</b></li>
+                                            <li><span>নবায়ন আবেদন</span><b>০২ নভেম্বর, ২০২৬ তারিখে জমা হয়েছে</b></li>
+                                            <li><span>করণীয়</span><b>সদস্যপদ সক্রিয় রাখতে নবায়ন সম্পন্ন করুন</b></li>
+                                        </ul>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class="membership-empty" id="membershipEmpty" hidden>
+                                <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+                                <p>এই ফিল্টারে কোনো সদস্যপদ পাওয়া যায়নি।</p>
+                                <button class="membership-action" type="button" data-filter="all">সব সদস্যপদ দেখুন</button>
+                            </div>
+                        </section>
+
+                        <section class="membership-panel" id="panel-roles" role="tabpanel" aria-labelledby="tab-roles" tabindex="0" hidden>
+                            <div class="membership-box">
+                                <h2><i class="fa-solid fa-award" aria-hidden="true"></i> আপনার সাংগঠনিক দায়িত্ব</h2>
+                                <ul class="membership-rows">
+                                    <li>
+                                        <span class="membership-rows__logo"><img src="assets/images/logo-bsta.svg" alt="" width="44" height="44"></span>
+                                        <div><b>বাংলাদেশ মাধ্যমিক শিক্ষক সমিতি (BSTA)</b><small>সহযোগী সংগঠন · সদস্য নম্বর BSTA-45896</small></div>
+                                        <span class="membership-tag membership-tag--leader"><i class="fa-solid fa-award" aria-hidden="true"></i> জেলা সহ-সভাপতি</span>
+                                    </li>
+                                    <li>
+                                        <span class="membership-rows__logo"><img src="assets/images/logo.png" alt="" width="44" height="44"></span>
+                                        <div><b>শিক্ষক কর্মচারী ঐক্য জোট (SKO)</b><small>কেন্দ্রীয় সংগঠন · সদস্য নম্বর SKO-102458</small></div>
+                                        <span class="membership-tag">সাধারণ সদস্য</span>
+                                    </li>
+                                    <li>
+                                        <span class="membership-rows__logo"><img src="assets/images/logo-bta.svg" alt="" width="44" height="44"></span>
+                                        <div><b>বাংলাদেশ শিক্ষক সমিতি (BTA)</b><small>সহযোগী সংগঠন · সদস্য নম্বর BTA-77821</small></div>
+                                        <span class="membership-tag">সাধারণ সদস্য</span>
+                                    </li>
+                                </ul>
+                                <a class="membership-action membership-action--wide" href="committee.html"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i> সাংগঠনিক পদবি হালনাগাদের আবেদন</a>
+                            </div>
+                        </section>
+
+                        <section class="membership-panel" id="panel-applications" role="tabpanel" aria-labelledby="tab-applications" tabindex="0" hidden>
+                            <div class="membership-application-summary">
+                                <div class="membership-mini-stat"><small>মোট আবেদন</small><strong>৪টি</strong></div>
+                                <div class="membership-mini-stat"><small>সাম্প্রতিক আবেদন</small><strong>০২ নভেম্বর</strong></div>
+                                <div class="membership-mini-stat"><small>সর্বশেষ আপডেট</small><strong>০৫ নভেম্বর</strong></div>
+                            </div>
+                            <div class="membership-box">
+                                <h2><i class="fa-regular fa-file-lines" aria-hidden="true"></i> সাম্প্রতিক আবেদনসমূহ</h2>
+                                <ul class="membership-rows">
+                                    <li><span class="membership-rows__icon is-ok"><i class="fa-solid fa-check"></i></span><div><b>BSTA — সদস্যপদ আবেদন</b><small>অনুমোদিত · ০৫ নভেম্বর, ২০২৬</small></div><span class="membership-tag membership-tag--ok">অনুমোদিত</span></li>
+                                    <li><span class="membership-rows__icon is-info"><i class="fa-regular fa-file-lines"></i></span><div><b>BTA — নবায়ন আবেদন</b><small>জমা হয়েছে · ০২ নভেম্বর, ২০২৬</small></div><span class="membership-tag membership-tag--partner">প্রক্রিয়াধীন</span></li>
+                                    <li><span class="membership-rows__icon is-ok"><i class="fa-solid fa-check"></i></span><div><b>SKO — সদস্যপদ আবেদন</b><small>অনুমোদিত · ২৮ অক্টোবর, ২০২৬</small></div><span class="membership-tag membership-tag--ok">অনুমোদিত</span></li>
+                                    <li><span class="membership-rows__icon is-purple"><i class="fa-regular fa-pen-to-square"></i></span><div><b>তথ্য হালনাগাদ (যোগাযোগ)</b><small>সম্পন্ন · ২০ অক্টোবর, ২০২৬</small></div><span class="membership-tag membership-tag--ok">সম্পন্ন</span></li>
+                                </ul>
+                                <a class="membership-action membership-action--wide" href="tracking.html">সকল আবেদনের অবস্থা দেখুন <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                            </div>
+                        </section>
+
+                        <section class="membership-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden>
+                            <div class="membership-box">
+                                <h2><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> সদস্যপদ ইতিহাস</h2>
+                                <ol class="membership-trail">
+                                    <li class="is-ok"><b>BSTA — সদস্যপদ অনুমোদিত</b><small>০৫ নভেম্বর, ২০২৬</small></li>
+                                    <li class="is-info"><b>BTA — নবায়ন আবেদন জমা</b><small>০২ নভেম্বর, ২০২৬</small></li>
+                                    <li class="is-ok"><b>SKO — আবেদন অনুমোদিত</b><small>২৮ অক্টোবর, ২০২৬</small></li>
+                                    <li class="is-purple"><b>তথ্য হালনাগাদ (যোগাযোগ)</b><small>২০ অক্টোবর, ২০২৬</small></li>
+                                </ol>
+                            </div>
+                        </section>
+
+                        <section class="membership-activity" aria-labelledby="membershipActivityTitle">
+                            <div class="membership-section-head">
+                                <h2 id="membershipActivityTitle"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> সাম্প্রতিক কার্যক্রম</h2>
+                                <a href="tracking.html">সব দেখুন <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                            </div>
+                            <div class="membership-timeline">
+                                <div class="membership-event is-ok"><span class="membership-event__icon"><i class="fa-solid fa-check"></i></span><b>সদস্যপদ অনুমোদিত<br>BSTA</b><small>০৫ নভেম্বর, ২০২৬</small></div>
+                                <div class="membership-event is-info"><span class="membership-event__icon"><i class="fa-regular fa-file-lines"></i></span><b>নবায়ন আবেদন<br>BTA</b><small>০২ নভেম্বর, ২০২৬</small></div>
+                                <div class="membership-event is-ok"><span class="membership-event__icon"><i class="fa-solid fa-check"></i></span><b>আবেদন অনুমোদিত<br>SKO</b><small>২৮ অক্টোবর, ২০২৬</small></div>
+                                <div class="membership-event is-purple"><span class="membership-event__icon"><i class="fa-regular fa-pen-to-square"></i></span><b>তথ্য হালনাগাদ<br>(যোগাযোগ)</b><small>২০ অক্টোবর, ২০২৬</small></div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <aside class="membership-side" aria-label="সদস্য সহায়ক তথ্য">
+                        <section class="membership-side-card">
+                            <h2><i class="fa-regular fa-id-badge" aria-hidden="true"></i> কেন্দ্রীয় প্রোফাইল <span>(Central Profile)</span></h2>
+                            <div class="membership-profile">
+                                <img src="assets/images/member-avatar.jpg" alt="মোঃ রফিকুল ইসলামের প্রোফাইল ছবি" width="84" height="84">
+                                <b>মোঃ রফিকুল ইসলাম</b>
+                                <small>SKO ID: SKO-102458</small>
+                                <span class="membership-verified"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> যাচাইকৃত সদস্য</span>
+                            </div>
+                        </section>
+                        <section class="membership-side-card">
+                            <h2><i class="fa-solid fa-bolt" aria-hidden="true"></i> দ্রুত কার্যক্রম</h2>
+                            <nav class="membership-quick" aria-label="দ্রুত কার্যক্রম">
+                                <a href="renewal.html"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span>সদস্যপদ নবায়ন</span><i class="fa-solid fa-chevron-right membership-quick__go" aria-hidden="true"></i></a>
+                                <a href="id-card.html"><i class="fa-regular fa-address-card" aria-hidden="true"></i><span>ডিজিটাল সদস্য কার্ড</span><i class="fa-solid fa-chevron-right membership-quick__go" aria-hidden="true"></i></a>
+                                <a href="application.html"><i class="fa-regular fa-file-lines" aria-hidden="true"></i><span>নতুন সংগঠনে সদস্যপদ আবেদন</span><i class="fa-solid fa-chevron-right membership-quick__go" aria-hidden="true"></i></a>
+                                <a href="committee.html"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i><span>সাংগঠনিক পদবি হালনাগাদ</span><i class="fa-solid fa-chevron-right membership-quick__go" aria-hidden="true"></i></a>
+                                <a href="id-card.html"><i class="fa-solid fa-download" aria-hidden="true"></i><span>সদস্যপদের সনদ ডাউনলোড</span><i class="fa-solid fa-chevron-right membership-quick__go" aria-hidden="true"></i></a>
+                            </nav>
+                        </section>
+                        <section class="membership-side-card membership-help">
+                            <h2><i class="fa-solid fa-headset" aria-hidden="true"></i> সদস্য সহায়তা</h2>
+                            <p>সদস্যপদ, নবায়ন বা সংগঠন সংক্রান্ত কোনো প্রশ্ন থাকলে আমাদের সাথে যোগাযোগ করুন।</p>
+                            <a class="membership-action membership-action--wide" href="notifications.html"><i class="fa-solid fa-headset" aria-hidden="true"></i> যোগাযোগ করুন</a>
+                        </section>
+                    </aside>
+                </div>
+            </main>
+
+            <footer class="footer">
+                <span>© ২০২৬ শিক্ষক কর্মচারী ঐক্য জোট (SKO)। সর্বস্বত্ব সংরক্ষিত।</span>
+                <span>সদস্য সেবা <b>•</b> নিরাপদ ও নির্ভরযোগ্য</span>
+            </footer>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="দ্রুত নেভিগেশন"><a class="bottom-nav__item" href="index.html"><i class="fa-solid fa-house"></i><span>হোম</span></a><a class="bottom-nav__item" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা</span></a>
+        <a class="bottom-nav__item" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>আইডি</span></a><a class="bottom-nav__item" href="notifications.html"><i class="fa-regular fa-bell"></i><span>নোটিস</span><span class="badge-dot" data-unread>৪</span></a>
+        <button class="bottom-nav__item" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars"></i><span>মেনু</span></button>
+    </nav>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <dialog class="modal" id="modal" aria-labelledby="modalTitle">
+        <div class="modal__head">
+            <h2 id="modalTitle"></h2><button class="icon-btn" type="button" data-modal-close aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal__body" id="modalBody"></div>
+        <div class="modal__foot"><button class="btn btn--ghost" type="button" id="modalCancel" data-modal-close>বাতিল</button><button class="btn btn--primary" type="button" id="modalConfirm">নিশ্চিত করুন</button></div>
+    </dialog>
+
+    <dialog class="modal palette" id="palette" aria-label="পেজ খুঁজুন">
+        <div class="palette__input"><i class="fa-solid fa-magnifying-glass"></i><input id="paletteInput" type="search" placeholder="কোন পেজে যেতে চান?" autocomplete="off" aria-label="পেজ খুঁজুন"></div>
+        <div class="palette__list" id="paletteList"></div>
+    </dialog>
+
+    <script src="js/pages.js"></script>
+</body>
+
+</html>

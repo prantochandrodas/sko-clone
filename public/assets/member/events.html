@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="bn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#052a5c">
+    <title>অনুষ্ঠান ও নিবন্ধন | SKO সদস্য পোর্টাল</title>
+    <meta name="description" content="SKO সদস্য পোর্টাল — প্রোফাইল, সদস্যপদ, আবেদন, পেমেন্ট, ডিজিটাল আইডি ও সেবা ব্যবস্থাপনা।">
+    <link rel="icon" href="assets/images/favicon.png">
+    <link rel="preload" href="assets/fonts/NotoSansBengali.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+
+<body data-page="events">
+    <a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
+
+    <div class="app">
+        <aside class="sidebar" id="sidebar" aria-label="সাইডবার মেনু">
+            <div class="sidebar__brand">
+                <a href="index.html" aria-label="SKO হোম"><img src="assets/images/logo-white.png" alt="SKO" width="100" height="38"></a>
+                <button class="sidebar__close" type="button" data-close-menu aria-label="মেনু বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sidebar__user">
+                <img src="assets/images/member-avatar.jpg" alt="" width="44" height="44">
+                <div><b>মোঃ রফিকুল ইসলাম</b><small><i class="fa-solid fa-circle-check"></i> যাচাইকৃত সদস্য</small></div>
+            </div>
+            <nav class="nav" aria-label="প্রধান নেভিগেশন"><a class="nav__link" href="index.html"><i class="fa-solid fa-house"></i><span>ড্যাশবোর্ড</span></a><a class="nav__link" href="profile.html"><i class="fa-regular fa-user"></i><span>আমার প্রোফাইল</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-regular fa-credit-card"></i><span>সদস্যপদ ও ফি</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="membership.html"><i class="fa-solid fa-users"></i><span>সদস্যপদ তথ্য</span></a><a class="nav__link nav__link--sub" href="renewal.html"><i class="fa-solid fa-arrows-rotate"></i><span>সদস্যপদ নবায়ন</span></a>
+                        <a class="nav__link nav__link--sub" href="payment.html"><i class="fa-regular fa-credit-card"></i><span>ফি পরিশোধ</span></a><a class="nav__link nav__link--sub" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i><span>পেমেন্ট ইতিহাস</span></a></div>
+                </details>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-signature"></i><span>সেবাসমূহের আবেদন</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা আবেদন</span></a><a class="nav__link nav__link--sub" href="application.html"><i class="fa-regular fa-file-lines"></i><span>সদস্যপদ আবেদন</span></a>
+                        <a class="nav__link nav__link--sub" href="tracking.html"><i class="fa-solid fa-list-check"></i><span>আবেদনের অবস্থা</span></a><a class="nav__link nav__link--sub" href="requests.html"><i class="fa-solid fa-inbox"></i><span>আমার সেবা অনুরোধ</span></a></div>
+                </details><a class="nav__link is-active" aria-current="page" href="events.html"><i class="fa-regular fa-calendar-check"></i><span>অনুষ্ঠান ও নিবন্ধন</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-circle-check"></i><span>সনদপত্র ও ডকুমেন্ট</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>ডিজিটাল আইডি কার্ড</span></a><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-award"></i><span>সনদপত্র আবেদন</span></a></div>
+                </details><a class="nav__link" href="notifications.html"><i class="fa-regular fa-newspaper"></i><span>সংবাদ ও নোটিশ</span></a><button class="nav__link" type="button" data-toast="প্রকাশনা (পত্রিকা) বিভাগটি শীঘ্রই চালু হচ্ছে।"><i class="fa-solid fa-book-open"></i><span>প্রকাশনা (পত্রিকা)</span></button>
+                <a class="nav__link" href="committee.html"><i class="fa-solid fa-people-group"></i><span>সহযোগী সংগঠন</span></a><a class="nav__link" href="notifications.html"><i class="fa-regular fa-envelope"></i><span>বার্তা/ইনবক্স</span><span class="nav__badge nav__badge--red">২</span></a>
+                <button class="nav__link" type="button" data-feedback><i class="fa-regular fa-comment-dots"></i><span>অভিযোগ ও পরামর্শ</span></button><button class="nav__link" type="button" data-faq><i class="fa-regular fa-circle-question"></i><span>সহায়তা কেন্দ্র (FAQ)</span></button></nav>
+            <div class="sidebar__footer">
+                <button class="logout-btn" type="button" data-logout><i class="fa-solid fa-power-off"></i> লগআউট</button>
+                <i class="fa-solid fa-book-open-reader sidebar__deco" aria-hidden="true"></i>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim" hidden></div>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="topbar__left">
+                    <button class="icon-btn menu-btn" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars-staggered"></i></button>
+                    <a class="topbar__brand" href="index.html" aria-label="SKO হোম"><img src="assets/images/logo.png" alt="SKO" width="84" height="32"></a>
+                    <div class="org notranslate" translate="no"><b>শিক্ষক কর্মচারী ঐক্য জোট (SKO)</b><small>কেন্দ্রীয় সংগঠন ও সহযোগী সংগঠনসমূহ</small></div>
+                    <span class="portal-pill"><i class="fa-regular fa-user"></i> সদস্য পোর্টাল</span>
+                    <nav class="breadcrumb" aria-label="Breadcrumb"><span>সদস্য পোর্টাল</span><i class="fa-solid fa-chevron-right"></i><b>নোটিফিকেশন</b></nav>
+                </div>
+                <div class="topbar__right">
+                    <button class="search-trigger" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i><span>পেজ খুঁজুন…</span><kbd>Ctrl K</kbd></button>
+                    <button class="icon-btn search-icon" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="নোটিফিকেশন"><i class="fa-regular fa-bell"></i><span class="badge-dot" data-unread>৪</span></a>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="বার্তা"><i class="fa-regular fa-envelope"></i><span class="badge-dot">২</span></a>
+                    <div class="lang notranslate" translate="no">
+                        <button class="lang-btn" type="button" data-lang aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="ভাষা পরিবর্তন"><i class="fa-solid fa-globe"></i> <span>বাংলা</span> <i class="fa-solid fa-chevron-down lang-btn__caret"></i></button>
+                        <div class="lang__menu" id="langMenu" hidden><button type="button" data-set-lang="bn">বাংলা</button><button type="button" data-set-lang="en">English</button></div>
+                    </div>
+                    <div class="profile">
+                        <button class="profile__btn" id="profileBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu">
+              <img src="assets/images/member-avatar.jpg" alt="প্রোফাইল" width="38" height="38">
+              <span class="profile__meta"><b>মোঃ রফিকুল ইসলাম</b><small>SKO সদস্য</small></span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+                        <div class="profile__menu" id="profileMenu" hidden>
+                            <a href="profile.html"><i class="fa-regular fa-id-card"></i> আমার প্রোফাইল</a>
+                            <a href="security.html"><i class="fa-solid fa-shield-halved"></i> নিরাপত্তা সেটিংস</a>
+                            <hr>
+                            <button class="is-danger" type="button" data-logout><i class="fa-solid fa-arrow-right-from-bracket"></i> লগআউট</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page events-page" id="main" tabindex="-1">
+<section class="ev-hero">
+  <div><p class="ev-crumb"><a href="index.html">সদস্য পোর্টাল</a> <i class="fa-solid fa-chevron-right"></i> <b>অনুষ্ঠান ও নিবন্ধন</b></p>
+  <h1>অনুষ্ঠান ও নিবন্ধন</h1><p>সম্মেলন, সভা ও প্রশিক্ষণে অনলাইনে আসন নিশ্চিত করুন।</p></div>
+  <aside class="ev-next" id="evNext" hidden><small>পরবর্তী অনুষ্ঠান</small><b data-next-title></b><div class="ev-clock"><span><b data-d></b>দিন</span><span><b data-h></b>ঘণ্টা</span><span><b data-m></b>মিনিট</span></div></aside>
+</section>
+<div class="ev-stats"><div class="ev-stat"><i class="fa-solid fa-calendar-days"></i><span>আসন্ন অনুষ্ঠান<b data-stat-ev="upcoming">০</b></span></div><div class="ev-stat"><i class="fa-solid fa-ticket"></i><span>আমার নিবন্ধন<b data-stat-ev="mine">০</b></span></div><div class="ev-stat"><i class="fa-solid fa-door-open"></i><span>নিবন্ধন চলছে<b data-stat-ev="open">০</b></span></div><div class="ev-stat"><i class="fa-solid fa-clock-rotate-left"></i><span>সম্পন্ন<b data-stat-ev="past">০</b></span></div></div>
+<div class="ev-bar">
+  <div class="ev-tabs" role="group" aria-label="অনুষ্ঠান ফিল্টার"><button type="button" data-view="upcoming" aria-pressed="true">আসন্ন</button><button type="button" data-view="mine" aria-pressed="false">আমার নিবন্ধন</button><button type="button" data-view="past" aria-pressed="false">সম্পন্ন</button></div>
+  <input class="input" type="search" id="evSearch" placeholder="অনুষ্ঠান বা স্থান খুঁজুন" aria-label="অনুষ্ঠান খুঁজুন">
+  <select class="select" id="evType" aria-label="ধরন"><option value="">সব ধরন</option><option value="conf">সম্মেলন</option><option value="meet">সভা</option><option value="train">প্রশিক্ষণ</option></select>
+  <select class="select" id="evOrg" aria-label="সংগঠন"><option value="">সব সংগঠন</option><option>SKO</option><option>BSTA</option><option>BTA</option></select>
+</div>
+<div class="ev-grid" id="evGrid"><article class="ev-card ev-card--conf" data-ev="conf2026" data-type="conf" data-org="SKO" data-start="2026-12-15T09:00" data-end="2026-12-15T17:00" data-venue="কৃষিবিদ ইনস্টিটিউশন, ঢাকা" data-seats="500" data-taken="412">
+  <div class="ev-date"><b>১৫</b><span>ডিসে ২০২৬</span></div>
+  <div class="ev-body">
+    <p class="ev-tags"><span><i class="fa-solid fa-people-group"></i> সম্মেলন</span><span>SKO</span><em data-state></em></p>
+    <h3>কেন্দ্রীয় প্রতিনিধি সম্মেলন ২০২৬</h3><p class="ev-desc">সকল সহযোগী সংগঠনের প্রতিনিধিদের বার্ষিক সম্মেলন।</p>
+    <p class="ev-meta"><span><i class="fa-regular fa-clock"></i> ০৯:০০ – ১৭:০০</span><span><i class="fa-solid fa-location-dot"></i> কৃষিবিদ ইনস্টিটিউশন, ঢাকা</span></p>
+    <div class="ev-seats"><progress max="500" value="412" aria-label="আসন পূরণ"></progress><small data-left></small></div>
+    <div class="ev-actions"><button type="button" class="btn btn--primary" data-act="register">নিবন্ধন করুন</button><button type="button" class="btn btn--ghost" data-act="pass" hidden><i class="fa-solid fa-ticket"></i> প্রবেশপত্র</button><button type="button" class="btn btn--ghost" data-act="details">বিস্তারিত</button><button type="button" class="btn btn--ghost" data-act="calendar" aria-label="ক্যালেন্ডারে যোগ করুন"><i class="fa-regular fa-calendar-plus"></i></button></div>
+  </div>
+</article><article class="ev-card ev-card--meet" data-ev="agm2026" data-type="meet" data-org="BSTA" data-start="2026-12-20T10:00" data-end="2026-12-20T14:00" data-venue="জাতীয় শিক্ষক মিলনায়তন, ঢাকা" data-seats="300" data-taken="188">
+  <div class="ev-date"><b>২০</b><span>ডিসে ২০২৬</span></div>
+  <div class="ev-body">
+    <p class="ev-tags"><span><i class="fa-solid fa-handshake"></i> সভা</span><span>BSTA</span><em data-state></em></p>
+    <h3>বার্ষিক সাধারণ সভা (AGM) ২০২৬</h3><p class="ev-desc">বার্ষিক প্রতিবেদন, হিসাব অনুমোদন ও কর্মপরিকল্পনা।</p>
+    <p class="ev-meta"><span><i class="fa-regular fa-clock"></i> ১০:০০ – ১৪:০০</span><span><i class="fa-solid fa-location-dot"></i> জাতীয় শিক্ষক মিলনায়তন, ঢাকা</span></p>
+    <div class="ev-seats"><progress max="300" value="188" aria-label="আসন পূরণ"></progress><small data-left></small></div>
+    <div class="ev-actions"><button type="button" class="btn btn--primary" data-act="register">নিবন্ধন করুন</button><button type="button" class="btn btn--ghost" data-act="pass" hidden><i class="fa-solid fa-ticket"></i> প্রবেশপত্র</button><button type="button" class="btn btn--ghost" data-act="details">বিস্তারিত</button><button type="button" class="btn btn--ghost" data-act="calendar" aria-label="ক্যালেন্ডারে যোগ করুন"><i class="fa-regular fa-calendar-plus"></i></button></div>
+  </div>
+</article><article class="ev-card ev-card--train" data-ev="train2027" data-type="train" data-org="SKO" data-start="2027-01-09T10:00" data-end="2027-01-09T16:00" data-venue="SKO কেন্দ্রীয় কার্যালয়, ঢাকা" data-seats="60" data-taken="60">
+  <div class="ev-date"><b>০৯</b><span>জানু ২০২৭</span></div>
+  <div class="ev-body">
+    <p class="ev-tags"><span><i class="fa-solid fa-chalkboard-user"></i> প্রশিক্ষণ</span><span>SKO</span><em data-state></em></p>
+    <h3>শিক্ষার মান উন্নয়ন প্রশিক্ষণ কর্মশালা</h3><p class="ev-desc">শ্রেণিকক্ষ ব্যবস্থাপনা ও আধুনিক পাঠদান কৌশল।</p>
+    <p class="ev-meta"><span><i class="fa-regular fa-clock"></i> ১০:০০ – ১৬:০০</span><span><i class="fa-solid fa-location-dot"></i> SKO কেন্দ্রীয় কার্যালয়, ঢাকা</span></p>
+    <div class="ev-seats"><progress max="60" value="60" aria-label="আসন পূরণ"></progress><small data-left></small></div>
+    <div class="ev-actions"><button type="button" class="btn btn--primary" data-act="register">নিবন্ধন করুন</button><button type="button" class="btn btn--ghost" data-act="pass" hidden><i class="fa-solid fa-ticket"></i> প্রবেশপত্র</button><button type="button" class="btn btn--ghost" data-act="details">বিস্তারিত</button><button type="button" class="btn btn--ghost" data-act="calendar" aria-label="ক্যালেন্ডারে যোগ করুন"><i class="fa-regular fa-calendar-plus"></i></button></div>
+  </div>
+</article><article class="ev-card ev-card--meet" data-ev="upz2027" data-type="meet" data-org="BTA" data-start="2027-01-23T11:00" data-end="2027-01-23T13:00" data-venue="ধামরাই, ঢাকা" data-seats="120" data-taken="47">
+  <div class="ev-date"><b>২৩</b><span>জানু ২০২৭</span></div>
+  <div class="ev-body">
+    <p class="ev-tags"><span><i class="fa-solid fa-handshake"></i> সভা</span><span>BTA</span><em data-state></em></p>
+    <h3>ধামরাই উপজেলা কমিটি মতবিনিময় সভা</h3><p class="ev-desc">নতুন উপজেলা কমিটি গঠন বিষয়ে মতবিনিময়।</p>
+    <p class="ev-meta"><span><i class="fa-regular fa-clock"></i> ১১:০০ – ১৩:০০</span><span><i class="fa-solid fa-location-dot"></i> ধামরাই, ঢাকা</span></p>
+    <div class="ev-seats"><progress max="120" value="47" aria-label="আসন পূরণ"></progress><small data-left></small></div>
+    <div class="ev-actions"><button type="button" class="btn btn--primary" data-act="register">নিবন্ধন করুন</button><button type="button" class="btn btn--ghost" data-act="pass" hidden><i class="fa-solid fa-ticket"></i> প্রবেশপত্র</button><button type="button" class="btn btn--ghost" data-act="details">বিস্তারিত</button><button type="button" class="btn btn--ghost" data-act="calendar" aria-label="ক্যালেন্ডারে যোগ করুন"><i class="fa-regular fa-calendar-plus"></i></button></div>
+  </div>
+</article><article class="ev-card ev-card--train" data-ev="ict2026" data-type="train" data-org="BSTA" data-start="2026-11-14T10:00" data-end="2026-11-14T15:00" data-venue="জাতীয় শিক্ষক মিলনায়তন, ঢাকা" data-seats="80" data-taken="80">
+  <div class="ev-date"><b>১৪</b><span>নভে ২০২৬</span></div>
+  <div class="ev-body">
+    <p class="ev-tags"><span><i class="fa-solid fa-chalkboard-user"></i> প্রশিক্ষণ</span><span>BSTA</span><em data-state></em></p>
+    <h3>ডিজিটাল পাঠদান কর্মশালা</h3><p class="ev-desc">ডিজিটাল উপকরণ ব্যবহার করে পাঠদান।</p>
+    <p class="ev-meta"><span><i class="fa-regular fa-clock"></i> ১০:০০ – ১৫:০০</span><span><i class="fa-solid fa-location-dot"></i> জাতীয় শিক্ষক মিলনায়তন, ঢাকা</span></p>
+    <div class="ev-seats"><progress max="80" value="80" aria-label="আসন পূরণ"></progress><small data-left></small></div>
+    <div class="ev-actions"><button type="button" class="btn btn--primary" data-act="register">নিবন্ধন করুন</button><button type="button" class="btn btn--ghost" data-act="pass" hidden><i class="fa-solid fa-ticket"></i> প্রবেশপত্র</button><button type="button" class="btn btn--ghost" data-act="details">বিস্তারিত</button><button type="button" class="btn btn--ghost" data-act="calendar" aria-label="ক্যালেন্ডারে যোগ করুন"><i class="fa-regular fa-calendar-plus"></i></button></div>
+  </div>
+</article></div>
+<p class="ev-empty" id="evEmpty" role="status" hidden></p>
+</main>
+
+            <footer class="footer">
+                <span>© ২০২৬ শিক্ষক কর্মচারী ঐক্য জোট (SKO)। সর্বস্বত্ব সংরক্ষিত।</span>
+                <span>সদস্য সেবা <b>•</b> নিরাপদ ও নির্ভরযোগ্য</span>
+            </footer>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="দ্রুত নেভিগেশন"><a class="bottom-nav__item" href="index.html"><i class="fa-solid fa-house"></i><span>হোম</span></a><a class="bottom-nav__item" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা</span></a>
+        <a class="bottom-nav__item" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>আইডি</span></a><a class="bottom-nav__item" href="notifications.html"><i class="fa-regular fa-bell"></i><span>নোটিস</span><span class="badge-dot" data-unread>৪</span></a>
+        <button class="bottom-nav__item" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars"></i><span>মেনু</span></button>
+    </nav>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <dialog class="modal" id="modal" aria-labelledby="modalTitle">
+        <div class="modal__head">
+            <h2 id="modalTitle"></h2><button class="icon-btn" type="button" data-modal-close aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal__body" id="modalBody"></div>
+        <div class="modal__foot"><button class="btn btn--ghost" type="button" id="modalCancel" data-modal-close>বাতিল</button><button class="btn btn--primary" type="button" id="modalConfirm">নিশ্চিত করুন</button></div>
+    </dialog>
+
+    <dialog class="modal palette" id="palette" aria-label="পেজ খুঁজুন">
+        <div class="palette__input"><i class="fa-solid fa-magnifying-glass"></i><input id="paletteInput" type="search" placeholder="কোন পেজে যেতে চান?" autocomplete="off" aria-label="পেজ খুঁজুন"></div>
+        <div class="palette__list" id="paletteList"></div>
+    </dialog>
+
+    <script src="js/pages.js"></script>
+</body>
+
+</html>

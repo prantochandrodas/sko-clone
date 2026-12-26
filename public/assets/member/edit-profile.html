@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="bn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#052a5c">
+    <title>প্রোফাইল সম্পাদনা | SKO সদস্য পোর্টাল</title>
+    <meta name="description" content="SKO সদস্য পোর্টাল — প্রোফাইল, সদস্যপদ, আবেদন, পেমেন্ট, ডিজিটাল আইডি ও সেবা ব্যবস্থাপনা।">
+    <link rel="icon" href="assets/images/favicon.png">
+    <link rel="preload" href="assets/fonts/NotoSansBengali.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+
+<body data-page="edit-profile">
+    <a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
+
+    <div class="app">
+        <aside class="sidebar" id="sidebar" aria-label="সাইডবার মেনু">
+            <div class="sidebar__brand">
+                <a href="index.html" aria-label="SKO হোম"><img src="assets/images/logo-white.png" alt="SKO" width="100" height="38"></a>
+                <button class="sidebar__close" type="button" data-close-menu aria-label="মেনু বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sidebar__user">
+                <img src="assets/images/member-avatar.jpg" alt="" width="44" height="44">
+                <div><b>মোঃ রফিকুল ইসলাম</b><small><i class="fa-solid fa-circle-check"></i> যাচাইকৃত সদস্য</small></div>
+            </div>
+            <nav class="nav" aria-label="প্রধান নেভিগেশন"><a class="nav__link" href="index.html"><i class="fa-solid fa-house"></i><span>ড্যাশবোর্ড</span></a><a class="nav__link is-active" aria-current="page" href="profile.html"><i class="fa-regular fa-user"></i><span>আমার প্রোফাইল</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-regular fa-credit-card"></i><span>সদস্যপদ ও ফি</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="membership.html"><i class="fa-solid fa-users"></i><span>সদস্যপদ তথ্য</span></a><a class="nav__link nav__link--sub" href="renewal.html"><i class="fa-solid fa-arrows-rotate"></i><span>সদস্যপদ নবায়ন</span></a>
+                        <a class="nav__link nav__link--sub" href="payment.html"><i class="fa-regular fa-credit-card"></i><span>ফি পরিশোধ</span></a><a class="nav__link nav__link--sub" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i><span>পেমেন্ট ইতিহাস</span></a></div>
+                </details>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-signature"></i><span>সেবাসমূহের আবেদন</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা আবেদন</span></a><a class="nav__link nav__link--sub" href="application.html"><i class="fa-regular fa-file-lines"></i><span>সদস্যপদ আবেদন</span></a>
+                        <a class="nav__link nav__link--sub" href="tracking.html"><i class="fa-solid fa-list-check"></i><span>আবেদনের অবস্থা</span></a><a class="nav__link nav__link--sub" href="requests.html"><i class="fa-solid fa-inbox"></i><span>আমার সেবা অনুরোধ</span></a></div>
+                </details><a class="nav__link" href="events.html"><i class="fa-regular fa-calendar-check"></i><span>অনুষ্ঠান ও নিবন্ধন</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-circle-check"></i><span>সনদপত্র ও ডকুমেন্ট</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>ডিজিটাল আইডি কার্ড</span></a><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-award"></i><span>সনদপত্র আবেদন</span></a></div>
+                </details><a class="nav__link" href="notifications.html"><i class="fa-regular fa-newspaper"></i><span>সংবাদ ও নোটিশ</span></a><button class="nav__link" type="button" data-toast="প্রকাশনা (পত্রিকা) বিভাগটি শীঘ্রই চালু হচ্ছে।"><i class="fa-solid fa-book-open"></i><span>প্রকাশনা (পত্রিকা)</span></button>
+                <a class="nav__link" href="committee.html"><i class="fa-solid fa-people-group"></i><span>সহযোগী সংগঠন</span></a><a class="nav__link" href="notifications.html"><i class="fa-regular fa-envelope"></i><span>বার্তা/ইনবক্স</span><span class="nav__badge nav__badge--red">২</span></a>
+                <button class="nav__link" type="button" data-feedback><i class="fa-regular fa-comment-dots"></i><span>অভিযোগ ও পরামর্শ</span></button><button class="nav__link" type="button" data-faq><i class="fa-regular fa-circle-question"></i><span>সহায়তা কেন্দ্র (FAQ)</span></button></nav>
+            <div class="sidebar__footer">
+                <button class="logout-btn" type="button" data-logout><i class="fa-solid fa-power-off"></i> লগআউট</button>
+                <i class="fa-solid fa-book-open-reader sidebar__deco" aria-hidden="true"></i>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim" hidden></div>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="topbar__left">
+                    <button class="icon-btn menu-btn" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars-staggered"></i></button>
+                    <a class="topbar__brand" href="index.html" aria-label="SKO হোম"><img src="assets/images/logo.png" alt="SKO" width="84" height="32"></a>
+                    <div class="org notranslate" translate="no"><b>শিক্ষক কর্মচারী ঐক্য জোট (SKO)</b><small>কেন্দ্রীয় সংগঠন ও সহযোগী সংগঠনসমূহ</small></div>
+                    <span class="portal-pill"><i class="fa-regular fa-user"></i> সদস্য পোর্টাল</span>
+                    <nav class="breadcrumb" aria-label="Breadcrumb"><span>সদস্য পোর্টাল</span><i class="fa-solid fa-chevron-right"></i><b>প্রোফাইল সম্পাদনা</b></nav>
+                </div>
+                <div class="topbar__right">
+                    <button class="search-trigger" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i><span>পেজ খুঁজুন…</span><kbd>Ctrl K</kbd></button>
+                    <button class="icon-btn search-icon" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="নোটিফিকেশন"><i class="fa-regular fa-bell"></i><span class="badge-dot" data-unread>৪</span></a>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="বার্তা"><i class="fa-regular fa-envelope"></i><span class="badge-dot">২</span></a>
+                    <div class="lang notranslate" translate="no">
+                        <button class="lang-btn" type="button" data-lang aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="ভাষা পরিবর্তন"><i class="fa-solid fa-globe"></i> <span>বাংলা</span> <i class="fa-solid fa-chevron-down lang-btn__caret"></i></button>
+                        <div class="lang__menu" id="langMenu" hidden><button type="button" data-set-lang="bn">বাংলা</button><button type="button" data-set-lang="en">English</button></div>
+                    </div>
+                    <div class="profile">
+                        <button class="profile__btn" id="profileBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu">
+              <img src="assets/images/member-avatar.jpg" alt="প্রোফাইল" width="38" height="38">
+              <span class="profile__meta"><b>মোঃ রফিকুল ইসলাম</b><small>SKO সদস্য</small></span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+                        <div class="profile__menu" id="profileMenu" hidden>
+                            <a href="profile.html"><i class="fa-regular fa-id-card"></i> আমার প্রোফাইল</a>
+                            <a href="security.html"><i class="fa-solid fa-shield-halved"></i> নিরাপত্তা সেটিংস</a>
+                            <hr>
+                            <button class="is-danger" type="button" data-logout><i class="fa-solid fa-arrow-right-from-bracket"></i> লগআউট</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page ep" id="main" tabindex="-1">
+
+                <nav class="ep-crumb" aria-label="Breadcrumb">
+                    <a href="index.html">সদস্য পোর্টাল</a><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    <a href="profile.html">আমার প্রোফাইল</a><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    <span aria-current="page">প্রোফাইল সংশোধন</span>
+                </nav>
+
+                <!-- ===== Header: title, progress, guidance ===== -->
+                <section class="ep-head" aria-labelledby="epTitle">
+                    <div class="ep-title">
+                        <span class="ep-title__icon" aria-hidden="true"><i class="fa-solid fa-pen-to-square"></i></span>
+                        <div>
+                            <h1 id="epTitle">প্রোফাইল সংশোধন <span lang="en">(Edit Profile)</span></h1>
+                            <p>আপনার ব্যক্তিগত, পেশাগত ও সাংগঠনিক তথ্য হালনাগাদ বা সংশোধন করুন।</p>
+                        </div>
+                    </div>
+
+                    <div class="ep-meter" role="group" aria-label="প্রোফাইল সম্পূর্ণতা">
+                        <div class="ep-ring" id="epRing" style="--pct:68">
+                            <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                                <defs><linearGradient id="epGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a82dc"/><stop offset="1" stop-color="#1f9d4c"/></linearGradient></defs>
+                                <circle class="ep-ring__track" cx="32" cy="32" r="27"/>
+                                <circle class="ep-ring__bar" cx="32" cy="32" r="27" pathLength="100"/>
+                            </svg>
+                            <strong id="epPct" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68" aria-label="প্রোফাইল সম্পূর্ণতা">৬৮%</strong>
+                        </div>
+                        <div class="ep-meter__text">
+                            <b>প্রোফাইল সম্পূর্ণতা</b>
+                            <span id="epMeterNote" aria-live="polite">আরও তথ্য দিলে সম্পূর্ণতা বাড়বে।</span>
+                        </div>
+                    </div>
+
+                    <details class="ep-guide" id="epGuide" open>
+                        <summary><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>গুরুত্বপূর্ণ নির্দেশনা</span><i class="fa-solid fa-chevron-down ep-guide__caret" aria-hidden="true"></i></summary>
+                        <ul>
+                            <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span><b class="ep-star">*</b> চিহ্নিত তথ্যগুলো অবশ্যই পূরণ করুন।</span></li>
+                            <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>তথ্য পরিবর্তনের পর “সংরক্ষণ করুন” বাটনে ক্লিক করুন।</span></li>
+                            <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>নাম, জন্ম তারিখ ও NID পরিবর্তনে কর্তৃপক্ষের অনুমোদন প্রয়োজন।</span></li>
+                        </ul>
+                    </details>
+                </section>
+
+                <!-- Status banner (draft restored / submitted) -->
+                <div class="ep-banner" id="epBanner" role="status" hidden></div>
+
+                <form id="epForm" class="ep-form" novalidate autocomplete="on">
+
+                    <!-- ===== Tabs ===== -->
+                    <div class="ep-tabs" id="epTabs" role="tablist" aria-label="প্রোফাইলের বিভাগ">
+                        <button type="button" role="tab" id="tab-personal" data-ep-tab="personal" aria-selected="true" aria-controls="pane-personal"><i class="fa-regular fa-user" aria-hidden="true"></i><span>ব্যক্তিগত তথ্য</span><em class="ep-tab__flag" aria-hidden="true"></em></button>
+                        <button type="button" role="tab" id="tab-professional" data-ep-tab="professional" aria-selected="false" tabindex="-1" aria-controls="pane-professional"><i class="fa-solid fa-briefcase" aria-hidden="true"></i><span>পেশাগত তথ্য</span><em class="ep-tab__flag" aria-hidden="true"></em></button>
+                        <button type="button" role="tab" id="tab-organization" data-ep-tab="organization" aria-selected="false" tabindex="-1" aria-controls="pane-organization"><i class="fa-solid fa-sitemap" aria-hidden="true"></i><span>সাংগঠনিক তথ্য</span><em class="ep-tab__flag" aria-hidden="true"></em></button>
+                        <button type="button" role="tab" id="tab-address" data-ep-tab="address" aria-selected="false" tabindex="-1" aria-controls="pane-address"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>ঠিকানা ও যোগাযোগ</span><em class="ep-tab__flag" aria-hidden="true"></em></button>
+                        <button type="button" role="tab" id="tab-education" data-ep-tab="education" aria-selected="false" tabindex="-1" aria-controls="pane-education"><i class="fa-regular fa-file-lines" aria-hidden="true"></i><span>শিক্ষাগত যোগ্যতা</span><em class="ep-tab__flag" aria-hidden="true"></em></button>
+                        <button type="button" role="tab" id="tab-documents" data-ep-tab="documents" aria-selected="false" tabindex="-1" aria-controls="pane-documents"><i class="fa-solid fa-paperclip" aria-hidden="true"></i><span>ডকুমেন্টস</span><b class="ep-tab__count" id="epDocCount" hidden>০</b><em class="ep-tab__flag" aria-hidden="true"></em></button>
+                        <button type="button" role="tab" id="tab-review" data-ep-tab="review" aria-selected="false" tabindex="-1" aria-controls="pane-review"><i class="fa-solid fa-check" aria-hidden="true"></i><span>পর্যালোচনা</span><em class="ep-tab__flag" aria-hidden="true"></em></button>
+                    </div>
+
+                    <div class="ep-layout">
+                        <div class="ep-content">
+
+                            <!-- ---------- Personal ---------- -->
+                            <section class="ep-card ep-pane" id="pane-personal" data-ep-pane="personal" role="tabpanel" aria-labelledby="tab-personal">
+                                <header class="ep-card__head">
+                                    <span class="ep-card__icon" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
+                                    <div>
+                                        <h2>ব্যক্তিগত তথ্য <span lang="en">(Personal Information)</span></h2>
+                                        <p>জাতীয় পরিচয়পত্র অনুযায়ী সঠিক তথ্য প্রদান করুন।</p>
+                                    </div>
+                                </header>
+                                <div class="ep-cols">
+                                    <div class="ep-col">
+                                        <div class="ep-field" data-sensitive="নাম">
+                                            <label for="fullName">পূর্ণ নাম (বাংলা) <b class="ep-star">*</b><span class="ep-lock" title="পরিবর্তনে অনুমোদন প্রয়োজন"><i class="fa-solid fa-lock" aria-hidden="true"></i> অনুমোদন</span></label>
+                                            <input id="fullName" name="fullName" value="মোঃ রফিকুল ইসলাম" required autocomplete="name" placeholder="বাংলায় পূর্ণ নাম লিখুন">
+                                        </div>
+                                        <div class="ep-field" data-sensitive="ইংরেজি নাম">
+                                            <label for="nameEn">পূর্ণ নাম (ইংরেজি) <b class="ep-star">*</b><span class="ep-lock" title="পরিবর্তনে অনুমোদন প্রয়োজন"><i class="fa-solid fa-lock" aria-hidden="true"></i> অনুমোদন</span></label>
+                                            <input id="nameEn" name="nameEn" value="Md. Rafiqul Islam" required lang="en" autocomplete="off" placeholder="Full name in English">
+                                        </div>
+                                        <div class="ep-field">
+                                            <label for="fatherName">পিতার নাম <b class="ep-star">*</b></label>
+                                            <input id="fatherName" name="fatherName" value="মোঃ আবদুল করিম" required autocomplete="off">
+                                        </div>
+                                        <div class="ep-field">
+                                            <label for="motherName">মাতার নাম <b class="ep-star">*</b></label>
+                                            <input id="motherName" name="motherName" value="মোছাঃ হাজেরা বেগম" required autocomplete="off">
+                                        </div>
+                                        <div class="ep-field" data-sensitive="জন্ম তারিখ">
+                                            <label for="dob">জন্ম তারিখ <b class="ep-star">*</b><span class="ep-lock" title="পরিবর্তনে অনুমোদন প্রয়োজন"><i class="fa-solid fa-lock" aria-hidden="true"></i> অনুমোদন</span></label>
+                                            <div class="ep-input"><i class="fa-regular fa-calendar" aria-hidden="true"></i><input id="dob" name="dob" type="date" value="1988-03-10" required autocomplete="bday"></div>
+                                        </div>
+                                        <fieldset class="ep-field ep-seg">
+                                            <legend>লিঙ্গ <b class="ep-star">*</b></legend>
+                                            <div class="ep-seg__row">
+                                                <label><input type="radio" name="gender" value="পুরুষ" checked><span>পুরুষ</span></label>
+                                                <label><input type="radio" name="gender" value="মহিলা"><span>মহিলা</span></label>
+                                                <label><input type="radio" name="gender" value="অন্যান্য"><span>অন্যান্য</span></label>
+                                            </div>
+                                        </fieldset>
+                                        <div class="ep-field">
+                                            <label for="marital">বৈবাহিক অবস্থা <b class="ep-star">*</b></label>
+                                            <div class="ep-select"><select id="marital" name="marital" required><option value="">নির্বাচন করুন</option><option>অবিবাহিত</option><option selected>বিবাহিত</option><option>বিধবা</option><option>বিপত্নীক</option><option>অন্যান্য</option></select></div>
+                                        </div>
+                                        <div class="ep-field">
+                                            <label for="blood">রক্তের গ্রুপ</label>
+                                            <div class="ep-select"><select id="blood" name="blood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option selected>O+</option><option>O-</option><option>AB+</option><option>AB-</option><option>জানা নেই</option></select></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="ep-col">
+                                        <div class="ep-field" data-sensitive="NID">
+                                            <label for="nid">জাতীয় পরিচয়পত্র (NID) <b class="ep-star">*</b><span class="ep-lock" title="পরিবর্তনে অনুমোদন প্রয়োজন"><i class="fa-solid fa-lock" aria-hidden="true"></i> অনুমোদন</span></label>
+                                            <div class="ep-input"><i class="fa-regular fa-id-card" aria-hidden="true"></i><input id="nid" name="nid" value="1988234567890" inputmode="numeric" maxlength="20" required autocomplete="off" aria-describedby="nid-hint"></div>
+                                            <small class="ep-hint" id="nid-hint">১০, ১৩ অথবা ১৭ সংখ্যার NID নম্বর</small>
+                                        </div>
+                                        <div class="ep-field">
+                                            <label for="mobile">মোবাইল নম্বর <b class="ep-star">*</b></label>
+                                            <div class="ep-input"><i class="fa-solid fa-phone" aria-hidden="true"></i><input id="mobile" name="mobile" type="tel" value="+880 1712-345678" inputmode="tel" required autocomplete="tel"></div>
+                                        </div>
+                                        <div class="ep-field">
+                                            <label for="altMobile">অন্য মোবাইল নম্বর</label>
+                                            <div class="ep-input"><i class="fa-solid fa-phone" aria-hidden="true"></i><input id="altMobile" name="altMobile" type="tel" value="+880 1713-987654" inputmode="tel" autocomplete="off"></div>
+                                        </div>
+                                        <div class="ep-field">
+                                            <label for="email">ইমেইল</label>
+                                            <div class="ep-input"><i class="fa-regular fa-envelope" aria-hidden="true"></i><input id="email" name="email" type="email" value="rafiqul.islam@gmail.com" autocomplete="email" inputmode="email"></div>
+                                        </div>
+                                        <div class="ep-field">
+                                            <label for="nationality">জাতীয়তা</label>
+                                            <div class="ep-select"><select id="nationality" name="nationality"><option selected>বাংলাদেশি</option><option>অন্যান্য</option></select></div>
+                                        </div>
+                                        <div class="ep-field">
+                                            <label for="religion">ধর্ম</label>
+                                            <div class="ep-select"><select id="religion" name="religion"><option selected>ইসলাম</option><option>হিন্দু</option><option>বৌদ্ধ</option><option>খ্রিস্টান</option><option>অন্যান্য</option></select></div>
+                                        </div>
+                                        <div class="ep-field">
+                                            <label for="birthDistrict">জেলা (জন্মস্থান)</label>
+                                            <div class="ep-select"><select id="birthDistrict" name="birthDistrict" data-district data-upazila="birthUpazila" data-value="ঢাকা"></select></div>
+                                        </div>
+                                        <div class="ep-field">
+                                            <label for="birthUpazila">উপজেলা (জন্মস্থান)</label>
+                                            <input id="birthUpazila" name="birthUpazila" value="ধামরাই" list="dl-birthUpazila" autocomplete="off" placeholder="উপজেলার নাম লিখুন বা বাছুন">
+                                            <datalist id="dl-birthUpazila"></datalist>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- ---------- Professional ---------- -->
+                            <section class="ep-card ep-pane" id="pane-professional" data-ep-pane="professional" role="tabpanel" aria-labelledby="tab-professional" hidden>
+                                <header class="ep-card__head">
+                                    <span class="ep-card__icon" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
+                                    <div>
+                                        <h2>পেশাগত তথ্য <span lang="en">(Professional Information)</span></h2>
+                                        <p>আপনার বর্তমান কর্মস্থল ও চাকরিসংক্রান্ত তথ্য দিন।</p>
+                                    </div>
+                                </header>
+                                <div class="ep-grid">
+                                    <div class="ep-field"><label for="designation">পদবি <b class="ep-star">*</b></label><input id="designation" name="designation" value="সহকারী শিক্ষক" required autocomplete="organization-title"></div>
+                                    <div class="ep-field"><label for="institution">প্রতিষ্ঠানের নাম <b class="ep-star">*</b></label><input id="institution" name="institution" value="ধানমন্ডি সরকারি উচ্চ বিদ্যালয়" required autocomplete="organization"></div>
+                                    <div class="ep-field"><label for="institutionType">প্রতিষ্ঠানের ধরন</label>
+                                        <div class="ep-select"><select id="institutionType" name="institutionType"><option selected>সরকারি</option><option>বেসরকারি</option><option>এমপিওভুক্ত</option><option>স্বায়ত্তশাসিত</option><option>অন্যান্য</option></select></div>
+                                    </div>
+                                    <div class="ep-field"><label for="subject">বিষয় / বিভাগ</label><input id="subject" name="subject" placeholder="যেমন: বাংলা, গণিত, বিজ্ঞান"></div>
+                                    <div class="ep-field"><label for="joiningDate">যোগদানের তারিখ</label>
+                                        <div class="ep-input"><i class="fa-regular fa-calendar" aria-hidden="true"></i><input id="joiningDate" name="joiningDate" type="date"></div>
+                                    </div>
+                                    <div class="ep-field"><label for="employeeId">কর্মচারী / ইনডেক্স নম্বর</label><input id="employeeId" name="employeeId" placeholder="আইডি নম্বর লিখুন" autocomplete="off"></div>
+                                    <div class="ep-field"><label for="workDistrict">কর্মস্থলের জেলা</label>
+                                        <div class="ep-select"><select id="workDistrict" name="workDistrict" data-district data-upazila="workUpazila" data-value="ঢাকা"></select></div>
+                                    </div>
+                                    <div class="ep-field"><label for="workUpazila">কর্মস্থলের উপজেলা / থানা</label><input id="workUpazila" name="workUpazila" value="ধানমন্ডি" list="dl-workUpazila" autocomplete="off"><datalist id="dl-workUpazila"></datalist></div>
+                                </div>
+                            </section>
+
+                            <!-- ---------- Organization ---------- -->
+                            <section class="ep-card ep-pane" id="pane-organization" data-ep-pane="organization" role="tabpanel" aria-labelledby="tab-organization" hidden>
+                                <header class="ep-card__head">
+                                    <span class="ep-card__icon" aria-hidden="true"><i class="fa-solid fa-sitemap"></i></span>
+                                    <div>
+                                        <h2>সাংগঠনিক তথ্য <span lang="en">(Organization Information)</span></h2>
+                                        <p>সদস্যপদ ও সংগঠনের সঙ্গে সম্পর্কিত তথ্য।</p>
+                                    </div>
+                                </header>
+                                <div class="ep-grid">
+                                    <div class="ep-field"><label for="organization">সংগঠনের নাম <b class="ep-star">*</b></label>
+                                        <div class="ep-select"><select id="organization" name="organization" required><option selected>BSTA</option><option>BTA</option><option>মাদ্রাসা শিক্ষক সমিতি</option><option>কারিগরি শিক্ষক সমিতি</option><option>অন্যান্য</option></select></div>
+                                    </div>
+                                    <div class="ep-field"><label for="memberNo">সদস্যপদ নম্বর <b class="ep-star">*</b></label><input id="memberNo" name="memberNo" value="BSTA-45896" required autocomplete="off"></div>
+                                    <div class="ep-field"><label for="memberType">সদস্যের ধরন</label>
+                                        <div class="ep-select"><select id="memberType" name="memberType"><option selected>সাধারণ সদস্য</option><option>আজীবন সদস্য</option><option>সহযোগী সদস্য</option><option>সম্মানিত সদস্য</option></select></div>
+                                    </div>
+                                    <div class="ep-field"><label for="committeeRole">সাংগঠনিক পদ</label><input id="committeeRole" name="committeeRole" placeholder="যদি থাকে"></div>
+                                    <div class="ep-field"><label for="unit">ইউনিট / শাখা</label><input id="unit" name="unit" placeholder="ইউনিট বা শাখার নাম"></div>
+                                    <div class="ep-field"><label for="membershipDate">সদস্য হওয়ার তারিখ</label>
+                                        <div class="ep-input"><i class="fa-regular fa-calendar" aria-hidden="true"></i><input id="membershipDate" name="membershipDate" type="date"></div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- ---------- Address ---------- -->
+                            <section class="ep-card ep-pane" id="pane-address" data-ep-pane="address" role="tabpanel" aria-labelledby="tab-address" hidden>
+                                <header class="ep-card__head">
+                                    <span class="ep-card__icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>
+                                    <div>
+                                        <h2>ঠিকানা ও যোগাযোগ <span lang="en">(Address &amp; Contact)</span></h2>
+                                        <p>বর্তমান ও স্থায়ী ঠিকানা সঠিকভাবে পূরণ করুন।</p>
+                                    </div>
+                                </header>
+                                <div class="ep-grid">
+                                    <div class="ep-field ep-wide"><label for="presentAddress">বর্তমান ঠিকানা <b class="ep-star">*</b></label><textarea id="presentAddress" name="presentAddress" rows="2" required autocomplete="street-address">বাড়ি-২৫, রোড-০৭, ধানমন্ডি, ঢাকা</textarea></div>
+                                    <div class="ep-field"><label for="presentDistrict">বর্তমান জেলা <b class="ep-star">*</b></label>
+                                        <div class="ep-select"><select id="presentDistrict" name="presentDistrict" required data-district data-upazila="presentUpazila" data-value="ঢাকা"></select></div>
+                                    </div>
+                                    <div class="ep-field"><label for="presentUpazila">বর্তমান উপজেলা / থানা</label><input id="presentUpazila" name="presentUpazila" value="ধানমন্ডি" list="dl-presentUpazila" autocomplete="off"><datalist id="dl-presentUpazila"></datalist></div>
+
+                                    <div class="ep-field ep-wide">
+                                        <label class="ep-check" for="sameAddress"><input type="checkbox" id="sameAddress"><span>বর্তমান ঠিকানা ও স্থায়ী ঠিকানা একই</span></label>
+                                    </div>
+
+                                    <div class="ep-field ep-wide"><label for="permanentAddress">স্থায়ী ঠিকানা <b class="ep-star">*</b></label><textarea id="permanentAddress" name="permanentAddress" rows="2" required>গ্রাম-সোনাপুর, ডাকঘর-সোনাপুর, কালীগঞ্জ, গাজীপুর</textarea></div>
+                                    <div class="ep-field"><label for="permanentDistrict">স্থায়ী জেলা <b class="ep-star">*</b></label>
+                                        <div class="ep-select"><select id="permanentDistrict" name="permanentDistrict" required data-district data-upazila="permanentUpazila" data-value="গাজীপুর"></select></div>
+                                    </div>
+                                    <div class="ep-field"><label for="permanentUpazila">স্থায়ী উপজেলা</label><input id="permanentUpazila" name="permanentUpazila" value="কালীগঞ্জ" list="dl-permanentUpazila" autocomplete="off"><datalist id="dl-permanentUpazila"></datalist></div>
+                                </div>
+                            </section>
+
+                            <!-- ---------- Education ---------- -->
+                            <section class="ep-card ep-pane" id="pane-education" data-ep-pane="education" role="tabpanel" aria-labelledby="tab-education" hidden>
+                                <header class="ep-card__head">
+                                    <span class="ep-card__icon" aria-hidden="true"><i class="fa-regular fa-file-lines"></i></span>
+                                    <div>
+                                        <h2>শিক্ষাগত যোগ্যতা <span lang="en">(Education)</span></h2>
+                                        <p>সর্বোচ্চ শিক্ষাগত যোগ্যতা এবং প্রাসঙ্গিক তথ্য যোগ করুন।</p>
+                                    </div>
+                                    <button class="ep-btn ep-btn--sm ep-btn--outline" type="button" id="epAddEdu"><i class="fa-solid fa-plus" aria-hidden="true"></i> যোগ করুন</button>
+                                </header>
+                                <div id="epEduList" class="ep-edu"></div>
+                                <datalist id="dl-degree"><option value="এসএসসি / দাখিল"><option value="এইচএসসি / আলিম"><option value="ডিপ্লোমা"><option value="স্নাতক"><option value="স্নাতক (সম্মান)"><option value="স্নাতকোত্তর"><option value="এম.ফিল"><option value="পিএইচডি"><option value="বি.এড"><option value="এম.এড"></datalist>
+                            </section>
+
+                            <!-- ---------- Documents ---------- -->
+                            <section class="ep-card ep-pane" id="pane-documents" data-ep-pane="documents" role="tabpanel" aria-labelledby="tab-documents" hidden>
+                                <header class="ep-card__head">
+                                    <span class="ep-card__icon" aria-hidden="true"><i class="fa-solid fa-paperclip"></i></span>
+                                    <div>
+                                        <h2>ডকুমেন্টস <span lang="en">(Documents)</span></h2>
+                                        <p>প্রয়োজনীয় ডকুমেন্টের পরিষ্কার ছবি বা PDF আপলোড করুন।</p>
+                                    </div>
+                                </header>
+                                <div class="ep-docs" id="epDocs"></div>
+                                <p class="ep-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>ডকুমেন্ট নিরাপদে সংরক্ষণের জন্য নির্ধারিত ফরম্যাট (JPG, PNG, PDF) ও সর্বোচ্চ ২ MB সাইজ অনুসরণ করুন।</span></p>
+                            </section>
+
+                            <!-- ---------- Review ---------- -->
+                            <section class="ep-card ep-pane" id="pane-review" data-ep-pane="review" role="tabpanel" aria-labelledby="tab-review" hidden>
+                                <header class="ep-card__head">
+                                    <span class="ep-card__icon" aria-hidden="true"><i class="fa-solid fa-clipboard-check"></i></span>
+                                    <div>
+                                        <h2>তথ্য পর্যালোচনা <span lang="en">(Review)</span></h2>
+                                        <p>জমা দেওয়ার আগে আপনার তথ্যগুলো আরেকবার যাচাই করুন।</p>
+                                    </div>
+                                </header>
+                                <div id="epReviewStatus" class="ep-review-status" aria-live="polite"></div>
+                                <div id="epReview" class="ep-review"></div>
+                                <label class="ep-check ep-consent" for="confirmAccuracy"><input type="checkbox" id="confirmAccuracy"><span>আমি নিশ্চিত করছি যে, প্রদত্ত তথ্য সঠিক এবং প্রয়োজনে প্রমাণপত্র জমা দিতে সম্মত আছি।</span></label>
+                            </section>
+
+                            <!-- Step navigation -->
+                            <div class="ep-step">
+                                <button type="button" class="ep-btn ep-btn--ghost" id="epPrev"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span>আগের ধাপ</span></button>
+                                <span class="ep-step__count" id="epStepCount" aria-live="polite">ধাপ ১ / ৭</span>
+                                <button type="button" class="ep-btn ep-btn--outline" id="epNext"><span>পরবর্তী ধাপ</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- ===== Aside ===== -->
+                        <aside class="ep-aside" aria-label="ছবি ও পরিচয়পত্র">
+                            <section class="ep-side ep-photo" aria-labelledby="epPhotoTitle">
+                                <header><i class="fa-regular fa-id-badge" aria-hidden="true"></i>
+                                    <h2 id="epPhotoTitle">প্রোফাইল ছবি আপলোড</h2>
+                                </header>
+                                <div class="ep-photo__body">
+                                    <div class="ep-avatar">
+                                        <img id="epAvatar" src="assets/images/member-avatar.jpg" alt="আপনার প্রোফাইল ছবি" width="132" height="132">
+                                        <button type="button" class="ep-avatar__edit" id="epAvatarPick" aria-label="প্রোফাইল ছবি নির্বাচন করুন"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+                                    </div>
+                                    <div class="ep-photo__info">
+                                        <ul>
+                                            <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ছবির সাইজ: সর্বোচ্চ ২ MB</li>
+                                            <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ফরম্যাট: JPG, PNG</li>
+                                            <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> আকার: ৩০০ × ৩০০ পিক্সেল (প্রস্তাবিত)</li>
+                                        </ul>
+                                        <button type="button" class="ep-btn ep-btn--outline ep-btn--block" id="epAvatarBtn"><i class="fa-solid fa-upload" aria-hidden="true"></i> ছবি পরিবর্তন করুন</button>
+                                        <button type="button" class="ep-link" id="epAvatarReset" hidden><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> আগের ছবিতে ফিরুন</button>
+                                        <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png" hidden>
+                                    </div>
+                                </div>
+                                <p class="ep-photo__file" id="epAvatarFile" hidden></p>
+                            </section>
+
+                            <section class="ep-side ep-nid" aria-labelledby="epNidTitle">
+                                <header><i class="fa-regular fa-address-card" aria-hidden="true"></i>
+                                    <h2 id="epNidTitle">পরিচয়পত্র (NID) আপলোড</h2>
+                                </header>
+                                <div class="ep-nid__body">
+                                    <p>জাতীয় পরিচয়পত্রের সামনের ও পেছনের অংশ আপলোড করুন।</p>
+                                    <ul class="ep-nid__list" id="epNidList"></ul>
+                                    <button class="ep-btn ep-btn--outline ep-btn--block" type="button" id="epNidGo"><i class="fa-solid fa-upload" aria-hidden="true"></i> NID আপলোড / পরিবর্তন করুন</button>
+                                </div>
+                            </section>
+
+                            <section class="ep-tip">
+                                <i class="fa-solid fa-lightbulb" aria-hidden="true"></i>
+                                <div><b>সহায়ক পরামর্শ</b>
+                                    <p>সঠিক ও হালনাগাদ তথ্য দিলে সদস্যসেবা পেতে সুবিধা হবে। সংবেদনশীল তথ্য পরিবর্তনের ক্ষেত্রে অনুমোদনের জন্য জমা দিন।</p>
+                                </div>
+                            </section>
+                        </aside>
+                    </div>
+
+                    <!-- Secondary actions (phones: shown inline; larger screens: inside sticky bar) -->
+                    <div class="ep-secondary">
+                        <button type="button" class="ep-btn ep-btn--outline" data-ep-cancel><i class="fa-solid fa-xmark" aria-hidden="true"></i> বাতিল করুন</button>
+                        <button type="button" class="ep-btn ep-btn--ghost" data-ep-reset><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> রিসেট করুন</button>
+                    </div>
+
+                    <!-- ===== Sticky action bar ===== -->
+                    <div class="ep-actions" id="epActions">
+                        <div class="ep-actions__left">
+                            <button type="button" class="ep-btn ep-btn--outline" data-ep-cancel><i class="fa-solid fa-xmark" aria-hidden="true"></i> <span>বাতিল করুন</span></button>
+                            <button type="button" class="ep-btn ep-btn--ghost" data-ep-reset><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> <span>রিসেট করুন</span></button>
+                        </div>
+                        <span class="ep-dirty" id="epDirty" hidden><i class="fa-solid fa-circle" aria-hidden="true"></i> অসংরক্ষিত পরিবর্তন</span>
+                        <div class="ep-actions__right">
+                            <button type="button" class="ep-btn ep-btn--green" id="epSave"><i class="fa-solid fa-check" aria-hidden="true"></i> <span>সংরক্ষণ করুন</span></button>
+                            <button type="button" class="ep-btn ep-btn--primary" id="epSubmit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> <span>অনুমোদনের জন্য জমা দিন</span></button>
+                        </div>
+                    </div>
+
+                    <p class="ep-demo"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> এটি ফ্রন্টএন্ড ডেমো। সংরক্ষিত তথ্য এই ব্রাউজারের Local Storage-এ থাকবে; বাস্তব সার্ভারে সংরক্ষণের জন্য API সংযোগ প্রয়োজন।</p>
+                </form>
+            </main>
+
+            <footer class="footer">
+                <span>© ২০২৬ শিক্ষক কর্মচারী ঐক্য জোট (SKO)। সর্বস্বত্ব সংরক্ষিত।</span>
+                <span>সদস্য সেবা <b>•</b> নিরাপদ ও নির্ভরযোগ্য</span>
+            </footer>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="দ্রুত নেভিগেশন"><a class="bottom-nav__item" href="index.html"><i class="fa-solid fa-house"></i><span>হোম</span></a><a class="bottom-nav__item" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা</span></a>
+        <a class="bottom-nav__item" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>আইডি</span></a><a class="bottom-nav__item" href="notifications.html"><i class="fa-regular fa-bell"></i><span>নোটিস</span><span class="badge-dot" data-unread>৪</span></a>
+        <button class="bottom-nav__item" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars"></i><span>মেনু</span></button>
+    </nav>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <dialog class="modal" id="modal" aria-labelledby="modalTitle">
+        <div class="modal__head">
+            <h2 id="modalTitle"></h2><button class="icon-btn" type="button" data-modal-close aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal__body" id="modalBody"></div>
+        <div class="modal__foot"><button class="btn btn--ghost" type="button" id="modalCancel" data-modal-close>বাতিল</button><button class="btn btn--primary" type="button" id="modalConfirm">নিশ্চিত করুন</button></div>
+    </dialog>
+
+    <dialog class="modal palette" id="palette" aria-label="পেজ খুঁজুন">
+        <div class="palette__input"><i class="fa-solid fa-magnifying-glass"></i><input id="paletteInput" type="search" placeholder="কোন পেজে যেতে চান?" autocomplete="off" aria-label="পেজ খুঁজুন"></div>
+        <div class="palette__list" id="paletteList"></div>
+    </dialog>
+
+    <script src="js/pages.js"></script>
+</body>
+
+</html>

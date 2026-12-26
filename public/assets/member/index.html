@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="bn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#052a5c">
+    <title>ড্যাশবোর্ড | SKO সদস্য পোর্টাল</title>
+    <meta name="description" content="SKO সদস্য পোর্টাল — প্রোফাইল, সদস্যপদ, আবেদন, পেমেন্ট, ডিজিটাল আইডি ও সেবা ব্যবস্থাপনা।">
+    <link rel="icon" href="assets/images/favicon.png">
+    <link rel="preload" href="assets/fonts/NotoSansBengali.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+
+<body data-page="index">
+    <a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
+
+    <div class="app">
+        <aside class="sidebar" id="sidebar" aria-label="সাইডবার মেনু">
+            <div class="sidebar__brand">
+                <a href="index.html" aria-label="SKO হোম"><img src="assets/images/logo-white.png" alt="SKO" width="100" height="38"></a>
+                <button class="sidebar__close" type="button" data-close-menu aria-label="মেনু বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sidebar__user">
+                <img src="assets/images/member-avatar.jpg" alt="" width="44" height="44">
+                <div><b>মোঃ রফিকুল ইসলাম</b><small><i class="fa-solid fa-circle-check"></i> যাচাইকৃত সদস্য</small></div>
+            </div>
+            <nav class="nav" aria-label="প্রধান নেভিগেশন"><a class="nav__link is-active" aria-current="page" href="index.html"><i class="fa-solid fa-house"></i><span>ড্যাশবোর্ড</span></a><a class="nav__link" href="profile.html"><i class="fa-regular fa-user"></i><span>আমার প্রোফাইল</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-regular fa-credit-card"></i><span>সদস্যপদ ও ফি</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="membership.html"><i class="fa-solid fa-users"></i><span>সদস্যপদ তথ্য</span></a><a class="nav__link nav__link--sub" href="renewal.html"><i class="fa-solid fa-arrows-rotate"></i><span>সদস্যপদ নবায়ন</span></a>
+                        <a class="nav__link nav__link--sub" href="payment.html"><i class="fa-regular fa-credit-card"></i><span>ফি পরিশোধ</span></a><a class="nav__link nav__link--sub" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i><span>পেমেন্ট ইতিহাস</span></a></div>
+                </details>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-signature"></i><span>সেবাসমূহের আবেদন</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা আবেদন</span></a><a class="nav__link nav__link--sub" href="application.html"><i class="fa-regular fa-file-lines"></i><span>সদস্যপদ আবেদন</span></a>
+                        <a class="nav__link nav__link--sub" href="tracking.html"><i class="fa-solid fa-list-check"></i><span>আবেদনের অবস্থা</span></a><a class="nav__link nav__link--sub" href="requests.html"><i class="fa-solid fa-inbox"></i><span>আমার সেবা অনুরোধ</span></a></div>
+                </details><a class="nav__link" href="events.html"><i class="fa-regular fa-calendar-check"></i><span>অনুষ্ঠান ও নিবন্ধন</span></a>
+                <details class="nav__group">
+                    <summary class="nav__group-head"><i class="fa-solid fa-file-circle-check"></i><span>সনদপত্র ও ডকুমেন্ট</span><i class="fa-solid fa-chevron-down nav__caret"></i></summary>
+                    <div class="nav__sub"><a class="nav__link nav__link--sub" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>ডিজিটাল আইডি কার্ড</span></a><a class="nav__link nav__link--sub" href="services.html"><i class="fa-solid fa-award"></i><span>সনদপত্র আবেদন</span></a></div>
+                </details><a class="nav__link" href="notifications.html"><i class="fa-regular fa-newspaper"></i><span>সংবাদ ও নোটিশ</span></a><button class="nav__link" type="button" data-toast="প্রকাশনা (পত্রিকা) বিভাগটি শীঘ্রই চালু হচ্ছে।"><i class="fa-solid fa-book-open"></i><span>প্রকাশনা (পত্রিকা)</span></button>
+                <a class="nav__link" href="committee.html"><i class="fa-solid fa-people-group"></i><span>সহযোগী সংগঠন</span></a><a class="nav__link" href="notifications.html"><i class="fa-regular fa-envelope"></i><span>বার্তা/ইনবক্স</span><span class="nav__badge nav__badge--red">২</span></a>
+                <button class="nav__link" type="button" data-feedback><i class="fa-regular fa-comment-dots"></i><span>অভিযোগ ও পরামর্শ</span></button><button class="nav__link" type="button" data-faq><i class="fa-regular fa-circle-question"></i><span>সহায়তা কেন্দ্র (FAQ)</span></button></nav>
+            <div class="sidebar__footer">
+                <button class="logout-btn" type="button" data-logout><i class="fa-solid fa-power-off"></i> লগআউট</button>
+                <i class="fa-solid fa-book-open-reader sidebar__deco" aria-hidden="true"></i>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim" hidden></div>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="topbar__left">
+                    <button class="icon-btn menu-btn" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars-staggered"></i></button>
+                    <a class="topbar__brand" href="index.html" aria-label="SKO হোম"><img src="assets/images/logo.png" alt="SKO" width="84" height="32"></a>
+                    <div class="org notranslate" translate="no"><b>শিক্ষক কর্মচারী ঐক্য জোট (SKO)</b><small>কেন্দ্রীয় সংগঠন ও সহযোগী সংগঠনসমূহ</small></div>
+                    <span class="portal-pill"><i class="fa-regular fa-user"></i> সদস্য পোর্টাল</span>
+                    <nav class="breadcrumb" aria-label="Breadcrumb"><span>সদস্য পোর্টাল</span><i class="fa-solid fa-chevron-right"></i><b>ড্যাশবোর্ড</b></nav>
+                </div>
+                <div class="topbar__right">
+                    <button class="search-trigger" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i><span>পেজ খুঁজুন…</span><kbd>Ctrl K</kbd></button>
+                    <button class="icon-btn search-icon" type="button" data-open-search aria-label="খুঁজুন"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="নোটিফিকেশন"><i class="fa-regular fa-bell"></i><span class="badge-dot" data-unread>৪</span></a>
+                    <a class="icon-btn bell" href="notifications.html" aria-label="বার্তা"><i class="fa-regular fa-envelope"></i><span class="badge-dot">২</span></a>
+                    <div class="lang notranslate" translate="no">
+                        <button class="lang-btn" type="button" data-lang aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="ভাষা পরিবর্তন"><i class="fa-solid fa-globe"></i> <span>বাংলা</span> <i class="fa-solid fa-chevron-down lang-btn__caret"></i></button>
+                        <div class="lang__menu" id="langMenu" hidden><button type="button" data-set-lang="bn">বাংলা</button><button type="button" data-set-lang="en">English</button></div>
+                    </div>
+                    <div class="profile">
+                        <button class="profile__btn" id="profileBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu">
+              <img src="assets/images/member-avatar.jpg" alt="প্রোফাইল" width="38" height="38">
+              <span class="profile__meta"><b>মোঃ রফিকুল ইসলাম</b><small>SKO সদস্য</small></span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+                        <div class="profile__menu" id="profileMenu" hidden>
+                            <a href="profile.html"><i class="fa-regular fa-id-card"></i> আমার প্রোফাইল</a>
+                            <a href="security.html"><i class="fa-solid fa-shield-halved"></i> নিরাপত্তা সেটিংস</a>
+                            <hr>
+                            <button class="is-danger" type="button" data-logout><i class="fa-solid fa-arrow-right-from-bracket"></i> লগআউট</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page" id="main" tabindex="-1">
+                <section class="d-hero db-hero">
+                    <div class="db-hero__text">
+                        <h1>স্বাগতম, <em>মোঃ রফিকুল ইসলাম</em></h1>
+                        <p>SKO সদস্য পোর্টালে আপনাকে স্বাগতম। আপনার সদস্যসংক্রান্ত তথ্য, সেবা, আবেদন ও সংগঠনের সকল কার্যক্রম এখানে দেখুন ও পরিচালনা করুন।</p>
+                    </div>
+                    <img class="db-hero__photo" src="assets/images/dash-hero.webp" alt="" width="606" height="142">
+                </section>
+
+                <div class="d-grid">
+                    <div class="d-side">
+
+                        <section class="d-card d-me db-me">
+                            <div class="db-me__photo">
+                                <img src="assets/images/member-avatar.jpg" alt="মোঃ রফিকুল ইসলাম" width="124" height="124">
+                                <span class="db-verified" title="যাচাইকৃত সদস্য" role="img" aria-label="যাচাইকৃত সদস্য"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+                            </div>
+                            <h2>মোঃ রফিকুল ইসলাম</h2>
+                            <p>সদস্য আইডি: <b>SKO-102458</b></p>
+                            <ul class="db-facts">
+                                <li><i class="fa-regular fa-user" aria-hidden="true"></i><span>সহকারী শিক্ষক</span></li>
+                                <li><i class="fa-regular fa-building" aria-hidden="true"></i><span>ধানমন্ডি সরকারি উচ্চ বিদ্যালয়</span></li>
+                                <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>ঢাকা, ঢাকা বিভাগ</span></li>
+                            </ul>
+                            <a class="btn btn--outline btn--block" href="edit-profile.html">প্রোফাইল সম্পাদনা <i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+                        </section>
+
+                        <section class="d-card db-member">
+                            <header>
+                                <h2><i class="fa-solid fa-id-card" aria-hidden="true"></i> সদস্যপদের অবস্থা</h2>
+                            </header>
+                            <p class="d-active"><i class="fa-solid fa-award" aria-hidden="true"></i> সক্রিয় সদস্য</p>
+                            <dl class="db-dl">
+                                <dt><i class="fa-regular fa-calendar" aria-hidden="true"></i> সদস্যপদ নম্বর</dt>
+                                <dd>SKO-102458</dd>
+                                <dt><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i> নিবন্ধনের তারিখ</dt>
+                                <dd>১৫ জানু, ২০২৪</dd>
+                                <dt><i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i> মেয়াদ উত্তীর্ণ</dt>
+                                <dd>১৪ জানু, ২০২৭</dd>
+                            </dl>
+                            <a class="d-green" href="renewal.html">সদস্যপদ নবায়ন করুন <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></a>
+                        </section>
+
+                    </div>
+                    <div class="d-main">
+
+                        <div class="d-stats">
+                            <a class="d-stat c1" href="membership.html"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span>আমার সংগঠন</span><div class="db-stat__row"><b data-count="2" data-suffix="টি">২টি</b></div></a>
+                            <a class="d-stat c2" href="committee.html"><i class="fa-regular fa-id-card" aria-hidden="true"></i><span>আমার পদ</span><div class="db-stat__row"><b data-count="1" data-suffix="টি">১টি</b></div></a>
+                            <a class="d-stat c3" href="events.html"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i><span>নিবন্ধিত অনুষ্ঠান</span><div class="db-stat__row"><b data-count="3" data-suffix="টি">৩টি</b></div></a>
+                            <a class="d-stat c2" href="tracking.html"><i class="fa-regular fa-file-lines" aria-hidden="true"></i><span>আবেদনসমূহ</span><div class="db-stat__row"><b data-count="2" data-suffix="টি">২টি</b><small>১টি অনুমোদিত</small></div></a>
+                            <a class="d-stat c4" href="notifications.html"><i class="fa-regular fa-bell" aria-hidden="true"></i><span>নতুন নোটিশ</span><div class="db-stat__row"><b data-unread-stat>৭টি</b></div></a>
+                        </div>
+
+                        <div class="d-cols">
+                            <div class="d-side">
+
+                                <section class="d-card db-quick">
+                                    <header>
+                                        <h2><i class="fa-solid fa-bolt" aria-hidden="true"></i> দ্রুত সেবাসমূহ</h2><a href="services.html">সব সেবা দেখুন <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></header>
+                                    <div class="d-quick">
+                                        <a class="q-g" href="renewal.html"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span>সদস্যপদ নবায়ন</span></a>
+                                        <a class="q-b" href="id-card.html"><i class="fa-regular fa-address-card" aria-hidden="true"></i><span>ডিজিটাল পরিচয়পত্র</span></a>
+                                        <a class="q-p" href="services.html"><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i><span>সনদপত্র আবেদন</span></a>
+                                        <a class="q-b" href="events.html"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><span>অনুষ্ঠানে নিবন্ধন</span></a>
+                                        <a class="q-g" href="services.html"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i><span>সদস্য কল্যাণ</span></a>
+                                        <a class="q-b" href="services.html"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>প্রশিক্ষণ ও উন্নয়ন</span></a>
+                                    </div>
+                                </section>
+
+                                <section class="d-card db-card">
+                                    <div class="d-tabs" role="group" aria-label="কার্যক্রম"><button type="button" data-tab="a" aria-pressed="true"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> সাম্প্রতিক কার্যক্রম</button><button type="button" data-tab="b" aria-pressed="false"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> আমার আবেদনসমূহ</button></div>
+                                    <ul class="d-list db-feed" data-panel="a">
+                                        <li><a href="tracking.html"><i class="db-ico db-ico--green fa-solid fa-circle-check" aria-hidden="true"></i><span>সদস্যপদ নবায়নের আবেদন অনুমোদিত হয়েছে।</span><time datetime="2026-11-10">১০ নভেম্বর, ২০২৬</time><i class="db-go fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
+                                        <li><a href="events.html"><i class="db-ico db-ico--purple fa-regular fa-calendar-check" aria-hidden="true"></i><span>কেন্দ্রীয় প্রতিনিধি সম্মেলন ২০২৬-এ নিবন্ধন সম্পন্ন হয়েছে।</span><time datetime="2026-11-08">০৮ নভেম্বর, ২০২৬</time><i class="db-go fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
+                                        <li><a href="id-card.html"><i class="db-ico db-ico--blue fa-regular fa-address-card" aria-hidden="true"></i><span>নতুন ডিজিটাল পরিচয়পত্র জারি করা হয়েছে।</span><time datetime="2026-11-05">০৫ নভেম্বর, ২০২৬</time><i class="db-go fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
+                                        <li><a href="tracking.html"><i class="db-ico db-ico--orange fa-solid fa-hourglass-half" aria-hidden="true"></i><span>সনদপত্রের আবেদন পর্যালোচনাধীন।</span><time datetime="2026-11-03">০৩ নভেম্বর, ২০২৬</time><i class="db-go fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
+                                    </ul>
+                                    <ul class="d-list db-feed" data-panel="b" hidden>
+                                        <li><a href="tracking.html"><i class="db-ico db-ico--green fa-solid fa-circle-check" aria-hidden="true"></i><span>সদস্যপদ নবায়ন<small>১০ নভেম্বর, ২০২৬</small></span><em class="p-badge">অনুমোদিত</em><i class="db-go fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
+                                        <li><a href="tracking.html"><i class="db-ico db-ico--orange fa-solid fa-hourglass-half" aria-hidden="true"></i><span>সনদপত্র আবেদন<small>০৩ নভেম্বর, ২০২৬</small></span><em class="p-badge p-badge--warn">পর্যালোচনাধীন</em><i class="db-go fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
+                                        <li class="db-feed__more"><a href="tracking.html"><span>সব আবেদনের অবস্থা দেখুন</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
+                                    </ul>
+                                </section>
+
+                            </div>
+                            <div class="d-side">
+
+                                <section class="d-card db-card">
+                                    <header>
+                                        <h2><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> সর্বশেষ নোটিশ</h2><a href="notifications.html">সব দেখুন <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></header>
+                                    <ul class="d-list db-feed">
+                                        <li><a href="notifications.html"><i class="db-ico db-ico--red fa-solid fa-bullhorn" aria-hidden="true"></i><span>কেন্দ্রীয় প্রতিনিধি সম্মেলন ২০২৬ সম্পর্কে নির্দেশনা</span><time datetime="2026-11-10">১০ নভেম্বর, ২০২৬</time><i class="db-go fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
+                                        <li><a href="notifications.html"><i class="db-ico db-ico--purple fa-regular fa-file-lines" aria-hidden="true"></i><span>সদস্যপদ নবায়ন কার্যক্রমের সময়সূচি</span><time datetime="2026-11-08">০৮ নভেম্বর, ২০২৬</time><i class="db-go fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
+                                        <li><a href="notifications.html"><i class="db-ico db-ico--blue fa-regular fa-file-lines" aria-hidden="true"></i><span>জাতীয় শিক্ষা দিবস উপলক্ষে আলোচনা সভা</span><time datetime="2026-11-05">০৫ নভেম্বর, ২০২৬</time><i class="db-go fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
+                                    </ul>
+                                </section>
+
+                                <section class="d-card db-event db-card">
+                                    <header>
+                                        <h2><i class="fa-regular fa-calendar-days" aria-hidden="true"></i> আসন্ন অনুষ্ঠান ও কর্মসূচি</h2><a href="events.html">সব দেখুন <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></header>
+                                    <div class="db-event__body">
+                                        <img class="db-event__img" src="assets/images/dash-event.webp" alt="সম্মেলন কক্ষের ছবি" width="150" height="100" loading="lazy">
+                                        <div>
+                                            <h3>কেন্দ্রীয় প্রতিনিধি সম্মেলন ২০২৬</h3>
+                                            <p><i class="fa-regular fa-calendar" aria-hidden="true"></i><time datetime="2026-12-15">১৫ ডিসেম্বর, ২০২৬</time></p>
+                                            <p><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>কৃষিবিদ ইনস্টিটিউশন, ঢাকা</span></p>
+                                            <span class="db-chip"><i class="fa-regular fa-clock" aria-hidden="true"></i> আর <b data-countdown="2026-12-15T09:00:00" data-suffix=" দিন">২ দিন</b> বাকি</span>
+                                        </div>
+                                    </div>
+                                    <button class="d-green" type="button" data-event-register="conf2026" data-event-name="কেন্দ্রীয় প্রতিনিধি সম্মেলন ২০২৬">নিবন্ধন করুন</button>
+                                </section>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="db-promos">
+                    <section class="db-promo db-promo--legal">
+                        <img class="db-promo__photo" src="assets/images/dash-legal.webp" alt="" width="278" height="104" loading="lazy">
+                        <div class="db-promo__txt">
+                            <h2>সদস্যদের জন্য <b>আইনি সহায়তা সেবা</b></h2>
+                            <p>পেশাগত অধিকার ও প্রয়োজনীয় বিষয়ে সহযোগিতা</p>
+                        </div>
+                        <a class="btn btn--outline btn--sm" href="services.html">বিস্তারিত দেখুন <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    </section>
+                    <section class="db-promo db-promo--voice">
+                        <div class="db-promo__art" aria-hidden="true"><i class="fa-solid fa-people-group"></i></div>
+                        <div class="db-promo__txt">
+                            <h2>আপনার মতামত অথবা পরামর্শ দিন</h2>
+                        </div>
+                        <button class="btn btn--outline btn--sm" type="button" data-feedback>মতামত পাঠান <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                    </section>
+                </div>
+            </main>
+
+            <footer class="footer">
+                <span>© ২০২৬ শিক্ষক কর্মচারী ঐক্য জোট (SKO)। সর্বস্বত্ব সংরক্ষিত।</span>
+                <span>সদস্য সেবা <b>•</b> নিরাপদ ও নির্ভরযোগ্য</span>
+            </footer>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="দ্রুত নেভিগেশন"><a class="bottom-nav__item is-active" href="index.html" aria-current="page"><i class="fa-solid fa-house"></i><span>হোম</span></a><a class="bottom-nav__item" href="services.html"><i class="fa-solid fa-hand-holding-heart"></i><span>সেবা</span></a>
+        <a class="bottom-nav__item" href="id-card.html"><i class="fa-solid fa-address-card"></i><span>আইডি</span></a><a class="bottom-nav__item" href="notifications.html"><i class="fa-regular fa-bell"></i><span>নোটিস</span><span class="badge-dot" data-unread>৪</span></a>
+        <button class="bottom-nav__item" type="button" data-open-menu aria-label="মেনু খুলুন"><i class="fa-solid fa-bars"></i><span>মেনু</span></button>
+    </nav>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <dialog class="modal" id="modal" aria-labelledby="modalTitle">
+        <div class="modal__head">
+            <h2 id="modalTitle"></h2><button class="icon-btn" type="button" data-modal-close aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal__body" id="modalBody"></div>
+        <div class="modal__foot"><button class="btn btn--ghost" type="button" id="modalCancel" data-modal-close>বাতিল</button><button class="btn btn--primary" type="button" id="modalConfirm">নিশ্চিত করুন</button></div>
+    </dialog>
+
+    <dialog class="modal palette" id="palette" aria-label="পেজ খুঁজুন">
+        <div class="palette__input"><i class="fa-solid fa-magnifying-glass"></i><input id="paletteInput" type="search" placeholder="কোন পেজে যেতে চান?" autocomplete="off" aria-label="পেজ খুঁজুন"></div>
+        <div class="palette__list" id="paletteList"></div>
+    </dialog>
+    <script src="js/pages.js"></script>
+</body>
+
+</html>
