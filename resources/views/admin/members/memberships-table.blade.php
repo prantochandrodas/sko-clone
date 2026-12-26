@@ -10,7 +10,7 @@
         <select name="organization_id">
             <option value="">{{ ui('All organizations') }}</option>
             @foreach ($organizations as $organization)
-                <option value="{{ $organization->id }}" @selected((int) request('organization_id') === $organization->id)>{{ $organization->acronym ?: $organization->displayName() }}</option>
+                <option value="{{ $organization->id }}" @selected((int) request('organization_id') === $organization->id)>{{ $organization->displayName() }}</option>
             @endforeach
         </select>
     </label>
