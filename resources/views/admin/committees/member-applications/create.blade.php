@@ -36,6 +36,25 @@
                     </div>
                     <div class="cm-panel-body">
                         <div class="cm-form-grid">
+                            <div class="cm-field">
+                                <label for="cm-app-organization">সংগঠন নির্বাচন করুন <em>*</em></label>
+                                <select id="cm-app-organization" class="js-select2">
+                                    <option value="">সংগঠন নির্বাচন করুন</option>
+                                    @foreach ($committees->pluck('organization')->filter()->unique('id')->sortBy('name_bn') as $organization)
+                                        <option value="{{ $organization->id }}">{{ $organization->name_bn ?: $organization->name_en }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="cm-field">
+                                <label for="cm-app-level">সাংগঠনিক স্তর নির্বাচন করুন <em>*</em></label>
+                                <select id="cm-app-level" class="js-select2">
+                                    <option value="">স্তর নির্বাচন করুন</option>
+                                    @foreach ($committees->pluck('committeeLevel')->filter()->unique('id')->sortBy('sort_order') as $level)
+                                        <option value="{{ $level->id }}">{{ $level->localizedName() }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
                             <div class="cm-field span-2">
                                 <label for="cm-app-committee">কমিটি নির্বাচন করুন <em>*</em></label>
                                 <select id="cm-app-committee" name="committee_id" class="js-select2" required>
@@ -43,6 +62,8 @@
                                     @foreach ($committees as $committee)
                                         @php($charge = (float) ($committee->committeeLevel?->membership_charge ?? 0))
                                         <option value="{{ $committee->id }}"
+                                            data-organization-id="{{ $committee->organization_id }}"
+                                            data-level-id="{{ $committee->committee_level_id }}"
                                             data-level-name="{{ $committee->committeeLevel?->localizedName() ?? 'নির্ধারিত নয়' }}"
                                             data-unit-charge="{{ number_format($charge, 2, '.', '') }}"
                                             @selected((string) old('committee_id', $selectedCommitteeId) === (string) $committee->id)>
@@ -207,4 +228,53 @@
 
 @push('scripts')
     <script src="{{ asset('assets/admin/committees.js') }}"></script>
+    <script>
+        jQuery(function ($) {
+            const $organization = $('#cm-app-organization');
+            const $level = $('#cm-app-level');
+            const $committee = $('#cm-app-committee');
+            const $all = $committee.find('option[value!=""]').clone();
+            const $placeholder = $committee.find('option[value=""]').clone();
+
+            function loadCommittees(selectedId) {
+                const organizationId = $organization.val();
+                const levelId = $level.val();
+                const ready = Boolean(organizationId && levelId);
+                const $matches = ready
+                    ? $all.filter(function () {
+                        return String($(this).data('organization-id')) === organizationId
+                            && String($(this).data('level-id')) === levelId;
+                    })
+                    : $();
+
+                let text = 'কমিটি নির্বাচন করুন';
+                if (!ready) text = 'আগে সংগঠন ও স্তর নির্বাচন করুন';
+                else if (!$matches.length) text = 'কোনো কমিটি পাওয়া যায়নি';
+
+                // Disabled until both filters are chosen
+                $committee.empty()
+                    .append($placeholder.clone().text(text))
+                    .append($matches.clone().prop('selected', false))
+                    .prop('disabled', !ready)
+                    .val(selectedId || '')
+                    .trigger('change');
+            }
+
+            // Keep the choice after a validation error or ?committee_id=
+            const selectedId = $committee.val();
+            const $selected = $committee.find('option:selected');
+            if (selectedId) {
+                $organization.val(String($selected.data('organization-id'))).trigger('change');
+                $level.val(String($selected.data('level-id') || '')).trigger('change');
+            }
+            loadCommittees(selectedId);
+
+            $organization.add($level).on('change', () => loadCommittees());
+
+            // A disabled select is not submitted or validated by the browser
+            $('#cm-member-app-form').on('submit', function () {
+                $committee.prop('disabled', false);
+            });
+        });
+    </script>
 @endpush
