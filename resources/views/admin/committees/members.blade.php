@@ -56,7 +56,7 @@
                     <option value="">সব সংগঠন</option>
                     @foreach ($organizations as $org)
                         <option value="{{ $org->id }}" @selected((string) $filters['organization_id'] === (string) $org->id)>
-                            {{ $org->acronym ?: $org->displayName() }}
+                            {{ $org->displayName() }}
                         </option>
                     @endforeach
                 </select>
