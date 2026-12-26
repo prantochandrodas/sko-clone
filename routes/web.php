@@ -405,6 +405,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::get('/members/print', [MemberController::class, 'printList'])->middleware('can:members.print')->name('members.print');
     Route::get('/members/pdf', [MemberController::class, 'listPdf'])->middleware('can:members.pdf')->name('members.pdf');
     Route::get('/members/{member}/edit', [MemberController::class, 'edit'])->whereNumber('member')->middleware('can:persons.edit')->name('members.edit');
+    Route::put('/members/status', [MemberController::class, 'bulkStatus'])->middleware(['can:members.view', 'can:persons.edit'])->name('members.status.bulk');
     Route::put('/members/{member}/status', [MemberController::class, 'updateStatus'])->whereNumber('member')->middleware('can:persons.edit')->name('members.status.update');
     Route::put('/members/{member}', [MemberController::class, 'update'])->whereNumber('member')->middleware('can:persons.edit')->name('members.update');
     Route::get('/members/{member}', [MemberController::class, 'detail'])->whereNumber('member')->middleware('can:members.view')->name('members.show');

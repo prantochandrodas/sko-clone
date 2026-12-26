@@ -85,10 +85,34 @@
                     @endcan
                 </div>
             </div>
+            @if (session('success'))
+                <div class="alert alert-success m-2">{{ session('success') }}</div>
+            @endif
+            @if ($errors->any())
+                <div class="alert alert-danger m-2">{{ $errors->first() }}</div>
+            @endif
+            @can('persons.edit')
+                <form method="POST" action="{{ route('admin.members.status.bulk') }}" id="member-bulk-status"
+                    class="d-flex flex-wrap align-items-center gap-2 p-2">
+                    @csrf
+                    @method('PUT')
+                    <span><b id="member-selected-count">0</b> জন নির্বাচিত</span>
+                    <select name="status" class="form-select form-select-sm w-auto" required aria-label="{{ ui('Status') }}">
+                        <option value="">অবস্থা নির্বাচন করুন</option>
+                        @foreach (\App\Models\Member::STATUSES as $status)
+                            <option value="{{ $status }}">{{ ui(ucfirst($status)) }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="md-button md-small md-success" disabled>নির্বাচিতদের অবস্থা পরিবর্তন</button>
+                </form>
+            @endcan
             <div class="md-table-wrap" id="member-results">
                 <table class="md-table">
                     <thead>
                         <tr>
+                            @can('persons.edit')
+                                <th><input type="checkbox" id="member-select-all" aria-label="সব নির্বাচন"></th>
+                            @endcan
                             <th>#</th>
                             <th>{{ ui('Member code') }}</th>
                             <th>{{ ui('Name') }}</th>
@@ -104,6 +128,10 @@
                     <tbody>
                         @forelse($members as $member)
                             <tr>
+                                @can('persons.edit')
+                                    <td><input type="checkbox" class="member-select" name="member_ids[]" value="{{ $member->id }}"
+                                            form="member-bulk-status" aria-label="{{ $member->displayName() }}"></td>
+                                @endcan
                                 <td>{{ system_number($members->firstItem() + $loop->index) }}</td>
                                 <td>{{ $member->member_code }}</td>
                                 <td><b>{{ $member->displayName() }}</b><small>{{ app()->getLocale() === 'bn' ? $member->name_en : $member->name_bn }}</small>
@@ -113,7 +141,23 @@
                                 <td>{{ $member->designation?->displayName() }}</td>
                                 <td>{{ $member->organizationNames() }}</td>
                                 <td>{{ $member->district?->displayName() }}</td>
-                                <td>@include('admin.membership-design.badge', ['state' => $member->status])</td>
+                                <td>
+                                    @can('persons.edit')
+                                        <form method="POST" action="{{ route('admin.members.status.bulk') }}">
+                                            @csrf
+                                            @method('PUT')
+                                            <input type="hidden" name="member_ids[]" value="{{ $member->id }}">
+                                            <select name="status" class="form-select form-select-sm js-member-status" style="min-width: 8rem"
+                                                aria-label="{{ ui('Status') }}">
+                                                @foreach (\App\Models\Member::STATUSES as $status)
+                                                    <option value="{{ $status }}" @selected($member->status === $status)>{{ ui(ucfirst($status)) }}</option>
+                                                @endforeach
+                                            </select>
+                                        </form>
+                                    @else
+                                        @include('admin.membership-design.badge', ['state' => $member->status])
+                                    @endcan
+                                </td>
                                 <td>
                                     <div class="md-actions">
                                         @can('persons.edit')
@@ -138,7 +182,7 @@
                                     </div>
                                 </td>
                         </tr>@empty<tr>
-                                <td colspan="10" class="md-empty">{{ ui('No records found') }}</td>
+                                <td colspan="11" class="md-empty">{{ ui('No records found') }}</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -150,4 +194,7 @@
         @include('admin.members.modal', ['member' => $modalMember])
     @endif
     @include('admin.members.assets')
+    @push('scripts')
+        <script src="{{ asset('assets/admin/member-status.js') }}"></script>
+    @endpush
 @endsection

@@ -528,6 +528,22 @@ class MemberController extends Controller
         return to_route('admin.member.show', $record->id)->with('success', 'সদস্যের অবস্থা হালনাগাদ হয়েছে।');
     }
 
+    /** One or many members from the list page: /admin/members */
+    public function bulkStatus(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'member_ids' => ['required', 'array', 'max:500'],
+            'member_ids.*' => ['integer', 'distinct'],
+            'status' => ['required', Rule::in(Member::STATUSES)],
+        ]);
+
+        // The user-access scope of Member drops ids the user may not see
+        $members = Member::query()->whereIn('id', $data['member_ids'])->get();
+        DB::transaction(fn () => $members->each(fn (Member $member) => $member->update(['status' => $data['status']])));
+
+        return back()->with('success', system_number($members->count()).' জন সদস্যের অবস্থা হালনাগাদ হয়েছে।');
+    }
+
     public function addOrganization(Request $request, int $person): RedirectResponse
     {
         $member = Member::query()->findOrFail($person);
