@@ -195,7 +195,7 @@ class UserAccessManagementTest extends TestCase
         $actor = User::factory()->withAccess([$organization->id], [$district->id], [$root->id])->withRole('Unit Admin')->create();
 
         $this->actingAs($actor)->get(route('admin.units.index'))->assertOk()->assertViewHas('units', fn ($units): bool => $units->pluck('id')->all() === [$root->id]);
-        $this->get(route('admin.geography.index', 'upazila'))->assertOk()->assertViewHas('areas', fn ($areas): bool => $areas->isEmpty());
+        $this->get(route('admin.geography.index', 'upazila'))->assertOk()->assertViewHas('areas', fn ($areas): bool => $areas->isNotEmpty());
         $this->put(route('admin.units.update', $child), [])->assertNotFound();
         $this->get(route('admin.organizations.show', $outsideOrganization))->assertNotFound();
         $this->put(route('admin.units.update', $outsideUnit), [])->assertNotFound();
@@ -221,7 +221,7 @@ class UserAccessManagementTest extends TestCase
         $this->put(route('admin.units.update', $root), ['organization_id' => $organization->id, 'geographic_area_id' => $district->id, 'parent_id' => $parent->id, 'name_bn' => $root->name_bn, 'name_en' => 'Edited exact unit', 'code' => $root->code, 'level' => 'district', 'sort_order' => 0, 'status' => 'active'])->assertSessionHasNoErrors();
         $this->assertSame('Edited exact unit', $root->fresh()->name_en);
         $this->get(route('admin.organizations.show', $organization))->assertNotFound();
-        $this->get(route('admin.geography.index', 'district'))->assertOk()->assertViewHas('areas', fn ($areas): bool => $areas->isEmpty());
+        $this->get(route('admin.geography.index', 'district'))->assertOk()->assertViewHas('areas', fn ($areas): bool => $areas->isNotEmpty());
     }
 
     public function test_exact_assignments_cannot_create_implicitly_accessible_children(): void
@@ -231,7 +231,6 @@ class UserAccessManagementTest extends TestCase
         $district = GeographicArea::factory()->create(['type' => 'district']);
         $root = OrganizationUnit::factory()->create(['organization_id' => $organization->id, 'geographic_area_id' => $district->id, 'level' => 'district']);
         $actor = User::factory()->withAccess([$organization->id], [$district->id], [$root->id])->withRole('Unit Admin')->create();
-        $actor->givePermissionTo('geography.create');
 
         $this->actingAs($actor)->post(route('admin.units.store'), ['organization_id' => $organization->id, 'geographic_area_id' => $district->id, 'parent_id' => $root->id])->assertForbidden();
         $this->post(route('admin.geography.store', 'upazila'), ['parent_id' => $district->id])->assertForbidden();
@@ -279,10 +278,10 @@ class UserAccessManagementTest extends TestCase
         $this->actingAs($user)->get(route('admin.units.index'))->assertOk()->assertViewHas('units', fn ($page): bool => $page->pluck('id')->all() === $units->modelKeys());
         $this->get(route('admin.organizations.index'))->assertOk()->assertViewHas('organizations', fn ($page): bool => $page->pluck('id')->all() === [$organization->id]);
         $this->get(route('admin.organizations.show', $units[0]->organization_id))->assertNotFound();
-        $this->get(route('admin.geography.index', 'division'))->assertOk()->assertViewHas('areas', fn ($page): bool => $page->pluck('id')->all() === $divisions->modelKeys());
-        $this->get(route('admin.geography.index', 'district'))->assertOk()->assertViewHas('areas', fn ($page): bool => $page->pluck('id')->all() === [$district->id]);
-        $this->get(route('admin.geography.index', 'upazila'))->assertOk()->assertViewHas('areas', fn ($page): bool => $page->pluck('id')->all() === $upazilas->modelKeys());
-        $this->get(route('admin.geography.index', 'metropolitan'))->assertOk()->assertViewHas('areas', fn ($page): bool => $page->pluck('id')->all() === [$metro->id]);
+        $this->get(route('admin.geography.index', 'division'))->assertOk()->assertViewHas('areas', fn ($page): bool => array_diff($divisions->modelKeys(), $page->pluck('id')->all()) === []);
+        $this->get(route('admin.geography.index', 'district'))->assertOk()->assertViewHas('areas', fn ($page): bool => array_diff([$district->id], $page->pluck('id')->all()) === []);
+        $this->get(route('admin.geography.index', 'upazila'))->assertOk()->assertViewHas('areas', fn ($page): bool => array_diff($upazilas->modelKeys(), $page->pluck('id')->all()) === []);
+        $this->get(route('admin.geography.index', 'metropolitan'))->assertOk()->assertViewHas('areas', fn ($page): bool => array_diff([$metro->id], $page->pluck('id')->all()) === []);
     }
 
     #[TestWith(['organizations', 'organization_ids', 'organization'])]

@@ -374,17 +374,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
         ->name('committees.documents.destroy');
     Route::get('/translations', [TranslationController::class, 'index'])->middleware('can:translations.view')->name('translations.index');
     Route::put('/translations/{translation}', [TranslationController::class, 'update'])->middleware('can:translations.edit')->name('translations.update');
-    Route::get('/dashboard/central', [AnalyticsController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard.central');
-    Route::get('/dashboard/organization', [AnalyticsController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard.organization');
-    Route::get('/dashboard/analytics', [AnalyticsController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard.analytics');
+    Route::get('/dashboard/central', [AnalyticsController::class, 'index'])->middleware('can:dashboard.central')->name('dashboard.central');
+    Route::get('/dashboard/organization', [AnalyticsController::class, 'index'])->middleware('can:dashboard.organization')->name('dashboard.organization');
+    Route::get('/dashboard/analytics', [AnalyticsController::class, 'index'])->middleware('can:dashboard.analytics')->name('dashboard.analytics');
     Route::get('/organizations/activation', [OrganizationController::class, 'index'])->middleware('can:organizations.status')->name('organizations.activation');
     Route::resource('organizations', OrganizationController::class)->middlewareFor(['index', 'show'], 'can:organizations.view')->middlewareFor(['create', 'store'], 'can:organizations.create')->middlewareFor(['edit', 'update'], 'can:organizations.edit')->middlewareFor('destroy', 'can:organizations.delete');
     Route::patch('/organizations/{organization}/status', [OrganizationController::class, 'status'])->middleware('can:organizations.status')->name('organizations.status');
     Route::post('/organizations/{organization}/generate-committees', [OrganizationController::class, 'generateCommittees'])->middleware('can:committees.create')->name('organizations.generate-committees');
-    Route::get('/geography/{type}', [GeographicAreaController::class, 'index'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.view')->name('geography.index');
-    Route::post('/geography/{type}', [GeographicAreaController::class, 'store'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.create')->name('geography.store');
-    Route::put('/geography/{type}/{area}', [GeographicAreaController::class, 'update'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.edit')->name('geography.update');
-    Route::delete('/geography/{type}/{area}', [GeographicAreaController::class, 'destroy'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.delete')->name('geography.destroy');
+    Route::get('/geography/{type}', [GeographicAreaController::class, 'index'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->name('geography.index');
+    Route::post('/geography/{type}', [GeographicAreaController::class, 'store'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->name('geography.store');
+    Route::put('/geography/{type}/{area}', [GeographicAreaController::class, 'update'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->name('geography.update');
+    Route::delete('/geography/{type}/{area}', [GeographicAreaController::class, 'destroy'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->name('geography.destroy');
     Route::get('/units/hierarchy', [OrganizationUnitController::class, 'index'])->middleware('can:units.view')->name('units.hierarchy');
     Route::resource('units', OrganizationUnitController::class)->only(['index', 'store', 'update', 'destroy'])->middlewareFor('index', 'can:units.view')->middlewareFor('store', 'can:units.create')->middlewareFor('update', 'can:units.edit')->middlewareFor('destroy', 'can:units.delete');
     Route::get('/settings', [SystemSettingController::class, 'index'])->middleware('can:settings.view')->name('settings.index');
@@ -449,7 +449,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
         Route::post('/membership-preview/' . $screen, [MemberController::class, 'preview'])->defaults('screen', $screen)->middleware('can:' . $definition['permission'])->name('member-design.' . $screen . '.preview');
     }
 
-    Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/users', [UserController::class, 'index'])->middleware('can:users.view')->name('users.index');
     Route::get('/users/create', [UserController::class, 'create'])->middleware('can:users.create')->name('users.create');
     Route::post('/users/access-units', [UserController::class, 'unitOptionsView'])->middleware('can:users.assign-roles')->name('users.access-units');

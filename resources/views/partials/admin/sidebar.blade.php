@@ -1,37 +1,43 @@
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-heading"><i class="fa-solid fa-shield-halved"></i> {{ ui('Central Admin') }}</div>
     <nav id="sideNav">
-        @can('dashboard.view')
+        {{-- Shown to everyone: the page itself is blank without dashboard.view --}}
             <a class="side-link {{ request()->routeIs('admin.dashboard') ? 'selected' : '' }}"
                 href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif><i
                     class="fa-solid fa-house"></i> {{ ui('Dashboard') }}</a>
+        @canany(['dashboard.central', 'dashboard.organization', 'dashboard.analytics'])
             <button class="side-link has-sub {{ request()->routeIs('admin.dashboard*') ? 'expanded selected' : '' }}"
                 data-target="subDashboard" aria-controls="subDashboard"
                 aria-expanded="{{ request()->routeIs('admin.dashboard*') ? 'true' : 'false' }}"><i
                     class="fa-solid fa-chart-line"></i> {{ ui('Dashboard and analytics') }} <i
                     class="fa-solid fa-chevron-down arrow"></i></button>
             <div class="submenu {{ request()->routeIs('admin.dashboard*') ? '' : 'hidden' }}" id="subDashboard">
-                <a class="{{ request()->routeIs('admin.dashboard.central') ? 'active' : '' }}"
+                @can('dashboard.central')
+                    <a class="{{ request()->routeIs('admin.dashboard.central') ? 'active' : '' }}"
                     href="{{ route('admin.dashboard.central') }}"
-                    @if (request()->routeIs('admin.dashboard.central')) aria-current="page" @endif>{{ ui('Central dashboard') }}</a><a
+                    @if (request()->routeIs('admin.dashboard.central')) aria-current="page" @endif>{{ ui('Central dashboard') }}</a>
+                @endcan
+                @can('dashboard.organization')
+                    <a
                     class="{{ request()->routeIs('admin.dashboard.organization') ? 'active' : '' }}"
                     href="{{ route('admin.dashboard.organization') }}"
-                    @if (request()->routeIs('admin.dashboard.organization')) aria-current="page" @endif>{{ ui('Organization dashboard') }}</a><a
+                    @if (request()->routeIs('admin.dashboard.organization')) aria-current="page" @endif>{{ ui('Organization dashboard') }}</a>
+                @endcan
+                @can('dashboard.analytics')
+                    <a
                     class="{{ request()->routeIs('admin.dashboard.analytics') ? 'active' : '' }}"
                     href="{{ route('admin.dashboard.analytics') }}"
                     @if (request()->routeIs('admin.dashboard.analytics')) aria-current="page" @endif>{{ ui('Membership and financial analytics') }}</a>
+                @endcan
+                
             </div>
-        @endcan
+        @endcanany
         @canany(['pratyusher-alo.view', 'pratyusher-alo.create'])
             <a class="side-link {{ request()->routeIs('admin.pratyusher-alo.*') ? 'selected' : '' }}"
                 href="{{ auth('web')->user()->can('pratyusher-alo.view') ? route('admin.pratyusher-alo.index') : route('admin.pratyusher-alo.create') }}"><i
                     class="fa-solid fa-file-pdf"></i> {{ ui('প্রত্যুষের আলো') }}</a>
         @endcanany
-        @canany(['organizations.view', 'organizations.create', 'organizations.edit', 'organizations.delete',
-            'organizations.status', 'organization-types.view', 'organization-types.create', 'organization-types.edit',
-            'organization-types.delete', 'organization-banners.view', 'organization-banners.create',
-            'organization-banners.edit', 'organization-banners.delete', 'organization-objectives.view',
-            'organization-objectives.create', 'organization-objectives.edit', 'organization-objectives.delete'])
+        @canany(['organization-types.view', 'organizations.view', 'organizations.create', 'organizations.status', 'organization-banners.view', 'organization-objectives.view'])
             <button
                 class="side-link has-sub {{ request()->routeIs(['admin.organizations.*', 'admin.organization-stats.*', 'admin.organization-banners.*', 'admin.organization-objectives.*', 'admin.organization-types.*']) ? 'expanded selected' : '' }}"
                 data-target="org" aria-controls="org"
@@ -71,7 +77,7 @@
                 @endcan
             </div>
         @endcanany
-        @canany(['geography.view'])
+        @canany(['geography-division.view', 'geography-district.view', 'geography-upazila.view', 'geography-metropolitan.view'])
             <button
                 class="side-link has-sub {{ request()->routeIs(['admin.geography.*']) ? 'expanded selected' : '' }}"
                 data-target="geo" aria-controls="geo"
@@ -80,13 +86,13 @@
                     class="fa-solid fa-chevron-down arrow"></i></button>
             <div class="submenu {{ request()->routeIs(['admin.geography.*']) ? '' : 'hidden' }}"
                 id="geo">
-                @can('geography.view')
-                    @foreach (['division' => 'Division management', 'district' => 'District management', 'upazila' => 'Upazila management', 'metropolitan' => 'Metropolitan management'] as $areaType => $label)
-                        <a class="{{ request()->routeIs('admin.geography.*') && request()->route('type') === $areaType ? 'active' : '' }}"
+                @foreach (['division' => 'Division management', 'district' => 'District management', 'upazila' => 'Upazila management', 'metropolitan' => 'Metropolitan management'] as $areaType => $label)
+                        @can("geography-{$areaType}.view")
+                            <a class="{{ request()->routeIs('admin.geography.*') && request()->route('type') === $areaType ? 'active' : '' }}"
                             href="{{ route('admin.geography.index', $areaType) }}"
                             @if (request()->routeIs('admin.geography.*') && request()->route('type') === $areaType) aria-current="page" @endif>{{ ui($label) }}</a>
+                        @endcan
                     @endforeach
-                @endcan
                 {{-- Temporarily hidden: Organization unit management & Unit hierarchy and parent mapping
                 @can('units.view')
                     <a class="{{ request()->routeIs('admin.units.index') ? 'active' : '' }}"
@@ -99,6 +105,7 @@
                 --}}
             </div>
         @endcanany
+        @canany(['users.view', 'users.create', 'users.assign-roles', 'roles.view', 'permissions.view'])
         <button
             class="side-link has-sub {{ request()->routeIs(['admin.users.*', 'admin.roles.*', 'admin.permissions.*', 'admin.user-roles.*']) ? 'expanded selected' : '' }}"
             data-target="users" aria-controls="users"
@@ -133,6 +140,7 @@
                     @if (request()->routeIs('admin.permissions.*')) aria-current="page" @endif>{{ ui('Permission Management') }}</a>
             @endcan
         </div>
+        @endcanany
 
         @if (system_feature_enabled('membership'))
             @php
@@ -286,12 +294,7 @@
         @endif
 
         @if (system_feature_enabled('public_website'))
-            @canany(['website.view', 'website.create', 'contact-messages.view', 'news.view', 'notices.view',
-                'notice-categories.view', 'central-instructions.view', 'central-instruction-categories.view',
-                'publications.view', 'publication-categories.view', 'publication-subscribers.view', 'events.view',
-                'membership-guidelines.view', 'membership-types.view', 'membership-steps.view',
-                'membership-eligibilities.view', 'membership-documents.view', 'membership-fees.view',
-                'membership-responsibilities.view', 'membership-instructions.view'])
+            @canany(['website.view', 'website.create', 'oath-contents.view', 'news.view', 'notices.view', 'notice-banners.view', 'notice-categories.view', 'publications-link.view', 'events.view', 'membership-guideline-banners.view', 'membership-types.view', 'membership-steps.view', 'membership-eligibilities.view', 'membership-documents.view', 'membership-fees.view', 'membership-responsibilities.view', 'membership-instructions.view', 'verify-member-banners.view', 'verification-ways.view', 'verification-importances.view', 'verify-steps.view', 'contact-banners.view', 'contacts.view', 'contact-messages.view'])
                 <button
                     class="side-link has-sub {{ request()->routeIs('admin.website-items.*', 'admin.contact-messages.*', 'admin.contacts.*', 'admin.contact-banners.*', 'admin.verify-member-banners.*', 'admin.verify-steps.*', 'admin.verification-importances.*', 'admin.news.*', 'admin.verification-ways.*', 'admin.notices.*', 'admin.notice-banners.*', 'admin.notice-categories.*', 'admin.publications-link.*', 'admin.publication-banners.*', 'admin.publications.*', 'admin.publication-categories.*', 'admin.publication-subscribers.*', 'admin.events.*', 'admin.membership-guideline-banners.*', 'admin.membership-guidelines.*', 'admin.membership-types.*', 'admin.guideline-steps.*', 'admin.guideline-eligibilities.*', 'admin.guideline-documents.*', 'admin.guideline-fees.*', 'admin.guideline-responsibilities.*', 'admin.guideline-instructions.*') ? 'expanded selected' : '' }}"
                     data-target="website" aria-controls="website"
