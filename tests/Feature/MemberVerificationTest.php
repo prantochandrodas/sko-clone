@@ -14,6 +14,14 @@ class MemberVerificationTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // memberships.verify is retired in PermissionSeeder (menu hidden). Remove this method when it is brought back.
+        $this->markTestSkipped('The memberships.verify permission is retired; see PermissionSeeder.');
+    }
+
     private function admin(): User
     {
         $this->seed([PermissionSeeder::class, MembershipTypeSeeder::class]);
