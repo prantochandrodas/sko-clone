@@ -265,7 +265,16 @@ class PermissionSeeder extends Seeder
                 'membership-guidelines' => ['সদস্য হওয়ার নিয়মাবলি', ['view' => 'নিয়মাবলি তালিকা দেখা', 'create' => 'নতুন নিয়মাবলি তৈরি', 'edit' => 'নিয়মাবলি সম্পাদনা', 'delete' => 'নিয়মাবলি মুছে ফেলা']],
                 'website' => ['ওয়েবসাইট ব্যবস্থাপনা', ['view' => 'ওয়েবসাইটের সকল তথ্যের তালিকা দেখা', 'create' => 'ওয়েবসাইটের নতুন তথ্য তৈরি', 'edit' => 'ওয়েবসাইটের তথ্য সম্পাদনা এবং সক্রিয় করা', 'delete' => 'ওয়েবসাইটের তথ্য মুছে ফেলা']],
                 'persons' => ['কেন্দ্রীয় ব্যক্তি ব্যবস্থাপনা', ['view' => 'কেন্দ্রীয় ব্যক্তির তালিকা ও প্রোফাইল দেখা', 'create' => 'ব্যক্তি যোগ ও আমদানি ফর্ম দেখা', 'edit' => 'ব্যক্তির প্রোফাইল সম্পাদনা ফর্ম দেখা']],
-                'memberships' => ['সদস্য ব্যবস্থাপনা', ['view' => 'সদস্য তালিকা ও বিস্তারিত দেখা', 'verify' => 'সদস্য যাচাই পৃষ্ঠা দেখা', 'status' => 'সদস্যপদের অবস্থা ও মেয়াদ দেখা']],
+                'memberships' => [
+                    'সদস্য ব্যবস্থাপনা',
+                    [
+                        'view' => 'সদস্য তালিকা ও বিস্তারিত দেখা',
+                        // মেনু বন্ধ আছে বলে এই দুটি অনুমতি বাদ দেওয়া হয়েছে। মেনু আবার চালু করলে comment তুলে দিন
+                        // এবং নিচের $retiredPermissions তালিকা থেকে নামটি মুছে দিন।
+                        // 'verify' => 'সদস্য যাচাই পৃষ্ঠা দেখা',          // Member Search & Verification (/admin/member-verification)
+                        // 'status' => 'সদস্যপদের অবস্থা ও মেয়াদ দেখা',   // Membership Status & Expiry (/admin/membership-status)
+                    ],
+                ],
                 'member-documents' => ['সদস্য নথিপত্র', ['view' => 'সদস্যের নথিপত্র (ছবি ও এনআইডি) দেখা ও ডাউনলোড']],
                 'membership-applications' => ['সদস্যপদ আবেদন', ['view' => 'সদস্যপদের আবেদন তালিকা দেখা', 'review' => 'সদস্যপদের আবেদন পর্যালোচনা ও সিদ্ধান্তের পৃষ্ঠা দেখা', 'decide' => 'প্রতিটি সংগঠনের সদস্যপদ আবেদন অনুমোদন, সংশোধন বা প্রত্যাখ্যান করা']],
                 'member-requests' => ['সদস্য সেবা অনুরোধ', ['view' => 'সদস্যের সেবা অনুরোধ ও অভিযোগ দেখা', 'update' => 'সদস্যের সেবা অনুরোধ পর্যালোচনা ও অবস্থা হালনাগাদ করা']],
@@ -386,6 +395,15 @@ class PermissionSeeder extends Seeder
             }
             $legacy->delete();
         }
+
+        // Permissions of menus that are hidden. Seeding deletes them (roles and users lose them too), so these
+        // pages answer 403 until the menu is brought back.
+        // To bring one back: uncomment it in the list above, remove its name here, then run this seeder again.
+        $retiredPermissions = [
+            'memberships.verify', // Member Search & Verification
+            'memberships.status', // Membership Status & Expiry Management
+        ];
+        Permission::query()->where('guard_name', 'web')->whereIn('name', $retiredPermissions)->delete();
 
         // Only when a permission is new: whoever had access before keeps it
         $inherited = [
