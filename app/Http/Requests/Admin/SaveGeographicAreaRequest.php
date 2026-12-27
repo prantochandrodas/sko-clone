@@ -21,7 +21,7 @@ class SaveGeographicAreaRequest extends FormRequest
             }
         }
 
-        return $this->user()?->can($this->isMethod('post') ? 'geography.create' : 'geography.edit') ?? false;
+        return $this->user()?->can('geography-'.$this->route('type').($this->isMethod('post') ? '.create' : '.edit')) ?? false;
     }
 
     public function rules(): array

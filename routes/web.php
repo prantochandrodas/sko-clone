@@ -381,10 +381,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::resource('organizations', OrganizationController::class)->middlewareFor(['index', 'show'], 'can:organizations.view')->middlewareFor(['create', 'store'], 'can:organizations.create')->middlewareFor(['edit', 'update'], 'can:organizations.edit')->middlewareFor('destroy', 'can:organizations.delete');
     Route::patch('/organizations/{organization}/status', [OrganizationController::class, 'status'])->middleware('can:organizations.status')->name('organizations.status');
     Route::post('/organizations/{organization}/generate-committees', [OrganizationController::class, 'generateCommittees'])->middleware('can:committees.create')->name('organizations.generate-committees');
-    Route::get('/geography/{type}', [GeographicAreaController::class, 'index'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.view')->name('geography.index');
-    Route::post('/geography/{type}', [GeographicAreaController::class, 'store'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.create')->name('geography.store');
-    Route::put('/geography/{type}/{area}', [GeographicAreaController::class, 'update'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.edit')->name('geography.update');
-    Route::delete('/geography/{type}/{area}', [GeographicAreaController::class, 'destroy'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.delete')->name('geography.destroy');
+    Route::get('/geography/{type}', [GeographicAreaController::class, 'index'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->name('geography.index');
+    Route::post('/geography/{type}', [GeographicAreaController::class, 'store'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->name('geography.store');
+    Route::put('/geography/{type}/{area}', [GeographicAreaController::class, 'update'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->name('geography.update');
+    Route::delete('/geography/{type}/{area}', [GeographicAreaController::class, 'destroy'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->name('geography.destroy');
     Route::get('/units/hierarchy', [OrganizationUnitController::class, 'index'])->middleware('can:units.view')->name('units.hierarchy');
     Route::resource('units', OrganizationUnitController::class)->only(['index', 'store', 'update', 'destroy'])->middlewareFor('index', 'can:units.view')->middlewareFor('store', 'can:units.create')->middlewareFor('update', 'can:units.edit')->middlewareFor('destroy', 'can:units.delete');
     Route::get('/settings', [SystemSettingController::class, 'index'])->middleware('can:settings.view')->name('settings.index');

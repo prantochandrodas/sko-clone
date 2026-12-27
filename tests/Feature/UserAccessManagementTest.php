@@ -231,7 +231,7 @@ class UserAccessManagementTest extends TestCase
         $district = GeographicArea::factory()->create(['type' => 'district']);
         $root = OrganizationUnit::factory()->create(['organization_id' => $organization->id, 'geographic_area_id' => $district->id, 'level' => 'district']);
         $actor = User::factory()->withAccess([$organization->id], [$district->id], [$root->id])->withRole('Unit Admin')->create();
-        $actor->givePermissionTo('geography.create');
+        $actor->givePermissionTo('geography-upazila.create');
 
         $this->actingAs($actor)->post(route('admin.units.store'), ['organization_id' => $organization->id, 'geographic_area_id' => $district->id, 'parent_id' => $root->id])->assertForbidden();
         $this->post(route('admin.geography.store', 'upazila'), ['parent_id' => $district->id])->assertForbidden();

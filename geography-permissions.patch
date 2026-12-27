@@ -1,0 +1,168 @@
+diff --git a/app/Http/Controllers/Admin/GeographicAreaController.php b/app/Http/Controllers/Admin/GeographicAreaController.php
+index 417a992..5f68f5f 100644
+--- a/app/Http/Controllers/Admin/GeographicAreaController.php
++++ b/app/Http/Controllers/Admin/GeographicAreaController.php
+@@ -14,6 +14,7 @@ class GeographicAreaController extends Controller
+ {
+     public function index(Request $request, string $type): View
+     {
++        abort_unless(auth('web')->user()->can("geography-{$type}.view"), 403);
+         $filters = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'parent_id' => ['nullable', 'integer'], 'status' => ['nullable', 'in:active,pending,suspended,inactive']]);
+         $areas = GeographicArea::query()->where('type', $type)->with('parent')->withCount(['children', 'units'])
+             ->when($filters['search'] ?? null, fn ($query, $search) => $query->where(fn ($query) => $query->where('name_bn', 'like', "%{$search}%")->orWhere('name_en', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%")))
+@@ -49,6 +50,7 @@ public function update(SaveGeographicAreaRequest $request, string $type, Geograp
+ 
+     public function destroy(string $type, GeographicArea $area): RedirectResponse
+     {
++        abort_unless(auth('web')->user()->can("geography-{$type}.delete"), 403);
+         abort_unless($area->type === $type, 404);
+         if (Member::withoutGlobalScope('user-access')->where($type.'_id', $area->id)->exists()) {
+             return back()->withErrors(['member' => ui('This record is used by registered members and cannot be deleted')]);
+diff --git a/app/Http/Requests/Admin/SaveGeographicAreaRequest.php b/app/Http/Requests/Admin/SaveGeographicAreaRequest.php
+index 74ef015..a443035 100644
+--- a/app/Http/Requests/Admin/SaveGeographicAreaRequest.php
++++ b/app/Http/Requests/Admin/SaveGeographicAreaRequest.php
+@@ -21,7 +21,7 @@ public function authorize(): bool
+             }
+         }
+ 
+-        return $this->user()?->can($this->isMethod('post') ? 'geography.create' : 'geography.edit') ?? false;
++        return $this->user()?->can('geography-'.$this->route('type').($this->isMethod('post') ? '.create' : '.edit')) ?? false;
+     }
+ 
+     public function rules(): array
+diff --git a/database/seeders/PermissionSeeder.php b/database/seeders/PermissionSeeder.php
+index d6c8a4e..ccb2b2a 100644
+--- a/database/seeders/PermissionSeeder.php
++++ b/database/seeders/PermissionSeeder.php
+@@ -325,7 +325,10 @@ public function run(): void
+                 'translations' => ['ভাষা ব্যবস্থাপনা', ['view' => 'ভাষার শব্দতালিকা দেখা', 'edit' => 'বাংলা ও ইংরেজি অনুবাদ সম্পাদনা']],
+                 'organizations' => ['সংগঠন ব্যবস্থাপনা', ['view' => 'সংগঠন দেখা', 'create' => 'সংগঠন তৈরি', 'edit' => 'সংগঠন সম্পাদনা', 'delete' => 'সংগঠন মুছে ফেলা', 'status' => 'সংগঠন সক্রিয়করণ ও অবস্থা পরিবর্তন']],
+                 'organization-types' => ['সংগঠনের ধরন ব্যবস্থাপনা', ['view' => 'সংগঠনের ধরন তালিকা দেখা', 'create' => 'সংগঠনের ধরন তৈরি', 'edit' => 'সংগঠনের ধরন সম্পাদনা', 'delete' => 'সংগঠনের ধরন মুছে ফেলা']],
+-                'geography' => ['ভৌগোলিক ব্যবস্থাপনা', ['view' => 'এলাকা দেখা', 'create' => 'এলাকা তৈরি', 'edit' => 'এলাকা সম্পাদনা', 'delete' => 'এলাকা মুছে ফেলা']],
++                'geography-division' => ['বিভাগ ব্যবস্থাপনা', ['view' => 'বিভাগ দেখা', 'create' => 'বিভাগ তৈরি', 'edit' => 'বিভাগ সম্পাদনা', 'delete' => 'বিভাগ মুছে ফেলা']],
++                'geography-district' => ['জেলা ব্যবস্থাপনা', ['view' => 'জেলা দেখা', 'create' => 'জেলা তৈরি', 'edit' => 'জেলা সম্পাদনা', 'delete' => 'জেলা মুছে ফেলা']],
++                'geography-upazila' => ['উপজেলা ব্যবস্থাপনা', ['view' => 'উপজেলা দেখা', 'create' => 'উপজেলা তৈরি', 'edit' => 'উপজেলা সম্পাদনা', 'delete' => 'উপজেলা মুছে ফেলা']],
++                'geography-metropolitan' => ['মহানগর ব্যবস্থাপনা', ['view' => 'মহানগর দেখা', 'create' => 'মহানগর তৈরি', 'edit' => 'মহানগর সম্পাদনা', 'delete' => 'মহানগর মুছে ফেলা']],
+                 'units' => ['সাংগঠনিক ইউনিট', ['view' => 'ইউনিট দেখা', 'create' => 'ইউনিট তৈরি', 'edit' => 'ইউনিট সম্পাদনা', 'delete' => 'ইউনিট মুছে ফেলা']],
+             ] as $module => [$group, $actions]
+         ) {
+@@ -349,6 +352,8 @@ public function run(): void
+ 
+         $legacyPermissions = [
+             ...collect(['view', 'create', 'edit', 'delete'])->mapWithKeys(fn (string $action): array => ['profession-designations.'.$action => ['professions.'.$action, 'designations.'.$action]])->all(),
++            // One shared geography permission became one per menu
++            ...collect(['view', 'create', 'edit', 'delete'])->mapWithKeys(fn (string $action): array => ['geography.'.$action => array_map(fn (string $type): string => 'geography-'.$type.'.'.$action, ['division', 'district', 'upazila', 'metropolitan'])])->all(),
+             'roles.manage' => ['roles.view', 'roles.create', 'roles.edit', 'roles.delete'],
+             'permissions.manage' => ['permissions.view', 'permissions.edit', 'permissions.delete'],
+         ];
+diff --git a/database/seeders/RolePermissionSeeder.php b/database/seeders/RolePermissionSeeder.php
+index 435d451..15a796c 100644
+--- a/database/seeders/RolePermissionSeeder.php
++++ b/database/seeders/RolePermissionSeeder.php
+@@ -23,8 +23,8 @@ public function run(): void
+         app(PermissionRegistrar::class)->forgetCachedPermissions();
+ 
+         $roles = [
+-            'Org Admin' => ['dashboard.view', 'users.view', 'users.create', 'organizations.view', 'organizations.edit', 'geography.view', 'units.view', 'units.create', 'units.edit', 'units.delete'],
+-            'Unit Admin' => ['dashboard.view', 'users.view', 'organizations.view', 'geography.view', 'units.view', 'units.create', 'units.edit'],
++            'Org Admin' => ['dashboard.view', 'users.view', 'users.create', 'organizations.view', 'organizations.edit', 'geography-division.view', 'geography-district.view', 'geography-upazila.view', 'geography-metropolitan.view', 'units.view', 'units.create', 'units.edit', 'units.delete'],
++            'Unit Admin' => ['dashboard.view', 'users.view', 'organizations.view', 'geography-division.view', 'geography-district.view', 'geography-upazila.view', 'geography-metropolitan.view', 'units.view', 'units.create', 'units.edit'],
+             'Committee Secretary' => ['dashboard.view'],
+             'Data Operator' => ['dashboard.view', 'users.view'],
+             'Member Services' => ['dashboard.view', 'users.view'],
+diff --git a/resources/views/admin/geography/index.blade.php b/resources/views/admin/geography/index.blade.php
+index c9efcd6..c263c99 100644
+--- a/resources/views/admin/geography/index.blade.php
++++ b/resources/views/admin/geography/index.blade.php
+@@ -2,10 +2,10 @@
+ @section('title',ui(ucfirst($type).' management'))
+ @section('content')
+ <div class="design-page" data-no-translate>@include('admin.design.hero',['title'=>ucfirst($type).' management','section'=>'Geography and units','icon'=>'fa-location-dot','subtitle'=>'Manage geographic names, codes, status and linked units'])@include('admin.design.stats')
+-<form method="GET" class="design-toolbar"><input type="hidden" name="per_page" value="{{ pagination_per_page() }}">@if($parents->isNotEmpty())<label>{{ ui('Parent area') }}<select name="parent_id"><option value="">{{ ui('All') }}</option>@foreach($parents as $parent)<option value="{{ $parent->id }}" @selected(request('parent_id')==$parent->id)>{{ $parent->displayName() }}</option>@endforeach</select></label>@endif<input name="search" value="{{ request('search') }}" placeholder="{{ ui('Search name or code') }}"><select name="status"><option value="">{{ ui('All statuses') }}</option>@foreach(['active','pending','suspended','inactive'] as $status)<option value="{{ $status }}" @selected(request('status')===$status)>{{ ui(ucfirst($status)) }}</option>@endforeach</select><button class="design-button">{{ ui('Search') }}</button><a class="design-button light" href="{{ route('admin.geography.index',$type) }}">{{ ui('Reset') }}</a>@can('geography.create')<a class="design-button green" href="{{ route('admin.geography.index',$type) }}#area-form">+ {{ ui('Add new') }}</a>@endcan</form>
+-<div class="design-split"><section class="panel"><div class="design-table-wrap"><table class="design-table"><thead><tr><th>#</th><th>{{ ui('Name (Bangla)') }}</th><th>{{ ui('Name (English)') }}</th><th>{{ ui('Code') }}</th><th>{{ ui('Parent area') }}</th><th>{{ ui('Linked areas') }}</th><th>{{ ui('Units') }}</th><th>{{ ui('Status') }}</th><th>{{ ui('Actions') }}</th></tr></thead><tbody>@forelse($areas as $area)<tr><td>{{ $areas->firstItem()+$loop->index }}</td><td><b>{{ $area->name_bn }}</b></td><td>{{ $area->name_en }}</td><td><span class="design-code">{{ $area->code }}</span></td><td>{{ $area->parent?->displayName() ?? '—' }}</td><td>{{ $area->children_count }}</td><td>{{ $area->units_count }}</td><td>@include('admin.design.status',['status'=>$area->status])</td><td><div class="design-actions">@can('geography.edit')<a href="{{ route('admin.geography.index',[$type,'edit'=>$area->id]) }}#area-form" title="{{ ui('Edit') }}"><i class="fa-solid fa-pen-to-square"></i></a>@endcan
+-@can('geography.delete')<form method="POST" action="{{ route('admin.geography.destroy',[$type,$area]) }}" data-confirm="{{ ui('Delete this record?') }}">@csrf @method('DELETE')<button class="danger" title="{{ ui('Delete') }}"><i class="fa-solid fa-trash-can"></i></button></form>@endcan</div></td></tr>@empty<tr><td colspan="9" class="design-empty">{{ ui('No records found') }}</td></tr>@endforelse</tbody></table></div><div class="design-pagination">{{ pagination_links($areas) }}</div></section>
+-<aside class="design-aside">@if(auth()->user()->can($selected->exists?'geography.edit':'geography.create'))<section class="panel" id="area-form"><h2><i class="fa-solid fa-pen"></i> {{ ui($selected->exists?'Edit geographic area':'Add geographic area') }}</h2><form method="POST" class="design-form design-form-grid" action="{{ $selected->exists ? route('admin.geography.update',[$type,$selected]) : route('admin.geography.store',$type) }}">@csrf @if($selected->exists) @method('PUT') @endif
++<form method="GET" class="design-toolbar"><input type="hidden" name="per_page" value="{{ pagination_per_page() }}">@if($parents->isNotEmpty())<label>{{ ui('Parent area') }}<select name="parent_id"><option value="">{{ ui('All') }}</option>@foreach($parents as $parent)<option value="{{ $parent->id }}" @selected(request('parent_id')==$parent->id)>{{ $parent->displayName() }}</option>@endforeach</select></label>@endif<input name="search" value="{{ request('search') }}" placeholder="{{ ui('Search name or code') }}"><select name="status"><option value="">{{ ui('All statuses') }}</option>@foreach(['active','pending','suspended','inactive'] as $status)<option value="{{ $status }}" @selected(request('status')===$status)>{{ ui(ucfirst($status)) }}</option>@endforeach</select><button class="design-button">{{ ui('Search') }}</button><a class="design-button light" href="{{ route('admin.geography.index',$type) }}">{{ ui('Reset') }}</a>@can("geography-{$type}.create")<a class="design-button green" href="{{ route('admin.geography.index',$type) }}#area-form">+ {{ ui('Add new') }}</a>@endcan</form>
++<div class="design-split"><section class="panel"><div class="design-table-wrap"><table class="design-table"><thead><tr><th>#</th><th>{{ ui('Name (Bangla)') }}</th><th>{{ ui('Name (English)') }}</th><th>{{ ui('Code') }}</th><th>{{ ui('Parent area') }}</th><th>{{ ui('Linked areas') }}</th><th>{{ ui('Units') }}</th><th>{{ ui('Status') }}</th><th>{{ ui('Actions') }}</th></tr></thead><tbody>@forelse($areas as $area)<tr><td>{{ $areas->firstItem()+$loop->index }}</td><td><b>{{ $area->name_bn }}</b></td><td>{{ $area->name_en }}</td><td><span class="design-code">{{ $area->code }}</span></td><td>{{ $area->parent?->displayName() ?? '—' }}</td><td>{{ $area->children_count }}</td><td>{{ $area->units_count }}</td><td>@include('admin.design.status',['status'=>$area->status])</td><td><div class="design-actions">@can("geography-{$type}.edit")<a href="{{ route('admin.geography.index',[$type,'edit'=>$area->id]) }}#area-form" title="{{ ui('Edit') }}"><i class="fa-solid fa-pen-to-square"></i></a>@endcan
++@can("geography-{$type}.delete")<form method="POST" action="{{ route('admin.geography.destroy',[$type,$area]) }}" data-confirm="{{ ui('Delete this record?') }}">@csrf @method('DELETE')<button class="danger" title="{{ ui('Delete') }}"><i class="fa-solid fa-trash-can"></i></button></form>@endcan</div></td></tr>@empty<tr><td colspan="9" class="design-empty">{{ ui('No records found') }}</td></tr>@endforelse</tbody></table></div><div class="design-pagination">{{ pagination_links($areas) }}</div></section>
++<aside class="design-aside">@if(auth()->user()->can("geography-{$type}.".($selected->exists?'edit':'create')))<section class="panel" id="area-form"><h2><i class="fa-solid fa-pen"></i> {{ ui($selected->exists?'Edit geographic area':'Add geographic area') }}</h2><form method="POST" class="design-form design-form-grid" action="{{ $selected->exists ? route('admin.geography.update',[$type,$selected]) : route('admin.geography.store',$type) }}">@csrf @if($selected->exists) @method('PUT') @endif
+ @if($type!=='division')<label class="span-2">{{ ui('Parent area') }} <em>*</em><select name="parent_id" required><option value="">{{ ui('Select') }}</option>@foreach($parents as $parent)<option value="{{ $parent->id }}" @selected(old('parent_id',$selected->parent_id)==$parent->id)>{{ $parent->displayName() }}</option>@endforeach</select></label>@endif
+ @foreach(['name_bn'=>'Name (Bangla)','name_en'=>'Name (English)','code'=>'Code'] as $field=>$label)<label>{{ ui($label) }} <em>*</em><input name="{{ $field }}" value="{{ old($field,$selected->$field) }}" required maxlength="{{ $field==='code'?50:255 }}"></label>@endforeach<label>{{ ui('Sorting order') }}<input type="number" name="sort_order" min="0" max="99999" value="{{ old('sort_order',$selected->sort_order) }}" required></label><label class="span-2">{{ ui('Status') }}<select name="status">@foreach(['active','pending','suspended','inactive'] as $status)<option value="{{ $status }}" @selected(old('status',$selected->status)===$status)>{{ ui(ucfirst($status)) }}</option>@endforeach</select></label><a class="design-button light" href="{{ route('admin.geography.index',$type) }}">{{ ui('Cancel') }}</a><button class="design-button">{{ ui('Save') }}</button></form></section>@endif
+ <section class="panel"><h2>{{ ui('Geographic structure') }}</h2><div class="design-structure"><span>{{ ui('Division') }}</span>↓<span>{{ ui('District') }}</span>↓<span>{{ ui('Upazila / Thana') }}</span>↓<span>{{ ui('Organization units') }}</span></div></section></aside></div>
+diff --git a/resources/views/partials/admin/sidebar.blade.php b/resources/views/partials/admin/sidebar.blade.php
+index e2dffb1..f064661 100644
+--- a/resources/views/partials/admin/sidebar.blade.php
++++ b/resources/views/partials/admin/sidebar.blade.php
+@@ -71,7 +71,7 @@ class="fa-solid fa-chevron-down arrow"></i></button>
+                 @endcan
+             </div>
+         @endcanany
+-        @canany(['geography.view'])
++        @canany(['geography-division.view', 'geography-district.view', 'geography-upazila.view', 'geography-metropolitan.view'])
+             <button
+                 class="side-link has-sub {{ request()->routeIs(['admin.geography.*']) ? 'expanded selected' : '' }}"
+                 data-target="geo" aria-controls="geo"
+@@ -80,13 +80,13 @@ class="fa-solid fa-location-dot"></i> {{ ui('Geography and units') }} <i
+                     class="fa-solid fa-chevron-down arrow"></i></button>
+             <div class="submenu {{ request()->routeIs(['admin.geography.*']) ? '' : 'hidden' }}"
+                 id="geo">
+-                @can('geography.view')
+-                    @foreach (['division' => 'Division management', 'district' => 'District management', 'upazila' => 'Upazila management', 'metropolitan' => 'Metropolitan management'] as $areaType => $label)
+-                        <a class="{{ request()->routeIs('admin.geography.*') && request()->route('type') === $areaType ? 'active' : '' }}"
++                @foreach (['division' => 'Division management', 'district' => 'District management', 'upazila' => 'Upazila management', 'metropolitan' => 'Metropolitan management'] as $areaType => $label)
++                        @can("geography-{$areaType}.view")
++                            <a class="{{ request()->routeIs('admin.geography.*') && request()->route('type') === $areaType ? 'active' : '' }}"
+                             href="{{ route('admin.geography.index', $areaType) }}"
+                             @if (request()->routeIs('admin.geography.*') && request()->route('type') === $areaType) aria-current="page" @endif>{{ ui($label) }}</a>
++                        @endcan
+                     @endforeach
+-                @endcan
+                 {{-- Temporarily hidden: Organization unit management & Unit hierarchy and parent mapping
+                 @can('units.view')
+                     <a class="{{ request()->routeIs('admin.units.index') ? 'active' : '' }}"
+diff --git a/routes/web.php b/routes/web.php
+index d988c8b..48a9646 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -381,10 +381,10 @@
+     Route::resource('organizations', OrganizationController::class)->middlewareFor(['index', 'show'], 'can:organizations.view')->middlewareFor(['create', 'store'], 'can:organizations.create')->middlewareFor(['edit', 'update'], 'can:organizations.edit')->middlewareFor('destroy', 'can:organizations.delete');
+     Route::patch('/organizations/{organization}/status', [OrganizationController::class, 'status'])->middleware('can:organizations.status')->name('organizations.status');
+     Route::post('/organizations/{organization}/generate-committees', [OrganizationController::class, 'generateCommittees'])->middleware('can:committees.create')->name('organizations.generate-committees');
+-    Route::get('/geography/{type}', [GeographicAreaController::class, 'index'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.view')->name('geography.index');
+-    Route::post('/geography/{type}', [GeographicAreaController::class, 'store'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.create')->name('geography.store');
+-    Route::put('/geography/{type}/{area}', [GeographicAreaController::class, 'update'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.edit')->name('geography.update');
+-    Route::delete('/geography/{type}/{area}', [GeographicAreaController::class, 'destroy'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->middleware('can:geography.delete')->name('geography.destroy');
++    Route::get('/geography/{type}', [GeographicAreaController::class, 'index'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->name('geography.index');
++    Route::post('/geography/{type}', [GeographicAreaController::class, 'store'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->name('geography.store');
++    Route::put('/geography/{type}/{area}', [GeographicAreaController::class, 'update'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->name('geography.update');
++    Route::delete('/geography/{type}/{area}', [GeographicAreaController::class, 'destroy'])->whereIn('type', ['division', 'district', 'upazila', 'metropolitan'])->name('geography.destroy');
+     Route::get('/units/hierarchy', [OrganizationUnitController::class, 'index'])->middleware('can:units.view')->name('units.hierarchy');
+     Route::resource('units', OrganizationUnitController::class)->only(['index', 'store', 'update', 'destroy'])->middlewareFor('index', 'can:units.view')->middlewareFor('store', 'can:units.create')->middlewareFor('update', 'can:units.edit')->middlewareFor('destroy', 'can:units.delete');
+     Route::get('/settings', [SystemSettingController::class, 'index'])->middleware('can:settings.view')->name('settings.index');
+diff --git a/tests/Feature/CommitteeBulkApprovalTest.php b/tests/Feature/CommitteeBulkApprovalTest.php
+index 62ab390..884364e 100644
+--- a/tests/Feature/CommitteeBulkApprovalTest.php
++++ b/tests/Feature/CommitteeBulkApprovalTest.php
+@@ -54,7 +54,7 @@ private function makeCommittee(Organization $org, CommitteeLevel $level, string
+     public function test_unit_management_sidebar_menus_are_hidden(): void
+     {
+         $this->seedBase();
+-        $user = $this->userWithPermissions(['dashboard.view', 'geography.view', 'units.view']);
++        $user = $this->userWithPermissions(['dashboard.view', 'geography-division.view', 'units.view']);
+ 
+         $this->actingAs($user)
+             ->get(route('admin.dashboard'))
+diff --git a/tests/Feature/UserAccessManagementTest.php b/tests/Feature/UserAccessManagementTest.php
+index 487841f..e4446fd 100644
+--- a/tests/Feature/UserAccessManagementTest.php
++++ b/tests/Feature/UserAccessManagementTest.php
+@@ -231,7 +231,7 @@ public function test_exact_assignments_cannot_create_implicitly_accessible_child
+         $district = GeographicArea::factory()->create(['type' => 'district']);
+         $root = OrganizationUnit::factory()->create(['organization_id' => $organization->id, 'geographic_area_id' => $district->id, 'level' => 'district']);
+         $actor = User::factory()->withAccess([$organization->id], [$district->id], [$root->id])->withRole('Unit Admin')->create();
+-        $actor->givePermissionTo('geography.create');
++        $actor->givePermissionTo('geography-upazila.create');
+ 
+         $this->actingAs($actor)->post(route('admin.units.store'), ['organization_id' => $organization->id, 'geographic_area_id' => $district->id, 'parent_id' => $root->id])->assertForbidden();
+         $this->post(route('admin.geography.store', 'upazila'), ['parent_id' => $district->id])->assertForbidden();

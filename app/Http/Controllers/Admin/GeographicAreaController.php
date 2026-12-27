@@ -14,6 +14,7 @@ class GeographicAreaController extends Controller
 {
     public function index(Request $request, string $type): View
     {
+        abort_unless(auth('web')->user()->can("geography-{$type}.view"), 403);
         $filters = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'parent_id' => ['nullable', 'integer'], 'status' => ['nullable', 'in:active,pending,suspended,inactive']]);
         $areas = GeographicArea::query()->where('type', $type)->with('parent')->withCount(['children', 'units'])
             ->when($filters['search'] ?? null, fn ($query, $search) => $query->where(fn ($query) => $query->where('name_bn', 'like', "%{$search}%")->orWhere('name_en', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%")))
@@ -49,6 +50,7 @@ class GeographicAreaController extends Controller
 
     public function destroy(string $type, GeographicArea $area): RedirectResponse
     {
+        abort_unless(auth('web')->user()->can("geography-{$type}.delete"), 403);
         abort_unless($area->type === $type, 404);
         if (Member::withoutGlobalScope('user-access')->where($type.'_id', $area->id)->exists()) {
             return back()->withErrors(['member' => ui('This record is used by registered members and cannot be deleted')]);

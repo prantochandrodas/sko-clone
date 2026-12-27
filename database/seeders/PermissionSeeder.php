@@ -340,7 +340,10 @@ class PermissionSeeder extends Seeder
                 'translations' => ['ভাষা ব্যবস্থাপনা', ['view' => 'ভাষার শব্দতালিকা দেখা', 'edit' => 'বাংলা ও ইংরেজি অনুবাদ সম্পাদনা']],
                 'organizations' => ['সংগঠন ব্যবস্থাপনা', ['view' => 'সংগঠন দেখা', 'create' => 'সংগঠন তৈরি', 'edit' => 'সংগঠন সম্পাদনা', 'delete' => 'সংগঠন মুছে ফেলা', 'status' => 'সংগঠন সক্রিয়করণ ও অবস্থা পরিবর্তন']],
                 'organization-types' => ['সংগঠনের ধরন ব্যবস্থাপনা', ['view' => 'সংগঠনের ধরন তালিকা দেখা', 'create' => 'সংগঠনের ধরন তৈরি', 'edit' => 'সংগঠনের ধরন সম্পাদনা', 'delete' => 'সংগঠনের ধরন মুছে ফেলা']],
-                'geography' => ['ভৌগোলিক ব্যবস্থাপনা', ['view' => 'এলাকা দেখা', 'create' => 'এলাকা তৈরি', 'edit' => 'এলাকা সম্পাদনা', 'delete' => 'এলাকা মুছে ফেলা']],
+                'geography-division' => ['বিভাগ ব্যবস্থাপনা', ['view' => 'বিভাগ দেখা', 'create' => 'বিভাগ তৈরি', 'edit' => 'বিভাগ সম্পাদনা', 'delete' => 'বিভাগ মুছে ফেলা']],
+                'geography-district' => ['জেলা ব্যবস্থাপনা', ['view' => 'জেলা দেখা', 'create' => 'জেলা তৈরি', 'edit' => 'জেলা সম্পাদনা', 'delete' => 'জেলা মুছে ফেলা']],
+                'geography-upazila' => ['উপজেলা ব্যবস্থাপনা', ['view' => 'উপজেলা দেখা', 'create' => 'উপজেলা তৈরি', 'edit' => 'উপজেলা সম্পাদনা', 'delete' => 'উপজেলা মুছে ফেলা']],
+                'geography-metropolitan' => ['মহানগর ব্যবস্থাপনা', ['view' => 'মহানগর দেখা', 'create' => 'মহানগর তৈরি', 'edit' => 'মহানগর সম্পাদনা', 'delete' => 'মহানগর মুছে ফেলা']],
                 'units' => ['সাংগঠনিক ইউনিট', ['view' => 'ইউনিট দেখা', 'create' => 'ইউনিট তৈরি', 'edit' => 'ইউনিট সম্পাদনা', 'delete' => 'ইউনিট মুছে ফেলা']],
             ] as $module => [$group, $actions]
         ) {
@@ -364,6 +367,8 @@ class PermissionSeeder extends Seeder
 
         $legacyPermissions = [
             ...collect(['view', 'create', 'edit', 'delete'])->mapWithKeys(fn (string $action): array => ['profession-designations.'.$action => ['professions.'.$action, 'designations.'.$action]])->all(),
+            // One shared geography permission became one per menu
+            ...collect(['view', 'create', 'edit', 'delete'])->mapWithKeys(fn (string $action): array => ['geography.'.$action => array_map(fn (string $type): string => 'geography-'.$type.'.'.$action, ['division', 'district', 'upazila', 'metropolitan'])])->all(),
             'roles.manage' => ['roles.view', 'roles.create', 'roles.edit', 'roles.delete'],
             'permissions.manage' => ['permissions.view', 'permissions.edit', 'permissions.delete'],
         ];

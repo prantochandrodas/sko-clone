@@ -54,7 +54,7 @@ class CommitteeBulkApprovalTest extends TestCase
     public function test_unit_management_sidebar_menus_are_hidden(): void
     {
         $this->seedBase();
-        $user = $this->userWithPermissions(['dashboard.view', 'geography.view', 'units.view']);
+        $user = $this->userWithPermissions(['dashboard.view', 'geography-division.view', 'units.view']);
 
         $this->actingAs($user)
             ->get(route('admin.dashboard'))

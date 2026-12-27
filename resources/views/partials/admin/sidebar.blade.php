@@ -77,7 +77,7 @@
                 @endcan
             </div>
         @endcanany
-        @canany(['geography.view'])
+        @canany(['geography-division.view', 'geography-district.view', 'geography-upazila.view', 'geography-metropolitan.view'])
             <button
                 class="side-link has-sub {{ request()->routeIs(['admin.geography.*']) ? 'expanded selected' : '' }}"
                 data-target="geo" aria-controls="geo"
@@ -86,13 +86,13 @@
                     class="fa-solid fa-chevron-down arrow"></i></button>
             <div class="submenu {{ request()->routeIs(['admin.geography.*']) ? '' : 'hidden' }}"
                 id="geo">
-                @can('geography.view')
-                    @foreach (['division' => 'Division management', 'district' => 'District management', 'upazila' => 'Upazila management', 'metropolitan' => 'Metropolitan management'] as $areaType => $label)
-                        <a class="{{ request()->routeIs('admin.geography.*') && request()->route('type') === $areaType ? 'active' : '' }}"
+                @foreach (['division' => 'Division management', 'district' => 'District management', 'upazila' => 'Upazila management', 'metropolitan' => 'Metropolitan management'] as $areaType => $label)
+                        @can("geography-{$areaType}.view")
+                            <a class="{{ request()->routeIs('admin.geography.*') && request()->route('type') === $areaType ? 'active' : '' }}"
                             href="{{ route('admin.geography.index', $areaType) }}"
                             @if (request()->routeIs('admin.geography.*') && request()->route('type') === $areaType) aria-current="page" @endif>{{ ui($label) }}</a>
+                        @endcan
                     @endforeach
-                @endcan
                 {{-- Temporarily hidden: Organization unit management & Unit hierarchy and parent mapping
                 @can('units.view')
                     <a class="{{ request()->routeIs('admin.units.index') ? 'active' : '' }}"

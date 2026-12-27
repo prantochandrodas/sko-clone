@@ -23,8 +23,8 @@ class RolePermissionSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $roles = [
-            'Org Admin' => ['dashboard.view', 'users.view', 'users.create', 'organizations.view', 'organizations.edit', 'geography.view', 'units.view', 'units.create', 'units.edit', 'units.delete'],
-            'Unit Admin' => ['dashboard.view', 'users.view', 'organizations.view', 'geography.view', 'units.view', 'units.create', 'units.edit'],
+            'Org Admin' => ['dashboard.view', 'users.view', 'users.create', 'organizations.view', 'organizations.edit', 'geography-division.view', 'geography-district.view', 'geography-upazila.view', 'geography-metropolitan.view', 'units.view', 'units.create', 'units.edit', 'units.delete'],
+            'Unit Admin' => ['dashboard.view', 'users.view', 'organizations.view', 'geography-division.view', 'geography-district.view', 'geography-upazila.view', 'geography-metropolitan.view', 'units.view', 'units.create', 'units.edit'],
             'Committee Secretary' => ['dashboard.view'],
             'Data Operator' => ['dashboard.view', 'users.view'],
             'Member Services' => ['dashboard.view', 'users.view'],
