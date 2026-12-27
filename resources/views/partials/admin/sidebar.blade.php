@@ -265,18 +265,23 @@
             @endcanany
         @endif
 
+        {{-- STATIC MENU (placeholder link "#", no page yet) - hidden for now. Remove this comment to show it again: fees
         @if (system_feature_enabled('accounting'))
             <button class="side-link has-sub" data-target="fees"><i class="fa-regular fa-credit-card"></i>
                 {{ ui('ফি ও পেমেন্ট ব্যবস্থাপনা') }} <i class="fa-solid fa-chevron-down arrow"></i></button>
             <div class="submenu hidden" id="fees"><a href="#">{{ ui('পেমেন্ট তালিকা') }}</a></div>
         @endif
+        --}}
 
+        {{-- STATIC MENU (placeholder link "#", no page yet) - hidden for now. Remove this comment to show it again: accounts
         @if (system_feature_enabled('accounting'))
             <button class="side-link has-sub" data-target="accounts"><i class="fa-solid fa-file-invoice-dollar"></i>
                 {{ ui('কেন্দ্রীয় হিসাব ও তহবিল') }} <i class="fa-solid fa-chevron-down arrow"></i></button>
             <div class="submenu hidden" id="accounts"><a href="#">{{ ui('আর্থিক বিবরণী') }}</a></div>
         @endif
+        --}}
 
+        {{-- STATIC MENU (placeholder link "#", no page yet) - hidden for now. Remove this comment to show it again: services
         @if (system_feature_enabled('services') || system_feature_enabled('complaints'))
             <button class="side-link has-sub" data-target="services"><i class="fa-regular fa-file-lines"></i>
                 {{ ui('সেবা ও অভিযোগ') }} <i class="fa-solid fa-chevron-down arrow"></i></button>
@@ -286,12 +291,15 @@
                 @endif
             </div>
         @endif
+        --}}
 
+        {{-- STATIC MENU (placeholder link "#", no page yet) - hidden for now. Remove this comment to show it again: events
         @if (system_feature_enabled('events'))
             <button class="side-link has-sub" data-target="events"><i class="fa-regular fa-calendar-days"></i>
                 {{ ui('ইভেন্ট ব্যবস্থাপনা') }} <i class="fa-solid fa-chevron-down arrow"></i></button>
             <div class="submenu hidden" id="events"><a href="#">{{ ui('ইভেন্ট তালিকা') }}</a></div>
         @endif
+        --}}
 
         @if (system_feature_enabled('public_website'))
             @canany(['website.view', 'website.create', 'oath-contents.view', 'news.view', 'notices.view', 'notice-banners.view', 'notice-categories.view', 'publications-link.view', 'events.view', 'membership-guideline-banners.view', 'membership-types.view', 'membership-steps.view', 'membership-eligibilities.view', 'membership-documents.view', 'membership-fees.view', 'membership-responsibilities.view', 'membership-instructions.view', 'verify-member-banners.view', 'verification-ways.view', 'verification-importances.view', 'verify-steps.view', 'contact-banners.view', 'contacts.view', 'contact-messages.view'])
@@ -505,9 +513,11 @@
                 </div>
             @endcanany
         @endif
+        {{-- STATIC MENU (placeholder link "#", no page yet) - hidden for now. Remove this comment to show it again: reports
         <button class="side-link has-sub" data-target="reports"><i class="fa-solid fa-book-open"></i>
             {{ ui('রিপোর্ট ও বিশ্লেষণ') }} <i class="fa-solid fa-chevron-down arrow"></i></button>
         <div class="submenu hidden" id="reports"><a href="#">{{ ui('রিপোর্ট তালিকা') }}</a></div>
+        --}}
         @canany(['settings.view', 'settings.edit', 'translations.view', 'professions.view', 'designations.view'])
             <button
                 class="side-link has-sub {{ request()->routeIs(['admin.settings.*', 'admin.translations.*', 'admin.professions.*', 'admin.designations.*']) ? 'expanded selected' : '' }}"
