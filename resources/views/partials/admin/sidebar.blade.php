@@ -1,11 +1,10 @@
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-heading"><i class="fa-solid fa-shield-halved"></i> {{ ui('Central Admin') }}</div>
     <nav id="sideNav">
-        @can('dashboard.view')
+        {{-- Shown to everyone: the page itself is blank without dashboard.view --}}
             <a class="side-link {{ request()->routeIs('admin.dashboard') ? 'selected' : '' }}"
                 href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif><i
                     class="fa-solid fa-house"></i> {{ ui('Dashboard') }}</a>
-        @endcan
         @canany(['dashboard.central', 'dashboard.organization', 'dashboard.analytics'])
             <button class="side-link has-sub {{ request()->routeIs('admin.dashboard*') ? 'expanded selected' : '' }}"
                 data-target="subDashboard" aria-controls="subDashboard"
