@@ -414,6 +414,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
 
     Route::post('/membership-applications/bulk-decision', [MembershipApplicationController::class, 'bulk'])->middleware(['can:membership-applications.view', 'can:membership-applications.decide'])->name('membership-applications.bulk');
     Route::get('/membership-applications', [MembershipApplicationController::class, 'index'])->middleware('can:membership-applications.view')->name('membership-applications.index');
+    Route::get('/membership-applications/print', [MembershipApplicationController::class, 'printList'])->middleware('can:membership-applications.view')->name('membership-applications.print');
     Route::get('/member-requests', [MemberServiceRequestController::class, 'index'])->middleware('can:member-requests.view')->name('member-requests.index');
     Route::put('/member-requests/{memberRequest}', [MemberServiceRequestController::class, 'update'])->middleware('can:member-requests.update')->name('member-requests.update');
     Route::get('/membership-applications/{person}/review', [MembershipApplicationController::class, 'show'])->whereNumber('person')->middleware('can:membership-applications.review')->name('membership-applications.show');

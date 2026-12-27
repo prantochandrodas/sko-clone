@@ -24,9 +24,46 @@ class MembershipApplicationController extends Controller
             ->whereIn('organization_id', Organization::query()->select('id'));
     }
 
-    public function index(Request $request): View
+    /** Every application that matches the filters, not only the current page. */
+    public function printList(Request $request): View
     {
+        [$filters, $query] = $this->filteredApplications($request);
+        $rows = $query->with(['member', 'organization'])->orderByDesc('created_at')->orderByDesc('member_id')->orderBy('organization_id')->get();
 
+        $summary = [];
+        if (! empty($filters['search'])) {
+            $summary['Search'] = $filters['search'];
+        }
+        if (! empty($filters['organization_id'])) {
+            $summary['Organization'] = Organization::query()->find($filters['organization_id'])?->displayName();
+        }
+        if (! empty($filters['status'])) {
+            $summary['Status'] = ui(ucfirst(str_replace('-', ' ', $filters['status'])));
+        }
+        if (! empty($filters['member_type'])) {
+            $summary['Membership type'] = membership_type_name($filters['member_type']);
+        }
+        foreach (['from_date' => 'Registration from', 'to_date' => 'Registration to'] as $field => $label) {
+            if (! empty($filters[$field])) {
+                $summary[$label] = system_date($filters[$field]);
+            }
+        }
+
+        return view('admin.membership-applications.print', [
+            'rows' => $rows,
+            'payments' => MembershipPayment::query()->whereIn('member_id', $rows->pluck('member_id')->unique())->get()
+                ->keyBy(fn (MembershipPayment $payment): string => $payment->member_id.'-'.$payment->organization_id),
+            'filterSummary' => $summary,
+        ]);
+    }
+
+    /**
+     * The list filters, shared by the list page and its print page.
+     *
+     * @return array{0: array<string, mixed>, 1: Builder}
+     */
+    private function filteredApplications(Request $request): array
+    {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'organization_id' => ['nullable', 'integer'],
@@ -59,6 +96,13 @@ class MembershipApplicationController extends Controller
         if (! empty($filters['to_date'])) {
             $query->whereDate('created_at', '<=', $filters['to_date']);
         }
+
+        return [$filters, $query];
+    }
+
+    public function index(Request $request): View
+    {
+        [, $query] = $this->filteredApplications($request);
         $counts = (clone $query)->select('application_status')->selectRaw('count(*) as total')->groupBy('application_status')->pluck('total', 'application_status');
         $rows = $query->with(['member', 'organization'])->orderByDesc('created_at')->orderByDesc('member_id')->orderBy('organization_id')->paginate(pagination_per_page())->withQueryString();
 
