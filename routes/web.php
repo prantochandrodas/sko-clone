@@ -166,11 +166,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
         ->middlewareFor('destroy', 'can:publications.delete');
     Route::get('publications-link', [PublicationLinkController::class, 'index'])
         ->name('publications-link.index')
-        ->middleware('can:publications.view');
+        ->middleware('can:publications-link.view');
 
     Route::put('publications-link/{id}', [PublicationLinkController::class, 'update'])
         ->name('publications-link.update')
-        ->middleware('can:publications.edit');
+        ->middleware('can:publications-link.edit');
     Route::resource('publication-subscribers', PublicationSubscriberController::class)->only(['index', 'destroy'])
         ->middlewareFor('index', 'can:publication-subscribers.view')
         ->middlewareFor('destroy', 'can:publication-subscribers.delete');
@@ -180,7 +180,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
         ->middlewareFor(['edit', 'update'], 'can:membership-guidelines.edit')
         ->middlewareFor('destroy', 'can:membership-guidelines.delete');
     Route::resource('website-items', WebsiteItemController::class)->except('show')
-        ->middlewareFor('index', 'can:website.view')
         ->middlewareFor(['create', 'store'], 'can:website.create')
         ->middlewareFor(['edit', 'update'], 'can:website.edit')
         ->middlewareFor('destroy', 'can:website.delete');

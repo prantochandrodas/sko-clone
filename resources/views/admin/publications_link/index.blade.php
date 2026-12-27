@@ -58,7 +58,7 @@
                         </p>
                     @endif
 
-                    @can('publications.edit')
+                    @can('publications-link.edit')
                         <button type="submit" class="design-button green">
                             <i class="fa-solid fa-check"></i> {{ ui('Save changes') }}
                         </button>

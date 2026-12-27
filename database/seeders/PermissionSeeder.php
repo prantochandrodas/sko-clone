@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\WebsiteItem;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -102,18 +103,18 @@ class PermissionSeeder extends Seeder
             ],
         ];
 
+        // One view permission per website submenu, named after the menu
+        $menuNames = json_decode(file_get_contents(resource_path('lang/keywords.json')), true, 512, JSON_THROW_ON_ERROR);
+        foreach (WebsiteItem::TYPES as $type => $title) {
+            $menu = $menuNames[$title]['bn'] ?? $title;
+            $permissions[WebsiteItem::viewPermission($type)] = ['group_name' => 'ওয়েবসাইট', 'name_bn' => $menu, 'details_bn' => '“'.$menu.'” মেনু ও তার তালিকা দেখার অনুমতি।'];
+        }
+
         foreach (
             [
                 'pratyusher-alo' => ['প্রত্যুষের আলো ব্যবস্থাপনা', ['view' => 'প্রত্যুষের আলো তালিকা দেখা', 'create' => 'প্রত্যুষের আলো পিডিএফ আপলোড', 'edit' => 'প্রত্যুষের আলো সম্পাদনা', 'delete' => 'প্রত্যুষের আলো মুছে ফেলা']],
                 'publications-link' => ['প্রকাশনা লিংক ব্যবস্থাপনা', ['view' => 'প্রকাশনার লিংক দেখা', 'edit' => 'প্রকাশনার লিংক সম্পাদনা']],
-                'contact-banners' => [
-                    'যোগাযোগের বার্তা',
-                    [
-                        'view' => 'যোগাযোগের বার্তা ও প্রেরকের তথ্য দেখা',
-                        'edit' => 'যোগাযোগের বার্তার তথ্য সম্পাদনা ও স্ট্যাটাস পরিবর্তন করা',
-                        'delete' => 'যোগাযোগের বার্তা মুছে ফেলা',
-                    ],
-                ],
+                'contact-banners' => ['যোগাযোগ ব্যানার', ['view' => 'যোগাযোগ ব্যানার দেখা', 'create' => 'যোগাযোগ ব্যানার যোগ করা', 'edit' => 'যোগাযোগ ব্যানার সম্পাদনা', 'delete' => 'যোগাযোগ ব্যানার মুছে ফেলা']],
                 'contact-messages' => ['যোগাযোগের বার্তা', ['view' => 'যোগাযোগের বার্তা ও প্রেরকের তথ্য দেখা', 'edit' => 'যোগাযোগের বার্তা পঠিত বা সংরক্ষিত হিসেবে চিহ্নিত করা', 'delete' => 'যোগাযোগের বার্তা মুছে ফেলা']],
                 'membership-guideline-banners' => [
                     'সদস্যপদ নির্দেশিকা ব্যানার ব্যবস্থাপনা',
@@ -263,7 +264,7 @@ class PermissionSeeder extends Seeder
                 'publications' => ['পত্রিকা ও প্রকাশনা ব্যবস্থাপনা', ['view' => 'প্রকাশনা তালিকা দেখা', 'create' => 'নতুন প্রকাশনা তৈরি', 'edit' => 'প্রকাশনা সম্পাদনা ও প্রকাশ', 'delete' => 'প্রকাশনা মুছে ফেলা']],
                 'publication-subscribers' => ['প্রকাশনা সাবস্ক্রাইবার', ['view' => 'সাবস্ক্রাইবার তালিকা দেখা', 'delete' => 'সাবস্ক্রাইবার মুছে ফেলা']],
                 'membership-guidelines' => ['সদস্য হওয়ার নিয়মাবলি', ['view' => 'নিয়মাবলি তালিকা দেখা', 'create' => 'নতুন নিয়মাবলি তৈরি', 'edit' => 'নিয়মাবলি সম্পাদনা', 'delete' => 'নিয়মাবলি মুছে ফেলা']],
-                'website' => ['ওয়েবসাইট ব্যবস্থাপনা', ['view' => 'ওয়েবসাইটের সকল তথ্যের তালিকা দেখা', 'create' => 'ওয়েবসাইটের নতুন তথ্য তৈরি', 'edit' => 'ওয়েবসাইটের তথ্য সম্পাদনা এবং সক্রিয় করা', 'delete' => 'ওয়েবসাইটের তথ্য মুছে ফেলা']],
+                'website' => ['ওয়েবসাইট', ['create' => 'ওয়েবসাইটের নতুন তথ্য যোগ করা', 'edit' => 'ওয়েবসাইটের তথ্য সম্পাদনা এবং সক্রিয় করা', 'delete' => 'ওয়েবসাইটের তথ্য মুছে ফেলা']],
                 'persons' => ['কেন্দ্রীয় ব্যক্তি ব্যবস্থাপনা', ['view' => 'কেন্দ্রীয় ব্যক্তির তালিকা ও প্রোফাইল দেখা', 'create' => 'ব্যক্তি যোগ ও আমদানি ফর্ম দেখা', 'edit' => 'ব্যক্তির প্রোফাইল সম্পাদনা ফর্ম দেখা']],
                 'memberships' => [
                     'সদস্য ব্যবস্থাপনা',
@@ -385,6 +386,8 @@ class PermissionSeeder extends Seeder
             ...collect(['view', 'create', 'edit', 'delete'])->mapWithKeys(fn (string $action): array => ['geography.'.$action => array_map(fn (string $type): string => 'geography-'.$type.'.'.$action, ['division', 'district', 'upazila', 'metropolitan'])])->all(),
             'roles.manage' => ['roles.view', 'roles.create', 'roles.edit', 'roles.delete'],
             'permissions.manage' => ['permissions.view', 'permissions.edit', 'permissions.delete'],
+            // One shared website view permission became one per submenu
+            'website.view' => array_map(WebsiteItem::viewPermission(...), array_keys(WebsiteItem::TYPES)),
         ];
 
         foreach ($legacyPermissions as $legacyName => $actions) {

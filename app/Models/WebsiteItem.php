@@ -42,6 +42,18 @@ class WebsiteItem extends Model
 
     use HasFactory;
 
+    /** Each website submenu has its own view permission. */
+    public static function viewPermission(string $type): string
+    {
+        return 'website-'.$type.'.view';
+    }
+
+    /** @return array<string, string> The website submenus the signed-in user may open. */
+    public static function viewableTypes(): array
+    {
+        return array_filter(self::TYPES, fn (string $type): bool => (bool) auth()->user()?->can(self::viewPermission($type)), ARRAY_FILTER_USE_KEY);
+    }
+
     protected $fillable = ['type', 'title_bn', 'title_en', 'subtitle_bn', 'subtitle_en', 'image_path', 'icon', 'link', 'settings', 'sort_order', 'is_active'];
 
     public function scopeEducationalResources($query)

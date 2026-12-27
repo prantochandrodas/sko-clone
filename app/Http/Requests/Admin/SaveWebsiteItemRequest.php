@@ -13,6 +13,13 @@ class SaveWebsiteItemRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        // Both the submenu the item is in now and the one it is being saved to must be allowed
+        foreach ([$this->route('website_item')?->type, $this->input('type')] as $type) {
+            if (is_string($type) && array_key_exists($type, WebsiteItem::TYPES) && ! $this->user()?->can(WebsiteItem::viewPermission($type))) {
+                return false;
+            }
+        }
+
         return true;
     }
 

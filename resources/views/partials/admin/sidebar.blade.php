@@ -302,7 +302,8 @@
         --}}
 
         @if (system_feature_enabled('public_website'))
-            @canany(['website.view', 'website.create', 'oath-contents.view', 'news.view', 'notices.view', 'notice-banners.view', 'notice-categories.view', 'publications-link.view', 'events.view', 'membership-guideline-banners.view', 'membership-types.view', 'membership-steps.view', 'membership-eligibilities.view', 'membership-documents.view', 'membership-fees.view', 'membership-responsibilities.view', 'membership-instructions.view', 'verify-member-banners.view', 'verification-ways.view', 'verification-importances.view', 'verify-steps.view', 'contact-banners.view', 'contacts.view', 'contact-messages.view'])
+            @php($websiteTypes = \App\Models\WebsiteItem::viewableTypes())
+            @canany([...array_map(\App\Models\WebsiteItem::viewPermission(...), array_keys(\App\Models\WebsiteItem::TYPES)), 'oath-contents.view', 'news.view', 'notices.view', 'notice-banners.view', 'notice-categories.view', 'publications-link.view', 'events.view', 'membership-guideline-banners.view', 'membership-types.view', 'membership-steps.view', 'membership-eligibilities.view', 'membership-documents.view', 'membership-fees.view', 'membership-responsibilities.view', 'membership-instructions.view', 'verify-member-banners.view', 'verification-ways.view', 'verification-importances.view', 'verify-steps.view', 'contact-banners.view', 'contacts.view', 'contact-messages.view'])
                 <button
                     class="side-link has-sub {{ request()->routeIs('admin.website-items.*', 'admin.contact-messages.*', 'admin.contacts.*', 'admin.contact-banners.*', 'admin.verify-member-banners.*', 'admin.verify-steps.*', 'admin.verification-importances.*', 'admin.news.*', 'admin.verification-ways.*', 'admin.notices.*', 'admin.notice-banners.*', 'admin.notice-categories.*', 'admin.publications-link.*', 'admin.publication-banners.*', 'admin.publications.*', 'admin.publication-categories.*', 'admin.publication-subscribers.*', 'admin.events.*', 'admin.membership-guideline-banners.*', 'admin.membership-guidelines.*', 'admin.membership-types.*', 'admin.guideline-steps.*', 'admin.guideline-eligibilities.*', 'admin.guideline-documents.*', 'admin.guideline-fees.*', 'admin.guideline-responsibilities.*', 'admin.guideline-instructions.*') ? 'expanded selected' : '' }}"
                     data-target="website" aria-controls="website"
@@ -311,12 +312,10 @@
                         class="fa-solid fa-chevron-down arrow"></i></button>
                 <div class="submenu {{ request()->routeIs('admin.website-items.*', 'admin.contact-messages.*', 'admin.contacts.*', 'admin.contact-banners.*', 'admin.news.*', 'admin.notices.*', 'admin.notice-banners.*', 'admin.notice-categories.*', 'admin.publication-banners.*', 'admin.publications.*', 'admin.publication-categories.*', 'admin.publication-subscribers.*', 'admin.publications-link.*', 'admin.events.*', 'admin.membership-guideline-banners.*', 'admin.membership-guidelines.*', 'admin.membership-types.*', 'admin.guideline-steps.*', 'admin.guideline-eligibilities.*', 'admin.guideline-documents.*', 'admin.guideline-fees.*', 'admin.guideline-responsibilities.*', 'admin.guideline-instructions.*', 'admin.oath-contents.*') ? '' : 'hidden' }}"
                     id="website">
-                    @can('website.view')
-                        @foreach (\App\Models\WebsiteItem::TYPES as $kind => $label)
-                            <a class="{{ request()->routeIs('admin.website-items.*') && request('type', 'banner') === $kind ? 'active' : '' }}"
-                                href="{{ route('admin.website-items.index', ['type' => $kind]) }}">{{ ui($label) }}</a>
-                        @endforeach
-                    @endcan
+                    @foreach ($websiteTypes as $kind => $label)
+                        <a class="{{ request()->routeIs('admin.website-items.*') && request('type', 'banner') === $kind ? 'active' : '' }}"
+                            href="{{ route('admin.website-items.index', ['type' => $kind]) }}">{{ ui($label) }}</a>
+                    @endforeach
 
                     @can('oath-contents.view')
                         <a class="{{ request()->routeIs('admin.oath-contents.*') ? 'active' : '' }}"
@@ -508,7 +507,9 @@
                         </div>
                     @endcanany
                     @can('website.create')
-                        <a href="{{ route('admin.website-items.create') }}">{{ ui('Add website content') }}</a>
+                        @if ($websiteTypes)
+                            <a href="{{ route('admin.website-items.create', ['type' => array_key_first($websiteTypes)]) }}">{{ ui('Add website content') }}</a>
+                        @endif
                     @endcan
                 </div>
             @endcanany

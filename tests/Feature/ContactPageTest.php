@@ -123,7 +123,7 @@ class ContactPageTest extends TestCase
         $this->seed(ContactPageSeeder::class);
         $item = WebsiteItem::where('type', 'contact')->where('settings->group', 'map')->firstOrFail();
         $payload = ['type' => 'contact', 'title_bn' => 'ঢাকা কার্যালয়', 'title_en' => 'Dhaka teachers office', 'sort_order' => 1, 'is_active' => 1, 'settings' => ['group' => 'map', 'map_embed' => 'https://untrusted.example.test/maps/embed']];
-        $this->actingAs($this->editor(['website.view', 'website.edit']))->put(route('admin.website-items.update', $item), $payload)->assertSessionHasErrors('settings.map_embed');
+        $this->actingAs($this->editor(['website-contact.view', 'website.edit']))->put(route('admin.website-items.update', $item), $payload)->assertSessionHasErrors('settings.map_embed');
         $payload['settings']['map_embed'] = 'https://www.google.com/maps/embed?pb=dhaka';
         $this->put(route('admin.website-items.update', $item), $payload)->assertSessionHasNoErrors();
         $this->withSession(['locale' => 'en'])->get(route('frontend.contact'))->assertOk()->assertSee('Dhaka teachers office');

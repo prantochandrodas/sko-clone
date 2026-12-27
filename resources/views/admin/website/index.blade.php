@@ -4,7 +4,7 @@
 <div class="design-page" data-no-translate>
 @include('admin.design.hero', ['title'=>\App\Models\WebsiteItem::TYPES[$type],'section'=>'Website','subtitle'=>'Manage homepage content in Bangla and English','icon'=>'fa-globe'])
 <div class="design-toolbar">
-@foreach(\App\Models\WebsiteItem::TYPES as $kind=>$label)<a class="design-button {{ $type===$kind ? '' : 'light' }}" href="{{ route('admin.website-items.index',['type'=>$kind]) }}">{{ ui($label) }}</a>@endforeach
+@foreach(\App\Models\WebsiteItem::viewableTypes() as $kind=>$label)<a class="design-button {{ $type===$kind ? '' : 'light' }}" href="{{ route('admin.website-items.index',['type'=>$kind]) }}">{{ ui($label) }}</a>@endforeach
 @can('central-instructions.view')<a class="design-button light" href="{{ route('admin.central-instructions.index') }}">{{ ui('Central instructions') }}</a>@endcan
 @can('central-instruction-categories.view')<a class="design-button light" href="{{ route('admin.central-instruction-categories.index') }}">{{ ui('Central instruction categories') }}</a>@endcan
 @can('website.create')<a class="design-button green" href="{{ route('admin.website-items.create',['type'=>$type]) }}">+ {{ ui('Add website content') }}</a>@endcan

@@ -48,7 +48,7 @@
             <a class="design-button light" href="{{ route('admin.central-instruction-categories.index') }}">{{ ui('Central instruction categories') }}</a>
         @endcan
 
-        @can('website.view')
+        @can('website-central-inst.view')
             <a class="design-button light" href="{{ route('admin.website-items.index', ['type' => 'central-inst']) }}">{{ ui('Page banner & package') }}</a>
         @endcan
 

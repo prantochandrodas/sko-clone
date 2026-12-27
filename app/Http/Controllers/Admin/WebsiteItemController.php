@@ -19,7 +19,8 @@ class WebsiteItemController extends Controller
 {
     public function index(Request $request): View
     {
-        $type = $request->validate(['type' => ['nullable', Rule::in(array_keys(WebsiteItem::TYPES))]])['type'] ?? 'banner';
+        $type = $request->validate(['type' => ['nullable', Rule::in(array_keys(WebsiteItem::TYPES))]])['type'] ?? array_key_first(WebsiteItem::viewableTypes()) ?? 'banner';
+        $this->authorizeType($type);
         $items = WebsiteItem::where('type', $type)->orderBy('sort_order')->orderBy('id')->paginate(pagination_per_page())->withQueryString();
 
         return view('admin.website.index', compact('items', 'type'));
@@ -27,7 +28,8 @@ class WebsiteItemController extends Controller
 
     public function create(Request $request): View
     {
-        $type = $request->validate(['type' => ['nullable', Rule::in(array_keys(WebsiteItem::TYPES))]])['type'] ?? 'banner';
+        $type = $request->validate(['type' => ['nullable', Rule::in(array_keys(WebsiteItem::TYPES))]])['type'] ?? array_key_first(WebsiteItem::viewableTypes()) ?? 'banner';
+        $this->authorizeType($type);
 
         return view('admin.website.form', [
             'item' => new WebsiteItem(['type' => $type, 'is_active' => true, 'sort_order' => 0]),
@@ -37,6 +39,8 @@ class WebsiteItemController extends Controller
 
     public function edit(WebsiteItem $websiteItem): View
     {
+        $this->authorizeType($websiteItem->type);
+
         return view('admin.website.form', [
             'item' => $websiteItem,
             'organizations' => $this->organizationsFor($websiteItem->type),
@@ -103,6 +107,7 @@ class WebsiteItemController extends Controller
 
     public function destroy(WebsiteItem $websiteItem): RedirectResponse
     {
+        $this->authorizeType($websiteItem->type);
         $type = $websiteItem->type;
         $image = $websiteItem->image_path;
         $document = $websiteItem->link;
@@ -111,6 +116,11 @@ class WebsiteItemController extends Controller
         $this->deleteUpload($image);
 
         return to_route('admin.website-items.index', ['type' => $type])->with('success', ui('Record deleted'));
+    }
+
+    private function authorizeType(string $type): void
+    {
+        abort_unless(request()->user()?->can(WebsiteItem::viewPermission($type)), 403);
     }
 
     private function organizationsFor(string $type): Collection

@@ -30,7 +30,7 @@
 @section('content')
 <div class="design-page website-editor-page" data-no-translate>
 @include('admin.design.hero', ['title'=>$item->exists ? 'Edit website content' : 'Add website content','section'=>'Website','subtitle'=>'Manage website content in Bangla and English','icon'=>'fa-globe'])
-<div class="website-editor-heading"><div><span class="website-type-badge"><i class="fa-solid fa-layer-group"></i> {{ ui(\App\Models\WebsiteItem::TYPES[$type]) }}</span><p>{{ ui('Fields marked with an asterisk are required') }}</p></div>@can('website.view')<a class="design-button light" href="{{ route('admin.website-items.index',['type'=>$type]) }}"><i class="fa-solid fa-arrow-left"></i> {{ ui('Back to list') }}</a>@endcan</div>
+<div class="website-editor-heading"><div><span class="website-type-badge"><i class="fa-solid fa-layer-group"></i> {{ ui(\App\Models\WebsiteItem::TYPES[$type]) }}</span><p>{{ ui('Fields marked with an asterisk are required') }}</p></div>@can(\App\Models\WebsiteItem::viewPermission($item->type))<a class="design-button light" href="{{ route('admin.website-items.index',['type'=>$type]) }}"><i class="fa-solid fa-arrow-left"></i> {{ ui('Back to list') }}</a>@endcan</div>
 <form class="website-editor" data-website-editor data-section="{{ $section }}" method="POST" enctype="multipart/form-data" action="{{ $item->exists ? route('admin.website-items.update',$item) : route('admin.website-items.store') }}">
 @csrf @if($item->exists) @method('PUT') @endif
 <input type="hidden" name="type" value="{{ $type }}">
@@ -111,7 +111,7 @@
 @if(in_array($type,['shortcut','statistic','service','social-link','about','history','org-structure','constitution','chairman','associate-orgs','edu-resources']))<section class="website-icon-card" @if($type==='about') data-show-groups="goal purpose objective vision mission sidebar document milestone" @elseif($type==='history') data-show-groups="timeline achievement special" @elseif($type==='chairman') data-show-groups="highlight next" @elseif($type==='associate-orgs') data-show-groups="join cta objective document quick-link" @elseif($type==='edu-resources') data-show-groups="resource category quick-link document stat" @elseif($type==='org-structure') data-show-groups="root level policy-step principle role lifecycle rule cta document" @endif>@include('partials.admin.icon-select')</section>@endif
 </aside>
 </div>
-<div class="website-form-actions"><p><i class="fa-solid fa-circle-info"></i> {{ ui('Review both languages before saving') }}</p><div>@can('website.view')<a class="design-button light" href="{{ route('admin.website-items.index',['type'=>$type]) }}">{{ ui('Cancel') }}</a>@endcan<button type="submit" class="design-button green"><i class="fa-solid fa-check"></i> {{ ui($item->exists ? 'Save changes' : 'Create content') }}</button></div></div>
+<div class="website-form-actions"><p><i class="fa-solid fa-circle-info"></i> {{ ui('Review both languages before saving') }}</p><div>@can(\App\Models\WebsiteItem::viewPermission($item->type))<a class="design-button light" href="{{ route('admin.website-items.index',['type'=>$type]) }}">{{ ui('Cancel') }}</a>@endcan<button type="submit" class="design-button green"><i class="fa-solid fa-check"></i> {{ ui($item->exists ? 'Save changes' : 'Create content') }}</button></div></div>
 </form></div>
 @include('admin.design.assets')
 @push('styles')<link rel="stylesheet" href="{{ asset('assets/admin/membership-design.css') }}"><link rel="stylesheet" href="{{ asset('assets/admin/website-form.css') }}">@endpush
