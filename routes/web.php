@@ -374,9 +374,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
         ->name('committees.documents.destroy');
     Route::get('/translations', [TranslationController::class, 'index'])->middleware('can:translations.view')->name('translations.index');
     Route::put('/translations/{translation}', [TranslationController::class, 'update'])->middleware('can:translations.edit')->name('translations.update');
-    Route::get('/dashboard/central', [AnalyticsController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard.central');
-    Route::get('/dashboard/organization', [AnalyticsController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard.organization');
-    Route::get('/dashboard/analytics', [AnalyticsController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard.analytics');
+    Route::get('/dashboard/central', [AnalyticsController::class, 'index'])->middleware('can:dashboard.central')->name('dashboard.central');
+    Route::get('/dashboard/organization', [AnalyticsController::class, 'index'])->middleware('can:dashboard.organization')->name('dashboard.organization');
+    Route::get('/dashboard/analytics', [AnalyticsController::class, 'index'])->middleware('can:dashboard.analytics')->name('dashboard.analytics');
     Route::get('/organizations/activation', [OrganizationController::class, 'index'])->middleware('can:organizations.status')->name('organizations.activation');
     Route::resource('organizations', OrganizationController::class)->middlewareFor(['index', 'show'], 'can:organizations.view')->middlewareFor(['create', 'store'], 'can:organizations.create')->middlewareFor(['edit', 'update'], 'can:organizations.edit')->middlewareFor('destroy', 'can:organizations.delete');
     Route::patch('/organizations/{organization}/status', [OrganizationController::class, 'status'])->middleware('can:organizations.status')->name('organizations.status');
@@ -449,7 +449,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
         Route::post('/membership-preview/' . $screen, [MemberController::class, 'preview'])->defaults('screen', $screen)->middleware('can:' . $definition['permission'])->name('member-design.' . $screen . '.preview');
     }
 
-    Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('can:dashboard.view')->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/users', [UserController::class, 'index'])->middleware('can:users.view')->name('users.index');
     Route::get('/users/create', [UserController::class, 'create'])->middleware('can:users.create')->name('users.create');
     Route::post('/users/access-units', [UserController::class, 'unitOptionsView'])->middleware('can:users.assign-roles')->name('users.access-units');

@@ -17,6 +17,11 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
+        // Everyone lands here after login; only dashboard.view shows any content
+        if (! auth('web')->user()->can('dashboard.view')) {
+            return view('admin.dashboard-blank');
+        }
+
         $memberQuery = Member::query();
         $memberCount = (clone $memberQuery)->count();
         $memberStatuses = (clone $memberQuery)

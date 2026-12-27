@@ -30,6 +30,21 @@ class PermissionSeeder extends Seeder
                 'name_bn' => 'ড্যাশবোর্ড দেখা',
                 'details_bn' => 'কেন্দ্রীয় ড্যাশবোর্ডে সংগঠনের কার্যক্রম, সদস্যপদ ও সারসংক্ষেপ দেখার অনুমতি।',
             ],
+            'dashboard.central' => [
+                'group_name' => 'ড্যাশবোর্ড ও বিশ্লেষণ',
+                'name_bn' => 'কেন্দ্রীয় ড্যাশবোর্ড দেখা',
+                'details_bn' => 'কেন্দ্রীয় ড্যাশবোর্ড দেখা পৃষ্ঠা ও তার মেনু দেখার অনুমতি।',
+            ],
+            'dashboard.organization' => [
+                'group_name' => 'ড্যাশবোর্ড ও বিশ্লেষণ',
+                'name_bn' => 'সংগঠন ড্যাশবোর্ড দেখা',
+                'details_bn' => 'সংগঠন ড্যাশবোর্ড দেখা পৃষ্ঠা ও তার মেনু দেখার অনুমতি।',
+            ],
+            'dashboard.analytics' => [
+                'group_name' => 'ড্যাশবোর্ড ও বিশ্লেষণ',
+                'name_bn' => 'সদস্যপদ ও আর্থিক বিশ্লেষণ দেখা',
+                'details_bn' => 'সদস্যপদ ও আর্থিক বিশ্লেষণ দেখা পৃষ্ঠা ও তার মেনু দেখার অনুমতি।',
+            ],
             'users.view' => [
                 'group_name' => 'ব্যবহারকারী ব্যবস্থাপনা',
                 'name_bn' => 'ব্যবহারকারীর তালিকা দেখা',
@@ -369,6 +384,9 @@ class PermissionSeeder extends Seeder
 
         // Only when a permission is new: whoever had access before keeps it
         $inherited = [
+            'dashboard.central' => 'dashboard.view',
+            'dashboard.organization' => 'dashboard.view',
+            'dashboard.analytics' => 'dashboard.view',
             'committee-members.view' => 'committees.view',
             'committee-applications.view' => 'committees.view',
             'committee-applications.create' => 'committees.edit',

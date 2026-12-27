@@ -5,23 +5,34 @@
             <a class="side-link {{ request()->routeIs('admin.dashboard') ? 'selected' : '' }}"
                 href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif><i
                     class="fa-solid fa-house"></i> {{ ui('Dashboard') }}</a>
+        @endcan
+        @canany(['dashboard.central', 'dashboard.organization', 'dashboard.analytics'])
             <button class="side-link has-sub {{ request()->routeIs('admin.dashboard*') ? 'expanded selected' : '' }}"
                 data-target="subDashboard" aria-controls="subDashboard"
                 aria-expanded="{{ request()->routeIs('admin.dashboard*') ? 'true' : 'false' }}"><i
                     class="fa-solid fa-chart-line"></i> {{ ui('Dashboard and analytics') }} <i
                     class="fa-solid fa-chevron-down arrow"></i></button>
             <div class="submenu {{ request()->routeIs('admin.dashboard*') ? '' : 'hidden' }}" id="subDashboard">
-                <a class="{{ request()->routeIs('admin.dashboard.central') ? 'active' : '' }}"
+                @can('dashboard.central')
+                    <a class="{{ request()->routeIs('admin.dashboard.central') ? 'active' : '' }}"
                     href="{{ route('admin.dashboard.central') }}"
-                    @if (request()->routeIs('admin.dashboard.central')) aria-current="page" @endif>{{ ui('Central dashboard') }}</a><a
+                    @if (request()->routeIs('admin.dashboard.central')) aria-current="page" @endif>{{ ui('Central dashboard') }}</a>
+                @endcan
+                @can('dashboard.organization')
+                    <a
                     class="{{ request()->routeIs('admin.dashboard.organization') ? 'active' : '' }}"
                     href="{{ route('admin.dashboard.organization') }}"
-                    @if (request()->routeIs('admin.dashboard.organization')) aria-current="page" @endif>{{ ui('Organization dashboard') }}</a><a
+                    @if (request()->routeIs('admin.dashboard.organization')) aria-current="page" @endif>{{ ui('Organization dashboard') }}</a>
+                @endcan
+                @can('dashboard.analytics')
+                    <a
                     class="{{ request()->routeIs('admin.dashboard.analytics') ? 'active' : '' }}"
                     href="{{ route('admin.dashboard.analytics') }}"
                     @if (request()->routeIs('admin.dashboard.analytics')) aria-current="page" @endif>{{ ui('Membership and financial analytics') }}</a>
+                @endcan
+                
             </div>
-        @endcan
+        @endcanany
         @canany(['pratyusher-alo.view', 'pratyusher-alo.create'])
             <a class="side-link {{ request()->routeIs('admin.pratyusher-alo.*') ? 'selected' : '' }}"
                 href="{{ auth('web')->user()->can('pratyusher-alo.view') ? route('admin.pratyusher-alo.index') : route('admin.pratyusher-alo.create') }}"><i
