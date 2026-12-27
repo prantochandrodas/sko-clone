@@ -361,6 +361,11 @@ class PermissionSeeder extends Seeder
             }
         }
 
+        // The "নিবন্ধিত সদস্য তালিকা" and "সদস্য যোগ করুন" menus: keep all their permissions in one group on the role page
+        foreach (['members.view', 'members.print', 'members.pdf', 'persons.create', 'persons.edit'] as $name) {
+            $permissions[$name]['group_name'] = 'সদস্য ব্যবস্থাপনা';
+        }
+
         $created = [];
         foreach ($permissions as $name => $metadata) {
             $permission = Permission::query()->updateOrCreate(
