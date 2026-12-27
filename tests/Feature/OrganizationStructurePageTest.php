@@ -24,6 +24,9 @@ class OrganizationStructurePageTest extends TestCase
         foreach (['view', 'create', 'edit', 'delete'] as $action) {
             $user->givePermissionTo(Permission::findOrCreate('website.'.$action, 'web'));
         }
+        foreach (array_keys(WebsiteItem::TYPES) as $type) {
+            $user->givePermissionTo(Permission::findOrCreate(WebsiteItem::viewPermission($type), 'web'));
+        }
 
         return $user;
     }

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\WebsiteItem;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -102,18 +103,46 @@ class PermissionSeeder extends Seeder
             ],
         ];
 
+        // One view permission per website submenu, named after the menu
+        $menuNames = json_decode(file_get_contents(resource_path('lang/keywords.json')), true, 512, JSON_THROW_ON_ERROR);
+        foreach (WebsiteItem::TYPES as $type => $title) {
+            $menu = $menuNames[$title]['bn'] ?? $title;
+            $permissions[WebsiteItem::viewPermission($type)] = ['group_name' => 'ওয়েবসাইট', 'name_bn' => $menu, 'details_bn' => '“'.$menu.'” মেনু ও তার তালিকা দেখার অনুমতি।'];
+        }
+
+        // Every other menu under "ওয়েবসাইট" in the sidebar is shown in the same group on the role page, named after the menu
+        $websiteMenus = [
+            'news' => 'সংবাদ',
+            'notices' => 'নোটিশ',
+            'notice-banners' => 'নোটিশ ব্যানার',
+            'notice-categories' => 'নোটিশ ক্যাটাগরি',
+            'publications-link' => 'প্রকাশনা লিংক',
+            'events' => 'অনুষ্ঠান',
+            'oath-contents' => 'শপথনামার লেখা',
+            'membership-guidelines' => 'সদস্য হওয়ার নিয়মাবলি',
+            'membership-guideline-banners' => 'সদস্যপদ নির্দেশিকা ব্যানার',
+            'membership-types' => 'সদস্যপদের ধরন',
+            'membership-steps' => 'সদস্যপদ নিবন্ধনের ধাপ',
+            'membership-eligibilities' => 'সদস্য হওয়ার যোগ্যতা',
+            'membership-documents' => 'প্রয়োজনীয় কাগজপত্র',
+            'membership-fees' => 'সদস্য ফি',
+            'membership-responsibilities' => 'সদস্যের দায়িত্ব ও কর্তব্য',
+            'membership-instructions' => 'গুরুত্বপূর্ণ নির্দেশনা',
+            'verify-member-banners' => 'সদস্য যাচাই ব্যানার',
+            'verification-ways' => 'যাচাইয়ের উপায়',
+            'verify-steps' => 'যাচাইয়ের ধাপসমূহ',
+            'verification-importances' => 'যাচাইয়ের গুরুত্ব',
+            'contact-banners' => 'যোগাযোগ ব্যানার',
+            'contacts' => 'যোগাযোগ',
+            'contact-messages' => 'যোগাযোগের বার্তা',
+        ];
+        $actionNames = ['view' => 'দেখা', 'create' => 'যোগ করা', 'edit' => 'সম্পাদনা', 'delete' => 'মুছে ফেলা'];
+
         foreach (
             [
                 'pratyusher-alo' => ['প্রত্যুষের আলো ব্যবস্থাপনা', ['view' => 'প্রত্যুষের আলো তালিকা দেখা', 'create' => 'প্রত্যুষের আলো পিডিএফ আপলোড', 'edit' => 'প্রত্যুষের আলো সম্পাদনা', 'delete' => 'প্রত্যুষের আলো মুছে ফেলা']],
                 'publications-link' => ['প্রকাশনা লিংক ব্যবস্থাপনা', ['view' => 'প্রকাশনার লিংক দেখা', 'edit' => 'প্রকাশনার লিংক সম্পাদনা']],
-                'contact-banners' => [
-                    'যোগাযোগের বার্তা',
-                    [
-                        'view' => 'যোগাযোগের বার্তা ও প্রেরকের তথ্য দেখা',
-                        'edit' => 'যোগাযোগের বার্তার তথ্য সম্পাদনা ও স্ট্যাটাস পরিবর্তন করা',
-                        'delete' => 'যোগাযোগের বার্তা মুছে ফেলা',
-                    ],
-                ],
+                'contact-banners' => ['যোগাযোগ ব্যানার', ['view' => 'যোগাযোগ ব্যানার দেখা', 'create' => 'যোগাযোগ ব্যানার যোগ করা', 'edit' => 'যোগাযোগ ব্যানার সম্পাদনা', 'delete' => 'যোগাযোগ ব্যানার মুছে ফেলা']],
                 'contact-messages' => ['যোগাযোগের বার্তা', ['view' => 'যোগাযোগের বার্তা ও প্রেরকের তথ্য দেখা', 'edit' => 'যোগাযোগের বার্তা পঠিত বা সংরক্ষিত হিসেবে চিহ্নিত করা', 'delete' => 'যোগাযোগের বার্তা মুছে ফেলা']],
                 'membership-guideline-banners' => [
                     'সদস্যপদ নির্দেশিকা ব্যানার ব্যবস্থাপনা',
@@ -263,7 +292,7 @@ class PermissionSeeder extends Seeder
                 'publications' => ['পত্রিকা ও প্রকাশনা ব্যবস্থাপনা', ['view' => 'প্রকাশনা তালিকা দেখা', 'create' => 'নতুন প্রকাশনা তৈরি', 'edit' => 'প্রকাশনা সম্পাদনা ও প্রকাশ', 'delete' => 'প্রকাশনা মুছে ফেলা']],
                 'publication-subscribers' => ['প্রকাশনা সাবস্ক্রাইবার', ['view' => 'সাবস্ক্রাইবার তালিকা দেখা', 'delete' => 'সাবস্ক্রাইবার মুছে ফেলা']],
                 'membership-guidelines' => ['সদস্য হওয়ার নিয়মাবলি', ['view' => 'নিয়মাবলি তালিকা দেখা', 'create' => 'নতুন নিয়মাবলি তৈরি', 'edit' => 'নিয়মাবলি সম্পাদনা', 'delete' => 'নিয়মাবলি মুছে ফেলা']],
-                'website' => ['ওয়েবসাইট ব্যবস্থাপনা', ['view' => 'ওয়েবসাইটের সকল তথ্যের তালিকা দেখা', 'create' => 'ওয়েবসাইটের নতুন তথ্য তৈরি', 'edit' => 'ওয়েবসাইটের তথ্য সম্পাদনা এবং সক্রিয় করা', 'delete' => 'ওয়েবসাইটের তথ্য মুছে ফেলা']],
+                'website' => ['ওয়েবসাইট', ['create' => 'ওয়েবসাইটের নতুন তথ্য যোগ করা', 'edit' => 'ওয়েবসাইটের তথ্য সম্পাদনা এবং সক্রিয় করা', 'delete' => 'ওয়েবসাইটের তথ্য মুছে ফেলা']],
                 'persons' => ['কেন্দ্রীয় ব্যক্তি ব্যবস্থাপনা', ['view' => 'কেন্দ্রীয় ব্যক্তির তালিকা ও প্রোফাইল দেখা', 'create' => 'ব্যক্তি যোগ ও আমদানি ফর্ম দেখা', 'edit' => 'ব্যক্তির প্রোফাইল সম্পাদনা ফর্ম দেখা']],
                 'memberships' => [
                     'সদস্য ব্যবস্থাপনা',
@@ -276,9 +305,9 @@ class PermissionSeeder extends Seeder
                     ],
                 ],
                 'member-documents' => ['সদস্য নথিপত্র', ['view' => 'সদস্যের নথিপত্র (ছবি ও এনআইডি) দেখা ও ডাউনলোড']],
-                'membership-applications' => ['সদস্যপদ আবেদন', ['view' => 'সদস্যপদের আবেদন তালিকা দেখা', 'review' => 'সদস্যপদের আবেদন পর্যালোচনা ও সিদ্ধান্তের পৃষ্ঠা দেখা', 'decide' => 'প্রতিটি সংগঠনের সদস্যপদ আবেদন অনুমোদন, সংশোধন বা প্রত্যাখ্যান করা']],
-                'member-requests' => ['সদস্য সেবা অনুরোধ', ['view' => 'সদস্যের সেবা অনুরোধ ও অভিযোগ দেখা', 'update' => 'সদস্যের সেবা অনুরোধ পর্যালোচনা ও অবস্থা হালনাগাদ করা']],
-                'membership-payments' => ['সদস্যপদ পেমেন্ট', ['view' => 'সদস্যপদ পেমেন্ট যাচাইয়ের তালিকা দেখা']],
+                'membership-applications' => ['সদস্যপদ অনুমোদন ও নবায়ন', ['view' => 'সদস্যপদের আবেদন তালিকা দেখা', 'review' => 'সদস্যপদের আবেদন পর্যালোচনা ও সিদ্ধান্তের পৃষ্ঠা দেখা', 'decide' => 'প্রতিটি সংগঠনের সদস্যপদ আবেদন অনুমোদন, সংশোধন বা প্রত্যাখ্যান করা']],
+                'member-requests' => ['সদস্য সেবা অনুরোধসমূহ', ['view' => 'সদস্যের সেবা অনুরোধ ও অভিযোগ দেখা', 'update' => 'সদস্যের সেবা অনুরোধ পর্যালোচনা ও অবস্থা হালনাগাদ করা']],
+                'membership-payments' => ['পেমেন্ট যাচাইয়ের তালিকা', ['view' => 'সদস্যপদ পেমেন্ট যাচাইয়ের তালিকা দেখা']],
                 'members' => ['সদস্য নিবন্ধন', ['view' => 'নিবন্ধিত সদস্য তালিকা ও তথ্য দেখা', 'print' => 'সদস্য তালিকা ও তথ্য প্রিন্ট', 'pdf' => 'সদস্য তালিকা ও তথ্য পিডিএফ ডাউনলোড']],
                 'membership-types' => ['সদস্যপদের ধরন ব্যবস্থাপনা', ['view' => 'সদস্যপদের ধরন তালিকা দেখা', 'create' => 'সদস্যপদের ধরন তৈরি', 'edit' => 'সদস্যপদের ধরন সম্পাদনা', 'delete' => 'সদস্যপদের ধরন মুছে ফেলা']],
                 'membership-steps' => [
@@ -358,7 +387,16 @@ class PermissionSeeder extends Seeder
         ) {
             foreach ($actions as $action => $label) {
                 $permissions[$module.'.'.$action] = ['group_name' => $group, 'name_bn' => $label, 'details_bn' => $label.' এবং সংশ্লিষ্ট প্রশাসনিক কার্যক্রম পরিচালনার অনুমতি।'];
+                if (isset($websiteMenus[$module])) {
+                    $permissions[$module.'.'.$action]['group_name'] = 'ওয়েবসাইট';
+                    $permissions[$module.'.'.$action]['name_bn'] = $websiteMenus[$module].': '.$actionNames[$action];
+                }
             }
+        }
+
+        // The "নিবন্ধিত সদস্য তালিকা" and "সদস্য যোগ করুন" menus: keep all their permissions in one group on the role page
+        foreach (['members.view', 'members.print', 'members.pdf', 'persons.create', 'persons.edit'] as $name) {
+            $permissions[$name]['group_name'] = 'সদস্য ব্যবস্থাপনা';
         }
 
         $created = [];
@@ -380,6 +418,8 @@ class PermissionSeeder extends Seeder
             ...collect(['view', 'create', 'edit', 'delete'])->mapWithKeys(fn (string $action): array => ['geography.'.$action => array_map(fn (string $type): string => 'geography-'.$type.'.'.$action, ['division', 'district', 'upazila', 'metropolitan'])])->all(),
             'roles.manage' => ['roles.view', 'roles.create', 'roles.edit', 'roles.delete'],
             'permissions.manage' => ['permissions.view', 'permissions.edit', 'permissions.delete'],
+            // One shared website view permission became one per submenu
+            'website.view' => array_map(WebsiteItem::viewPermission(...), array_keys(WebsiteItem::TYPES)),
         ];
 
         foreach ($legacyPermissions as $legacyName => $actions) {
