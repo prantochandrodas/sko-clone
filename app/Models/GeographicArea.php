@@ -28,6 +28,16 @@ class GeographicArea extends Model
         });
     }
 
+    /** Edit and delete on the geography pages must find any area, as the list shows all. */
+    public function resolveRouteBinding($value, $field = null): ?self
+    {
+        if (request()->routeIs('admin.geography.*')) {
+            return self::withoutGlobalScope('user-access')->where($field ?? $this->getRouteKeyName(), $value)->first();
+        }
+
+        return parent::resolveRouteBinding($value, $field);
+    }
+
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id')->withoutGlobalScope('user-access');

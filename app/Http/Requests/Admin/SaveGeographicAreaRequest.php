@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Helpers\UserAccess;
 use App\Models\GeographicArea;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -11,15 +10,16 @@ class SaveGeographicAreaRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        if (UserAccess::restricted($this->user())) {
-            if ($this->isMethod('post')) {
-                return false;
-            }
-            $area = $this->route('area');
-            if (($this->route('type') === 'division' && $this->isMethod('post')) || ($this->filled('parent_id') && $this->integer('parent_id') !== $area?->parent_id && ! UserAccess::allows($this->user(), GeographicArea::class, $this->integer('parent_id')))) {
-                return false;
-            }
-        }
+        // Area-wise data access is switched off for now; permission alone decides
+        // if (UserAccess::restricted($this->user())) {
+        //     if ($this->isMethod('post')) {
+        //         return false;
+        //     }
+        //     $area = $this->route('area');
+        //     if (($this->route('type') === 'division' && $this->isMethod('post')) || ($this->filled('parent_id') && $this->integer('parent_id') !== $area?->parent_id && ! UserAccess::allows($this->user(), GeographicArea::class, $this->integer('parent_id')))) {
+        //         return false;
+        //     }
+        // }
 
         return $this->user()?->can('geography-'.$this->route('type').($this->isMethod('post') ? '.create' : '.edit')) ?? false;
     }
