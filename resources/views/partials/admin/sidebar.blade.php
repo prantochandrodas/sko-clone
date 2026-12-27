@@ -27,11 +27,7 @@
                 href="{{ auth('web')->user()->can('pratyusher-alo.view') ? route('admin.pratyusher-alo.index') : route('admin.pratyusher-alo.create') }}"><i
                     class="fa-solid fa-file-pdf"></i> {{ ui('প্রত্যুষের আলো') }}</a>
         @endcanany
-        @canany(['organizations.view', 'organizations.create', 'organizations.edit', 'organizations.delete',
-            'organizations.status', 'organization-types.view', 'organization-types.create', 'organization-types.edit',
-            'organization-types.delete', 'organization-banners.view', 'organization-banners.create',
-            'organization-banners.edit', 'organization-banners.delete', 'organization-objectives.view',
-            'organization-objectives.create', 'organization-objectives.edit', 'organization-objectives.delete'])
+        @canany(['organization-types.view', 'organizations.view', 'organizations.create', 'organizations.status', 'organization-banners.view', 'organization-objectives.view'])
             <button
                 class="side-link has-sub {{ request()->routeIs(['admin.organizations.*', 'admin.organization-stats.*', 'admin.organization-banners.*', 'admin.organization-objectives.*', 'admin.organization-types.*']) ? 'expanded selected' : '' }}"
                 data-target="org" aria-controls="org"
@@ -99,6 +95,7 @@
                 --}}
             </div>
         @endcanany
+        @canany(['users.view', 'users.create', 'users.assign-roles', 'roles.view', 'permissions.view'])
         <button
             class="side-link has-sub {{ request()->routeIs(['admin.users.*', 'admin.roles.*', 'admin.permissions.*', 'admin.user-roles.*']) ? 'expanded selected' : '' }}"
             data-target="users" aria-controls="users"
@@ -133,6 +130,7 @@
                     @if (request()->routeIs('admin.permissions.*')) aria-current="page" @endif>{{ ui('Permission Management') }}</a>
             @endcan
         </div>
+        @endcanany
 
         @if (system_feature_enabled('membership'))
             @php
@@ -286,12 +284,7 @@
         @endif
 
         @if (system_feature_enabled('public_website'))
-            @canany(['website.view', 'website.create', 'contact-messages.view', 'news.view', 'notices.view',
-                'notice-categories.view', 'central-instructions.view', 'central-instruction-categories.view',
-                'publications.view', 'publication-categories.view', 'publication-subscribers.view', 'events.view',
-                'membership-guidelines.view', 'membership-types.view', 'membership-steps.view',
-                'membership-eligibilities.view', 'membership-documents.view', 'membership-fees.view',
-                'membership-responsibilities.view', 'membership-instructions.view'])
+            @canany(['website.view', 'website.create', 'oath-contents.view', 'news.view', 'notices.view', 'notice-banners.view', 'notice-categories.view', 'publications-link.view', 'events.view', 'membership-guideline-banners.view', 'membership-types.view', 'membership-steps.view', 'membership-eligibilities.view', 'membership-documents.view', 'membership-fees.view', 'membership-responsibilities.view', 'membership-instructions.view', 'verify-member-banners.view', 'verification-ways.view', 'verification-importances.view', 'verify-steps.view', 'contact-banners.view', 'contacts.view', 'contact-messages.view'])
                 <button
                     class="side-link has-sub {{ request()->routeIs('admin.website-items.*', 'admin.contact-messages.*', 'admin.contacts.*', 'admin.contact-banners.*', 'admin.verify-member-banners.*', 'admin.verify-steps.*', 'admin.verification-importances.*', 'admin.news.*', 'admin.verification-ways.*', 'admin.notices.*', 'admin.notice-banners.*', 'admin.notice-categories.*', 'admin.publications-link.*', 'admin.publication-banners.*', 'admin.publications.*', 'admin.publication-categories.*', 'admin.publication-subscribers.*', 'admin.events.*', 'admin.membership-guideline-banners.*', 'admin.membership-guidelines.*', 'admin.membership-types.*', 'admin.guideline-steps.*', 'admin.guideline-eligibilities.*', 'admin.guideline-documents.*', 'admin.guideline-fees.*', 'admin.guideline-responsibilities.*', 'admin.guideline-instructions.*') ? 'expanded selected' : '' }}"
                     data-target="website" aria-controls="website"
