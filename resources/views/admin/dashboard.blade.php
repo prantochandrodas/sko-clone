@@ -13,7 +13,7 @@
     </section>
     <section class="stats-grid">
         <div class="stat-card blue"><i class="fa-solid fa-users"></i><div><h3>{{ ui('Associate organizations') }}</h3><strong>{{ system_number($organizationCount) }}</strong></div></div>
-        <div class="stat-card green"><i class="fa-solid fa-sitemap"></i><div><h3>{{ ui('Active units') }}</h3><strong>{{ system_number($unitCount) }}</strong></div></div>
+        {{-- <div class="stat-card green"><i class="fa-solid fa-sitemap"></i><div><h3>{{ ui('Active units') }}</h3><strong>{{ system_number($unitCount) }}</strong></div></div> --}}
         <div class="stat-card purple"><i class="fa-solid fa-people-group"></i><div><h3>{{ ui('Total members') }}</h3><strong>{{ system_number($memberCount) }} <small>{{ ui('people') }}</small></strong></div></div>
         <div class="stat-card green"><i class="fa-regular fa-circle-check"></i><div><h3>{{ ui('Active members') }}</h3><strong>{{ system_number($activeMemberCount) }} <small>{{ ui('people') }}</small></strong><span>({{ system_number($activeMemberPercent, 1) }}%)</span></div></div>
         <div class="stat-card orange"><i class="fa-regular fa-hourglass-half"></i><div><h3>{{ ui('Pending applications') }}</h3><strong>{{ system_number($pendingApplicationCount) }} <small>{{ ui('applications') }}</small></strong></div></div>
