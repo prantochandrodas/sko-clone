@@ -297,7 +297,32 @@ class MemberPortalController extends Controller
         $activeOrganization = $activeApplication?->organization ?? $member->organization;
         $memberTypes = app(MembershipTypes::class)->all();
 
-        return view('member.id-card', compact('member', 'applications', 'activeApplication', 'activeOrganization', 'memberTypes'));
+        $chairmanProfile = WebsiteItem::where('type', 'chairman')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->first(fn (WebsiteItem $item): bool => ($item->settings['group'] ?? null) === 'profile');
+
+        $secretaryProfile = WebsiteItem::where('type', 'leader')
+            ->where('is_active', true)
+            ->where(function ($query): void {
+                $query->where('subtitle_bn', 'like', '%মহাসচিব%')
+                    ->orWhere('subtitle_en', 'like', '%Secretary%');
+            })
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->first();
+
+        return view('member.id-card', compact(
+            'member',
+            'applications',
+            'activeApplication',
+            'activeOrganization',
+            'memberTypes',
+            'chairmanProfile',
+            'secretaryProfile'
+        ));
     }
 
     public function notifications(Request $request): View

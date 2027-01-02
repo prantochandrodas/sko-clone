@@ -17,6 +17,7 @@ use App\Models\MembershipPayment;
 use App\Models\Organization;
 use App\Models\Profession;
 use App\Models\User;
+use App\Models\WebsiteItem;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\JsonResponse;
@@ -1364,6 +1365,46 @@ class MemberController extends Controller
         $member->load($this->profileRelations());
 
         return view('admin.members.print', ['members' => collect([$member]), 'single' => true, 'profile' => $this->profileData($member)]);
+    }
+
+    public function printIdCard(Member $member): View
+    {
+        $member->load($this->profileRelations());
+
+        $applications = MembershipApplication::query()
+            ->where('member_id', $member->id)
+            ->with(['organization' => fn (Relation $query) => $query->getQuery()->withoutGlobalScope('user-access')])
+            ->orderByRaw("CASE WHEN application_status = 'approved' THEN 0 ELSE 1 END")
+            ->orderBy('id')
+            ->get();
+        $activeApplication = $applications->firstWhere('application_status', 'approved') ?? $applications->first();
+        $activeOrganization = $activeApplication?->organization ?? $member->organization;
+        $chairmanProfile = WebsiteItem::query()
+            ->where('type', 'chairman')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->first(fn (WebsiteItem $item): bool => ($item->settings['group'] ?? null) === 'profile');
+        $secretaryProfile = WebsiteItem::query()
+            ->where('type', 'leader')
+            ->where('is_active', true)
+            ->where(function (Builder $query): void {
+                $query->where('subtitle_bn', 'like', '%মহাসচিব%')
+                    ->orWhere('subtitle_en', 'like', '%Secretary%');
+            })
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->first();
+
+        return view('member.id-card', compact(
+            'member',
+            'applications',
+            'activeApplication',
+            'activeOrganization',
+            'chairmanProfile',
+            'secretaryProfile'
+        ) + ['adminPrint' => true]);
     }
 
     public function listPdf(Request $request, MemberPdf $pdf): Response

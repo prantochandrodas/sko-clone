@@ -1,21 +1,43 @@
-@extends('layouts.member', [
+@extends(($adminPrint ?? false) ? 'layouts.id-card-print' : 'layouts.member', [
     'pageTitle' => ui('ডিজিটাল পরিচয়পত্র'),
 ])
 
 @section('content')
 @php
-    $orgName = $activeOrganization?->displayName() ?? ui('শিক্ষক কর্মচারী ঐক্যজোট');
-    $orgEn = $activeOrganization?->name_en ?: ($activeOrganization?->acronym ?? 'SKO');
-    $orgShort = $activeOrganization?->acronym ?: 'SKO';
-    $memberNo = $activeApplication?->code() ?? ($member->member_code ?: 'SKO-' . $member->id);
+    $orgName = $activeOrganization?->displayName() ?: ($systemSettings['system_name'] ?? ui('শিক্ষক কর্মচারী ঐক্য জোট'));
+    $orgSubtitle = $activeOrganization?->acronym
+        ? ui('শিক্ষক কর্মচারী ঐক্য জোট (SKO)-এর সহযোগী সংগঠন')
+        : ui('কেন্দ্রীয় সংগঠন ও সমন্বিত ব্যবস্থাপনা');
+    $brandLogo = $activeOrganization?->logo_path
+        ? asset($activeOrganization->logo_path)
+        : ($systemBranding['logo_url'] ?? asset('assets/member/assets/images/logo.png'));
+
+    $memberNo = $activeApplication?->code() ?: ($member->member_code ?: 'SKO-' . $member->id);
     $memberTypeLabel = membership_type_name($activeApplication?->member_type ?? $member->member_type) ?: ui('সাধারণ সদস্য');
     $expiryText = ($activeApplication?->starts_at || $activeApplication?->expires_at)
-        ? ($activeApplication?->starts_at?->format('d M, Y') ?? '—') . ' – ' . ($activeApplication?->expires_at?->format('d M, Y') ?? ui('চলমান'))
+        ? ($activeApplication?->starts_at ? system_date($activeApplication->starts_at) : '—') . ' – ' . ($activeApplication?->expires_at ? system_date($activeApplication->expires_at) : ui('চলমান'))
         : ui('সক্রিয় সদস্যপদ');
-    $verifyUrl = route('frontend.verify-qr');
+
+    $verifyProfileUrl = route('frontend.verify-member.profile', ['code' => $memberNo]);
+
+    $chairmanPhotoUrl = $chairmanProfile?->image_path
+        ? asset($chairmanProfile->image_path)
+        : asset('assets/frontend/sko/assets/images/leaders/leader-01.jpg');
+    $chairmanSignatureUrl = ! empty($chairmanProfile?->settings['signature_path'])
+        ? asset($chairmanProfile->settings['signature_path'])
+        : null;
+    $chairmanOrgLabel = $chairmanProfile?->localizedSetting('organization') ?: ui('শিক্ষক কর্মচারী ঐক্য জোট (SKO)');
+
+    $secretaryPhotoUrl = $secretaryProfile?->image_path
+        ? asset($secretaryProfile->image_path)
+        : asset('assets/frontend/sko/assets/images/leaders/leader-02.jpg');
+    $secretarySignatureUrl = ! empty($secretaryProfile?->settings['signature_path'])
+        ? asset($secretaryProfile->settings['signature_path'])
+        : null;
 @endphp
 
 <div class="page qid">
+    @if (!($adminPrint ?? false))
     <section class="qid-hero">
         <div>
             <p class="qid-crumb">
@@ -48,87 +70,120 @@
                     </option>
                 @endif
             @empty
-                <option value="">{{ ui('শিক্ষক কর্মচারী ঐক্যজোট') }}</option>
+                <option value="">{{ ui('শিক্ষক কর্মচারী ঐক্য জোট') }}</option>
             @endforelse
         </select>
-        <span class="qid-pill pill pill--success">{{ ui((string) (($activeApplication?->application_status ?? 'approved'))) }}</span>
+        <span class="qid-pill pill pill--success">{{ ui((string) ($activeApplication?->application_status ?? 'approved')) }}</span>
         <p><i class="fa-regular fa-calendar"></i> {{ ui('সদস্যপদ মেয়াদ') }}: <b>{{ $expiryText }}</b></p>
     </form>
+    @endif
 
-    <section class="qid-cards">
-        <article class="qid-card qid-front" aria-label="{{ ui('পরিচয়পত্রের সামনের অংশ') }}">
-            <div class="qid-face">
-                <header>
-                    <div class="qid-mark">
-                        <i class="fa-solid fa-building-columns"></i>
-                        <b>{{ $orgShort }}</b>
-                    </div>
-                    <div>
-                        <h2>{{ $orgName }}</h2>
-                        <p>{{ $orgEn }}</p>
-                        <small>{{ ui('শিক্ষক কর্মচারী ঐক্যজোট (SKO)') }}</small>
-                    </div>
-                </header>
-                <div class="qid-band">{{ ui('সদস্য পরিচয়পত্র') }}<small>Member Identity Card</small></div>
-                <img class="qid-photo" src="{{ $member->photo_path ? asset($member->photo_path) : asset('assets/member/assets/images/member-avatar.jpg') }}" alt="{{ $member->displayName() }}">
-                <div class="qid-who">
-                    <h3>{{ $member->name_bn ?: $member->name_en }}</h3>
-                    <b>{{ $member->name_en ?: $member->name_bn }}</b>
-                    <dl>
-                        <div><dt>{{ ui('সদস্য নম্বর') }}</dt><dd>{{ $memberNo }}</dd></div>
-                        <div><dt>{{ ui('পদবি') }}</dt><dd>{{ $member->designation?->displayName() ?? $memberTypeLabel }}</dd></div>
-                        <div><dt>{{ ui('প্রতিষ্ঠান') }}</dt><dd>{{ $member->institution ?: '—' }}</dd></div>
-                        <div><dt>{{ ui('জেলা') }}</dt><dd>{{ $member->district?->displayName() ?? '—' }}</dd></div>
-                    </dl>
-                </div>
-                <footer>
-                    <span>{{ ui('সভাপতি') }}</span>
-                    <span>{{ ui('মহাসচিব') }}</span>
-                </footer>
-            </div>
-        </article>
-
-        <article class="qid-card qid-back" aria-label="{{ ui('পরিচয়পত্রের পিছনের অংশ') }}">
-            <div class="qid-face">
-                <header>
-                    <div class="qid-mark">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        <b>{{ $orgShort }}</b>
-                    </div>
-                    <div>
-                        <h2>{{ ui('সদস্য পরিচয়পত্র (পিছনের অংশ)') }}</h2>
-                        <p>Member ID Card (Back Side)</p>
-                    </div>
-                </header>
-                <dl>
-                    <div><dt><i class="fa-solid fa-user"></i>{{ ui('সদস্যপদের ধরন') }}</dt><dd>{{ $memberTypeLabel }}</dd></div>
-                    <div><dt><i class="fa-solid fa-calendar-days"></i>{{ ui('সদস্যপদের মেয়াদ') }}</dt><dd>{{ $expiryText }}</dd></div>
-                    <div><dt><i class="fa-solid fa-phone"></i>{{ ui('মোবাইল') }}</dt><dd>{{ $member->phone ?: '—' }}</dd></div>
-                    <div><dt><i class="fa-solid fa-envelope"></i>{{ ui('ইমেইল') }}</dt><dd>{{ $member->email ?: '—' }}</dd></div>
-                    <div><dt><i class="fa-solid fa-location-dot"></i>{{ ui('ঠিকানা') }}</dt><dd>{{ $member->present_address ?: ($member->district?->displayName() ?? '—') }}</dd></div>
-                </dl>
-                <figure>
-                    <a href="{{ $verifyUrl }}" target="_blank" rel="noopener" style="display:inline-flex;flex-direction:column;align-items:center;gap:4px;color:inherit;text-decoration:none;">
-                        <i class="fa-solid fa-qrcode" style="font-size: 64px;"></i>
-                        <figcaption>{{ ui('যাচাই করতে ক্লিক / স্ক্যান করুন') }}</figcaption>
-                    </a>
+    <section class="sko-id-wrap" id="memberIdCardPrint" aria-label="{{ ui('ডিজিটাল পরিচয়পত্র') }}">
+        <article class="sko-id-card">
+            <div class="sko-id-top">
+                <figure class="sko-id-leader">
+                    <img src="{{ $chairmanPhotoUrl }}" alt="{{ $chairmanProfile?->localized('title') ?: ui('চেয়ারম্যান') }}" onerror="this.style.visibility='hidden'">
+                    <figcaption>{{ ui('চেয়ারম্যান') }}</figcaption>
                 </figure>
-                <footer>
-                    <img src="{{ asset('assets/member/assets/images/logo.png') }}" alt="SKO">
-                    <div>
-                        <b>{{ ui('শিক্ষক কর্মচারী ঐক্যজোট (SKO)') }}</b>
-                        <span>{{ $verifyUrl }}</span>
-                    </div>
-                </footer>
+
+                <div class="sko-id-brand">
+                    <img src="{{ $brandLogo }}" alt="{{ $orgName }}" onerror="this.style.display='none'">
+                    <h4>{{ $orgName }}</h4>
+                    <p>{{ $orgSubtitle }}</p>
+                </div>
+
+                <figure class="sko-id-leader">
+                    <img src="{{ $secretaryPhotoUrl }}" alt="{{ $secretaryProfile?->localized('title') ?: ui('মহাসচিব') }}" onerror="this.style.visibility='hidden'">
+                    <figcaption>{{ ui('মহাসচিব') }}</figcaption>
+                </figure>
             </div>
+
+            <div class="sko-id-ribbon"><span>{{ ui('সদস্য পরিচয়পত্র') }}</span></div>
+
+            <div class="sko-id-main">
+                <div class="sko-id-side">
+                    <div class="sko-id-photo">
+                        <img src="{{ $member->photo_path ? asset($member->photo_path) : asset('assets/member/assets/images/member-avatar.jpg') }}" alt="{{ $member->displayName() }}">
+                    </div>
+                    <div class="sko-id-qr">
+                        <a href="{{ $verifyProfileUrl }}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;display:block;">
+                            <div class="sko-id-qr-code" id="memberIdQr" data-qr-url="{{ $verifyProfileUrl }}" aria-label="{{ ui('যাচাইকরণ QR') }}">
+                                <i class="fa-solid fa-qrcode" style="font-size: 46px; color: #0f172a;" aria-hidden="true"></i>
+                            </div>
+                            <span>{{ ui('যাচাই করতে স্ক্যান করুন') }}</span>
+                        </a>
+                    </div>
+                </div>
+
+                <dl class="sko-id-info">
+                    <div>
+                        <dt>{{ ui('নাম') }}</dt>
+                        <dd>{{ $member->displayName() }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ ui('পিতার নাম') }}</dt>
+                        <dd>{{ $member->father_name ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ ui('শিক্ষা প্রতিষ্ঠান') }}</dt>
+                        <dd>{{ $member->institution ?: ($member->workplace ?: '—') }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ ui('পদবী') }}</dt>
+                        <dd>{{ $member->designation?->displayName() ?? ($member->profession?->displayName() ?? $memberTypeLabel) }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ ui('ইনডেক্স নম্বর') }}</dt>
+                        <dd>{{ $member->index_number ? (app()->getLocale() === 'bn' ? strtr($member->index_number, ['0'=>'০','1'=>'১','2'=>'২','3'=>'৩','4'=>'৪','5'=>'৫','6'=>'৬','7'=>'৭','8'=>'৮','9'=>'৯']) : $member->index_number) : '—' }}</dd>
+                    </div>
+                    <div class="sko-id-num">
+                        <dt>{{ ui('সদস্য নম্বর') }}</dt>
+                        <dd>{{ $memberNo }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ ui('সাংগঠনিক পদবী') }}</dt>
+                        <dd>{{ $member->current_organizational_post ?: $memberTypeLabel }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ ui('মেয়াদ') }}</dt>
+                        <dd>{{ $expiryText }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="sko-id-foot">
+                <div class="sko-id-sign">
+                    <div class="sko-id-sign-box">
+                        @if($chairmanSignatureUrl)
+                            <img class="sko-id-sign-img" src="{{ $chairmanSignatureUrl }}" alt="{{ ui('চেয়ারম্যান') }}">
+                        @endif
+                    </div>
+                    <span>{{ ui('চেয়ারম্যান') }}</span>
+                    <small>{{ $chairmanOrgLabel }}</small>
+                </div>
+
+                <img class="sko-id-seal" src="{{ asset('assets/frontend/sko/assets/images/seal.png') }}" alt="{{ ui('SKO সিল') }}" onerror="this.style.visibility='hidden'">
+
+                <div class="sko-id-sign">
+                    <div class="sko-id-sign-box">
+                        @if($secretarySignatureUrl)
+                            <img class="sko-id-sign-img" src="{{ $secretarySignatureUrl }}" alt="{{ ui('মহাসচিব') }}">
+                        @endif
+                    </div>
+                    <span>{{ ui('মহাসচিব') }}</span>
+                    <small>{{ ui('শিক্ষক কর্মচারী ঐক্য জোট (SKO)') }}</small>
+                </div>
+            </div>
+            <div class="sko-id-wave"></div>
         </article>
     </section>
 
+    @if (!($adminPrint ?? false))
     <div class="qid-actions">
         <button type="button" class="qid-btn qid-btn--blue" onclick="window.print()">
             <i class="fa-solid fa-print"></i>{{ ui('প্রিন্ট / PDF সংরক্ষণ') }}
         </button>
-        <a href="{{ $verifyUrl }}" target="_blank" rel="noopener" class="qid-btn qid-btn--purple">
+        <a href="{{ $verifyProfileUrl }}" target="_blank" rel="noopener" class="qid-btn qid-btn--purple">
             <i class="fa-solid fa-qrcode"></i>{{ ui('অনলাইন যাচাই পাতা') }}
         </a>
         <a href="{{ route('member.membership') }}" class="qid-btn qid-btn--line">
@@ -149,10 +204,33 @@
         <article class="qid-verify">
             <h2><i class="fa-solid fa-shield-halved"></i>{{ ui('অনলাইন যাচাইকরণ') }}</h2>
             <p>{{ ui('সদস্য কোড অথবা সনদপত্র যাচাই পাতা ব্যবহার করে আপনার তথ্য যাচাই করুন।') }}</p>
-            <a href="{{ $verifyUrl }}" target="_blank" rel="noopener" class="qid-btn qid-btn--line">
+            <a href="{{ $verifyProfileUrl }}" target="_blank" rel="noopener" class="qid-btn qid-btn--line">
                 <i class="fa-solid fa-expand"></i>{{ ui('সদস্য যাচাই পাতা খুলুন') }}
             </a>
         </article>
     </section>
+    @endif
 </div>
 @endsection
+
+@if (!($adminPrint ?? false))
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const box = document.getElementById('memberIdQr');
+    if (!box || typeof qrcode === 'undefined') {
+        return;
+    }
+    const url = box.dataset.qrUrl;
+    if (!url) {
+        return;
+    }
+    const qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+});
+</script>
+@endpush
+@endif

@@ -63,7 +63,7 @@ use App\Http\Controllers\Frontend\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
-require __DIR__ . '/frontend.php';
+require __DIR__.'/frontend.php';
 Route::post('/locale', [TranslationController::class, 'locale'])->name('locale.update');
 
 Route::middleware('guest:web')->group(function (): void {
@@ -409,6 +409,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
     Route::put('/members/{member}', [MemberController::class, 'update'])->whereNumber('member')->middleware('can:persons.edit')->name('members.update');
     Route::get('/members/{member}', [MemberController::class, 'detail'])->whereNumber('member')->middleware('can:members.view')->name('members.show');
     Route::get('/members/{member}/print', [MemberController::class, 'printMember'])->whereNumber('member')->middleware('can:members.print')->name('members.show.print');
+    Route::get('/members/{member}/id-card', [MemberController::class, 'printIdCard'])->whereNumber('member')->middleware('can:members.print')->name('members.id-card');
     Route::get('/members/{member}/pdf', [MemberController::class, 'memberPdf'])->whereNumber('member')->middleware('can:members.pdf')->name('members.show.pdf');
 
     Route::post('/membership-applications/bulk-decision', [MembershipApplicationController::class, 'bulk'])->middleware(['can:membership-applications.view', 'can:membership-applications.decide'])->name('membership-applications.bulk');
@@ -445,8 +446,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:web', 'active'])->grou
         if (in_array($screen, ['directory', 'memberships', 'member-details', 'documents', 'verification', 'membership-status', 'person-profile', 'payments', 'applications', 'application-review', 'approval'], true)) {
             continue;
         }
-        Route::get('/' . $definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:' . $definition['permission'])->name($definition['route']);
-        Route::post('/membership-preview/' . $screen, [MemberController::class, 'preview'])->defaults('screen', $screen)->middleware('can:' . $definition['permission'])->name('member-design.' . $screen . '.preview');
+        Route::get('/'.$definition['path'], [MemberController::class, 'show'])->defaults('screen', $screen)->whereNumber('person')->middleware('can:'.$definition['permission'])->name($definition['route']);
+        Route::post('/membership-preview/'.$screen, [MemberController::class, 'preview'])->defaults('screen', $screen)->middleware('can:'.$definition['permission'])->name('member-design.'.$screen.'.preview');
     }
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

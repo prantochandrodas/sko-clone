@@ -59,8 +59,9 @@ class WebsiteItemController extends Controller
 
     private function save(SaveWebsiteItemRequest $request, WebsiteItem $item): RedirectResponse
     {
-        $data = $request->safe()->except(['image', 'document']);
-        if (($data['type'] ?? $item->type) === 'leader' && is_array($data['settings'] ?? null)) {
+        $data = $request->safe()->except(['image', 'document', 'signature', 'remove_signature']);
+        $type = $data['type'] ?? $item->type;
+        if ($type === 'leader' && is_array($data['settings'] ?? null)) {
             $orgId = ! empty($data['settings']['organization_id']) ? (int) $data['settings']['organization_id'] : null;
             $data['settings']['organization_id'] = $orgId;
             if ($orgId !== null) {
@@ -77,12 +78,30 @@ class WebsiteItemController extends Controller
         }
         $oldImage = $item->image_path;
         $newImage = null;
+        $oldSignature = is_array($item->settings) ? ($item->settings['signature_path'] ?? null) : null;
+        $newSignature = null;
+        $removeSignature = $type === 'chairman'
+            && ($data['settings']['group'] ?? ($item->settings['group'] ?? null)) === 'profile'
+            && $request->boolean('remove_signature');
         $newDocument = null;
         $oldLink = $item->link;
+        if ($type === 'chairman' && ($data['settings']['group'] ?? ($item->settings['group'] ?? null)) === 'profile') {
+            $data['settings'] = is_array($data['settings'] ?? null) ? $data['settings'] : [];
+            if ($oldSignature && ! $removeSignature) {
+                $data['settings']['signature_path'] = $oldSignature;
+            }
+            if ($removeSignature) {
+                unset($data['settings']['signature_path']);
+            }
+        }
         try {
             if ($request->hasFile('image')) {
                 $newImage = UploadHelper::upload($request->file('image'), 'website/banners');
                 $data['image_path'] = $newImage;
+            }
+            if ($request->hasFile('signature')) {
+                $newSignature = UploadHelper::upload($request->file('signature'), 'website/signatures');
+                $data['settings'] = [...(is_array($data['settings'] ?? null) ? $data['settings'] : []), 'signature_path' => $newSignature];
             }
             if ($request->hasFile('document')) {
                 $newDocument = '/'.UploadHelper::upload($request->file('document'), 'website/documents');
@@ -91,11 +110,15 @@ class WebsiteItemController extends Controller
             $item->fill($data)->save();
         } catch (Throwable $exception) {
             $this->deleteUpload($newImage);
+            $this->deleteUpload($newSignature);
             $this->deleteDocument($newDocument);
             throw $exception;
         }
         if ($newImage) {
             $this->deleteUpload($oldImage);
+        }
+        if ($newSignature || $removeSignature) {
+            $this->deleteUpload($oldSignature);
         }
 
         if ($oldLink !== $item->link) {
@@ -110,10 +133,12 @@ class WebsiteItemController extends Controller
         $this->authorizeType($websiteItem->type);
         $type = $websiteItem->type;
         $image = $websiteItem->image_path;
+        $signature = is_array($websiteItem->settings) ? ($websiteItem->settings['signature_path'] ?? null) : null;
         $document = $websiteItem->link;
         $websiteItem->delete();
         $this->deleteDocument($document);
         $this->deleteUpload($image);
+        $this->deleteUpload($signature);
 
         return to_route('admin.website-items.index', ['type' => $type])->with('success', ui('Record deleted'));
     }
@@ -145,7 +170,7 @@ class WebsiteItemController extends Controller
 
     private function deleteUpload(?string $path): void
     {
-        if ($path && str_starts_with($path, 'uploads/website/banners/')) {
+        if ($path && (str_starts_with($path, 'uploads/website/banners/') || str_starts_with($path, 'uploads/website/signatures/'))) {
             Storage::disk('uploads')->delete(substr($path, 8));
         }
     }

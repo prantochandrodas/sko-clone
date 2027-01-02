@@ -22,6 +22,7 @@ class ChairmanPageTest extends TestCase
         foreach (['view', 'create', 'edit', 'delete'] as $action) {
             $user->givePermissionTo(Permission::findOrCreate('website.'.$action, 'web'));
         }
+        $user->givePermissionTo(Permission::findOrCreate('website-chairman.view', 'web'));
 
         return $user;
     }

@@ -106,10 +106,14 @@
                             @if($profile)
                             <div class="signature-block">
                                 <div class="signature-img">
+                                    @if(!empty($profile->settings['signature_path']))
+                                    <img src="{{ asset($profile->settings['signature_path']) }}" alt="{{ $profile->localized('title') }}" style="max-height:56px;width:auto;object-fit:contain;">
+                                    @else
                                     <svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg" class="hand-signature" aria-hidden="true">
                                         <path d="M10,40 Q30,10 50,30 T90,20 T130,40 T170,20" fill="none" stroke="#003399" stroke-width="2"/>
                                         <path d="M150,45 L180,45" fill="none" stroke="#003399" stroke-width="1"/>
                                     </svg>
+                                    @endif
                                 </div>
                                 <h4>{{ $profile->localized('title') }}</h4>
                                 @if($profile->localized('subtitle'))<p>{{ $profile->localized('subtitle') }}</p>@endif

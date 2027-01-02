@@ -176,6 +176,8 @@
                                             @endcanany @can('members.print')
                                             <a class="md-button" target="_blank"
                                                 href="{{ route('admin.members.show.print', $member) }}">{{ ui('Print') }}</a>
+                                            <a class="md-button" target="_blank"
+                                                href="{{ route('admin.members.id-card', $member) }}">{{ ui('ID Card') }}</a>
                                             @endcan @can('members.pdf')
                                             <a class="md-button" href="{{ route('admin.members.show.pdf', $member) }}">PDF</a>
                                         @endcan

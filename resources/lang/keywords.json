@@ -11913,5 +11913,57 @@
     "By": {
         "bn": "কর্তৃক",
         "en": "By"
+    },
+    "Digital signature": {
+        "bn": "ডিজিটাল স্বাক্ষর",
+        "en": "Digital signature"
+    },
+    "Upload the chairman signature image to display on member ID cards and messages": {
+        "bn": "সদস্য পরিচয়পত্র ও বাণীতে প্রদর্শনের জন্য চেয়ারম্যানের স্বাক্ষরের ছবি আপলোড করুন",
+        "en": "Upload the chairman signature image to display on member ID cards and messages"
+    },
+    "Chairman signature": {
+        "bn": "চেয়ারম্যানের স্বাক্ষর",
+        "en": "Chairman signature"
+    },
+    "Chairman signature preview": {
+        "bn": "চেয়ারম্যানের স্বাক্ষর প্রিভিউ",
+        "en": "Chairman signature preview"
+    },
+    "Signature preview": {
+        "bn": "স্বাক্ষর প্রিভিউ",
+        "en": "Signature preview"
+    },
+    "Signature image": {
+        "bn": "স্বাক্ষরের ছবি",
+        "en": "Signature image"
+    },
+    "Transparent PNG, JPG or WEBP image (max 5 MB)": {
+        "bn": "স্বচ্ছ PNG, JPG বা WEBP ছবি (সর্বোচ্চ ৫ MB)",
+        "en": "Transparent PNG, JPG or WEBP image (max 5 MB)"
+    },
+    "Remove current signature": {
+        "bn": "বর্তমান স্বাক্ষর মুছে ফেলুন",
+        "en": "Remove current signature"
+    },
+    "যাচাইকরণ QR": {
+        "bn": "যাচাইকরণ QR",
+        "en": "Verification QR"
+    },
+    "যাচাই করতে স্ক্যান করুন": {
+        "bn": "যাচাই করতে স্ক্যান করুন",
+        "en": "Scan to verify"
+    },
+    "Member ID Card": {
+        "bn": "সদস্য পরিচয়পত্র",
+        "en": "Member ID Card"
+    },
+    "Print ID Card": {
+        "bn": "পরিচয়পত্র প্রিন্ট",
+        "en": "Print ID Card"
+    },
+    "ID Card": {
+        "bn": "পরিচয়পত্র",
+        "en": "ID Card"
     }
 }

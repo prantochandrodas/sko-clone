@@ -420,4 +420,45 @@ class MemberPortalTest extends TestCase
         $this->assertSame('অনুদানের আবেদন অনুমোদিত হয়েছে।', $requestRecord->admin_note);
         $this->assertNotNull($requestRecord->reviewed_at);
     }
+
+    public function test_admin_can_view_and_print_member_id_card_with_chairman_signature(): void
+    {
+        $ctx = $this->createActiveMemberContext();
+
+        WebsiteItem::create([
+            'type' => 'chairman',
+            'title_bn' => 'অধ্যক্ষ মো: সেলিম ভূইয়া',
+            'title_en' => 'Principal Md. Selim Bhuiyan',
+            'subtitle_bn' => 'চেয়ারম্যান',
+            'subtitle_en' => 'Chairman',
+            'settings' => [
+                'group' => 'profile',
+                'signature_path' => 'uploads/website/signatures/chairman-sign-demo.png',
+                'organization_bn' => 'শিক্ষক কর্মচারী ঐক্য জোট (SKO)',
+                'organization_en' => 'Teacher Employee Unity Alliance (SKO)',
+            ],
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        $admin = User::factory()->create(['status' => 'active']);
+        $admin->givePermissionTo([
+            Permission::firstOrCreate(['name' => 'members.view', 'guard_name' => 'web']),
+            Permission::firstOrCreate(['name' => 'members.print', 'guard_name' => 'web']),
+        ]);
+
+        $this->actingAs($admin, 'web');
+
+        $this->get(route('admin.members.index'))
+            ->assertOk()
+            ->assertSee(route('admin.members.id-card', $ctx['member']), false);
+
+        $this->get(route('admin.members.id-card', $ctx['member']))
+            ->assertOk()
+            ->assertSee('id-card-print-actions')
+            ->assertSee('sko-id-card')
+            ->assertSee($ctx['member']->institution)
+            ->assertSee('uploads/website/signatures/chairman-sign-demo.png', false)
+            ->assertDontSee('<section class="qid-hero">', false);
+    }
 }
