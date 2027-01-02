@@ -22,9 +22,6 @@ class ChairmanPageTest extends TestCase
         foreach (['view', 'create', 'edit', 'delete'] as $action) {
             $user->givePermissionTo(Permission::findOrCreate('website.'.$action, 'web'));
         }
-        foreach (array_keys(WebsiteItem::TYPES) as $type) {
-            $user->givePermissionTo(Permission::findOrCreate(WebsiteItem::viewPermission($type), 'web'));
-        }
 
         return $user;
     }
@@ -90,6 +87,7 @@ class ChairmanPageTest extends TestCase
             ->assertSee('name="settings[organization_bn]"', false);
 
         $image = UploadedFile::fake()->createWithContent('chairman.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII='));
+        $signature = UploadedFile::fake()->createWithContent('signature.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII='));
         $profilePayload = [
             'type' => 'chairman',
             'title_bn' => 'অধ্যক্ষ মো: সেলিম ভূইয়া',
@@ -104,12 +102,15 @@ class ChairmanPageTest extends TestCase
             'sort_order' => 2,
             'is_active' => 1,
             'image' => $image,
+            'signature' => $signature,
         ];
 
         $this->post(route('admin.website-items.store'), $profilePayload)->assertSessionHasNoErrors();
         $profile = WebsiteItem::firstOrFail();
         $oldImage = substr($profile->image_path, 8);
+        $oldSignature = substr((string) ($profile->settings['signature_path'] ?? ''), 8);
         Storage::disk('uploads')->assertExists($oldImage);
+        Storage::disk('uploads')->assertExists($oldSignature);
 
         $this->post(route('admin.website-items.store'), $this->messagePayload())->assertSessionHasNoErrors();
 
@@ -124,15 +125,22 @@ class ChairmanPageTest extends TestCase
             ->assertSee('class="app-pagination"', false);
 
         $newImage = UploadedFile::fake()->createWithContent('chairman-new.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII='));
+        unset($profilePayload['signature']);
         $this->put(route('admin.website-items.update', $profile), [...$profilePayload, 'image' => $newImage, 'title_en' => 'Updated Chairman'])
             ->assertSessionHasNoErrors();
         Storage::disk('uploads')->assertMissing($oldImage);
         $updatedImage = substr($profile->fresh()->image_path, 8);
         Storage::disk('uploads')->assertExists($updatedImage);
+        Storage::disk('uploads')->assertExists($oldSignature);
+
+        $this->get(route('frontend.chairman'))
+            ->assertOk()
+            ->assertSee($profile->fresh()->settings['signature_path'], false);
 
         $this->delete(route('admin.website-items.destroy', $profile))->assertRedirect();
         $this->assertDatabaseMissing('website_items', ['id' => $profile->id]);
         Storage::disk('uploads')->assertMissing($updatedImage);
+        Storage::disk('uploads')->assertMissing($oldSignature);
     }
 
     public function test_invalid_chairman_inputs_and_unauthorized_changes_are_rejected(): void

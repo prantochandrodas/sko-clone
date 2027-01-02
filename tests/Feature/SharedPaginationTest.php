@@ -29,9 +29,10 @@ class SharedPaginationTest extends TestCase
     #[TestWith(['/admin/members', 'members'])]
     #[TestWith(['/admin/member', 'rows'])]
     #[TestWith(['/admin/memberships', 'rows'])]
+    #[TestWith(['/admin/member-verification', 'rows'])]
     #[TestWith(['/admin/membership-applications', 'rows'])]
     #[TestWith(['/admin/membership-payments', 'rows'])]
-    // #[TestWith(['/admin/membership-status', 'rows'])] // memberships.status is retired in PermissionSeeder
+    #[TestWith(['/admin/membership-status', 'rows'])]
     public function test_all_list_pages_share_the_pagination_controls_and_page_size(string $path, string $variable): void
     {
         $this->seed(PermissionSeeder::class);

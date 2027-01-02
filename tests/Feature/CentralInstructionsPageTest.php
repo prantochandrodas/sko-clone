@@ -30,7 +30,6 @@ class CentralInstructionsPageTest extends TestCase
                 $user->givePermissionTo(Permission::findOrCreate($module.'.'.$action, 'web'));
             }
         }
-        $user->givePermissionTo(Permission::findOrCreate(WebsiteItem::viewPermission('central-inst'), 'web'));
 
         return $user;
     }

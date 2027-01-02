@@ -36,4 +36,19 @@ jQuery(function ($) {
             if (placeholder) { placeholder.hidden = true; }
         });
     }
+    const sigUpload = form.querySelector('[data-signature-input]');
+    const sigPreview = form.querySelector('[data-signature-preview]');
+    let sigObjectUrl = null;
+    if (sigUpload && sigPreview) {
+        sigUpload.addEventListener('change', () => {
+            const file = sigUpload.files[0];
+            if (!file || !file.type.startsWith('image/')) { return; }
+            if (sigObjectUrl) { URL.revokeObjectURL(sigObjectUrl); }
+            sigObjectUrl = URL.createObjectURL(file);
+            sigPreview.src = sigObjectUrl;
+            sigPreview.hidden = false;
+            const placeholder = form.querySelector('[data-signature-placeholder]');
+            if (placeholder) { placeholder.hidden = true; }
+        });
+    }
 });
